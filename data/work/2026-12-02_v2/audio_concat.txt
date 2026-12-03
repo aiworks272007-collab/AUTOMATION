@@ -1,0 +1,5 @@
+file 'C:/Users/Dell/Downloads/ai-shorts-office/data/work/2026-12-02_v2/voice_0.mp3'
+file 'C:/Users/Dell/Downloads/ai-shorts-office/data/work/2026-12-02_v2/voice_1.mp3'
+file 'C:/Users/Dell/Downloads/ai-shorts-office/data/work/2026-12-02_v2/voice_2.mp3'
+file 'C:/Users/Dell/Downloads/ai-shorts-office/data/work/2026-12-02_v2/voice_3.mp3'
+file 'C:/Users/Dell/Downloads/ai-shorts-office/data/work/2026-12-02_v2/voice_4.mp3'
