@@ -28,10 +28,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: |
+          if [ -f "requirements.txt" ]; then
+            pip install -r requirements.txt
+          elif [ -f "ai-shorts-office/requirements.txt" ]; then
+            pip install -r ai-shorts-office/requirements.txt
+          else
+            REQ_FILE=$(find . -maxdepth 3 -name "requirements.txt" | head -n 1)
+            if [ -n "$REQ_FILE" ]; then
+              pip install -r "$REQ_FILE"
+            else
+              echo "requirements.txt not found anywhere in repository!"
+              exit 1
+            fi
+          fi
 
       - name: Run Office Manager Tick
         env:
@@ -57,6 +69,15 @@ jobs:
           OFFICE_LANGUAGE: ${{ vars.OFFICE_LANGUAGE }}
           DRY_RUN: ${{ vars.DRY_RUN }}
         run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+
           if [ "${{ github.event.inputs.force_all }}" = "true" ]; then
             python -m src.manager --force-all
           else
@@ -69,18 +90,27 @@ jobs:
         with:
           name: office-run-${{ github.run_number }}
           path: |
-            data/runs/*.json
-            data/work/*/*_final.mp4
+            */data/runs/.json
+            */data/work//*_final.mp4
           retention-days: 7
 
       - name: Secret Scan Before Commit
-        run: python -m src.secret_scan
+        run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+          python -m src.secret_scan
 
       - name: Commit Updated State & Dashboard Data
         if: always()
         run: |
           git config user.name "AI-Office-Manager"
           git config user.email "actions@users.noreply.github.com"
-          git add data/state.json data/board.json data/schedule.json data/performance.json data/team_playbook.md data/runs/ || true
+          git add -A data/ ai-shorts-office/data/ 2>/dev/null || true
           git commit -m "Update office state & daily run logs [skip ci]" || exit 0
           git push
