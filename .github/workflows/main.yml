@@ -1,0 +1,116 @@
+name: AI Shorts & Reels Office (Daily Schedule)
+
+on:
+  schedule:
+    # Wakes every 30 minutes during India office hours (08:00-19:00 IST = 02:30-13:30 UTC)
+    - cron: "*/30 2-13 * * *"
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Run all slots now regardless of clock time (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  office-tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          if [ -f "requirements.txt" ]; then
+            pip install -r requirements.txt
+          elif [ -f "ai-shorts-office/requirements.txt" ]; then
+            pip install -r ai-shorts-office/requirements.txt
+          else
+            REQ_FILE=$(find . -maxdepth 3 -name "requirements.txt" | head -n 1)
+            if [ -n "$REQ_FILE" ]; then
+              pip install -r "$REQ_FILE"
+            else
+              echo "requirements.txt not found anywhere in repository!"
+              exit 1
+            fi
+          fi
+
+      - name: Run Office Manager Tick
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          PRIVATE_BRAIN_REPO: ${{ secrets.PRIVATE_BRAIN_REPO }}
+          PRIVATE_BRAIN_TOKEN: ${{ secrets.PRIVATE_BRAIN_TOKEN }}
+          OFFICE_NICHE: ${{ vars.OFFICE_NICHE }}
+          OFFICE_LANGUAGE: ${{ vars.OFFICE_LANGUAGE }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+        run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+
+          if [ "${{ github.event.inputs.force_all }}" = "true" ]; then
+            python -m src.manager --force-all
+          else
+            python -m src.manager
+          fi
+
+      - name: Upload Video & Run Log Artifacts (7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: office-run-${{ github.run_number }}
+          path: |
+            */data/runs/.json
+            */data/work//*_final.mp4
+          retention-days: 7
+
+      - name: Secret Scan Before Commit
+        run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+          python -m src.secret_scan
+
+      - name: Commit Updated State & Dashboard Data
+        if: always()
+        run: |
+          git config user.name "AI-Office-Manager"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/ ai-shorts-office/data/ 2>/dev/null || true
+          git commit -m "Update office state & daily run logs [skip ci]" || exit 0
+          git push
