@@ -1,0 +1,24 @@
+# Secrets and local environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+secrets/
+*client_secret*.json
+*token*.json
+*.pem
+*.key
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated media (kept out of git repo; R2/artifacts hold videos)
+data/tmp/
+data/work/
+*.mp4
+*.mp3
+!assets/music/*.mp3
+!assets/music/*.wav

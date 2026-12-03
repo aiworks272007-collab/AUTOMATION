@@ -1,0 +1,54 @@
+{
+  "videos": [
+    {
+      "video_id": "2026-12-02_v1",
+      "date": "2026-12-02",
+      "topic": "20 Breakthroughs from 20 Years of Science aboard the International Space Station",
+      "title": "20 Breakthroughs from 20 Years of Science aboard the In #Shorts",
+      "hook_style": "Question hook with number",
+      "length_sec": 20.8,
+      "scheduled_time": "09:00",
+      "youtube_id": "dryrun_yt_2026-12-02_v1",
+      "instagram_id": "dryrun_ig_2026-12-02_v1"
+    },
+    {
+      "video_id": "2026-12-02_v2",
+      "date": "2026-12-02",
+      "topic": "space exploration",
+      "title": "space exploration #Shorts",
+      "hook_style": "Question hook with number",
+      "length_sec": 15.9,
+      "scheduled_time": "12:00",
+      "youtube_id": "dryrun_yt_2026-12-02_v2",
+      "instagram_id": "dryrun_ig_2026-12-02_v2"
+    },
+    {
+      "video_id": "2026-12-02_v3",
+      "date": "2026-12-02",
+      "topic": "McKinsey Technology Trends Outlook 2026",
+      "title": "McKinsey Technology Trends Outlook 2026 #Shorts",
+      "hook_style": "Question hook with number",
+      "length_sec": 19.7,
+      "scheduled_time": "15:30",
+      "youtube_id": "dryrun_yt_2026-12-02_v3",
+      "instagram_id": "dryrun_ig_2026-12-02_v3"
+    },
+    {
+      "video_id": "2026-12-02_v4",
+      "date": "2026-12-02",
+      "topic": "Space exploration",
+      "title": "Space exploration #Shorts",
+      "hook_style": "Question hook with number",
+      "length_sec": 18.0,
+      "scheduled_time": "18:30",
+      "youtube_id": "dryrun_yt_2026-12-02_v4",
+      "instagram_id": "dryrun_ig_2026-12-02_v4"
+    }
+  ],
+  "weekly_summary": {
+    "updated_date": "2026-12-02",
+    "total_tracked": 4,
+    "three_day_drop_alert": false,
+    "insight": "First week: gathering baseline metrics from trend experiments."
+  }
+}
