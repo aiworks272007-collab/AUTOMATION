@@ -1,0 +1,11 @@
+PyYAML>=6.0.2
+requests>=2.32.3
+pytrends>=4.9.2
+edge-tts>=6.1.12
+Pillow>=10.4.0
+imageio-ffmpeg>=0.5.1
+google-api-python-client>=2.150.0
+google-auth>=2.35.0
+google-auth-oauthlib>=1.2.1
+boto3>=1.35.0
+python-dotenv>=1.0.1
