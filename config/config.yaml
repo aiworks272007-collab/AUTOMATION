@@ -13,7 +13,7 @@ videos_per_day: 4
 instagram_reels_per_day: 4
 
 # Keep true for first week while reviewing videos on dashboard
-dry_run: true
+dry_run: false
 
 # Platforms enabled
 platforms:
