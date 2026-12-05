@@ -165,7 +165,20 @@ def run_improvement_review(cfg: dict[str, Any], todays_videos: list[dict[str, An
     playbook = read_playbook()
     recent7 = all_videos[-28:]
 
-    insight_summary = "First week: gathering baseline metrics from trend experiments."
+    # Addition 9: Flag low-engagement/early drop-off as possible voice or pacing issue
+    low_eng_videos = [
+        v for v in recent7
+        if int(v.get("yt_views", 0)) >= 50 and (int(v.get("yt_likes", 0)) / max(1, int(v.get("yt_views", 1)))) < 0.015
+    ]
+    voice_pacing_note = ""
+    if low_eng_videos:
+        voice_pacing_note = (
+            f"Voice/pacing alert: {len(low_eng_videos)} recent video(s) had low engagement (<1.5% like/view); "
+            "review voice energy, 2-second hook speed, and scene pacing."
+        )
+        post_board_message("improvement_agent", "video_editor", "feedback", voice_pacing_note)
+
+    insight_summary = voice_pacing_note or "First week: gathering baseline metrics from dynamic trend experiments."
     if not three_day_drop and recent7:
         sys_p = (
             "You are the Improvement Agent for a short-video office. Compare top vs weak videos safely. "

@@ -180,7 +180,7 @@ def edit_short_video(
             "-i",
             str(music_path),
             "-filter_complex",
-            "[0:a]volume=1.15[vo];[1:a]volume=0.11[bgm];[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "[0:a]acompressor=threshold=-18dB:ratio=3:attack=10:release=120,loudnorm=I=-16:TP=-1.5:LRA=11[vo];[1:a]volume=0.08[bgm];[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]",
             "-map",
             "0:v",
             "-map",

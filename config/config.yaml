@@ -2,17 +2,16 @@
 # Note: To keep your niche private in a public repo, you can override these
 # via GitHub Repository Variables (OFFICE_NICHE, OFFICE_LANGUAGE) without editing this file.
 
-niche: "3D Animated Character Life Stories & Moral Twists (Sheru-style & Viral Characters)"
+niche: "Viral AI Short Stories, Mindset & Surprising Facts"
 language: "Hindi"
 voice: "hi-IN-MadhurNeural"
-sidekick_voice: "hi-IN-SwaraNeural"
-character_mix_enabled: true
+content_mix: "dynamic"
 
 # Daily upload counts (YouTube free quota ~6/day; 4 leaves safe retry room)
 videos_per_day: 4
 instagram_reels_per_day: 4
 
-# Keep true for first week while reviewing videos on dashboard
+# Live publishing enabled (set true to test without uploading)
 dry_run: false
 
 # Platforms enabled
@@ -20,7 +19,7 @@ platforms:
   youtube: true
   instagram: true
 
-# Fixed office hours in India Time
+# Fixed office hours in India Time (Asia/Kolkata = UTC+5:30)
 timezone: "Asia/Kolkata"
 work_start: "08:00"
 work_end: "19:00"

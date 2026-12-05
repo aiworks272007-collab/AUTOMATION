@@ -1,4 +1,4 @@
-"""Employee 1: Trend Researcher — discovers viral 3D character archetypes & allocates daily 2+2 mix."""
+"""Employee 1: Trend Researcher — dynamically discovers viral AI formats each day (never fixed to one genre)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from .state import (
     load_performance,
     post_board_message,
     read_board_messages,
-    read_json,
     read_playbook,
     today_ist,
     update_agent_state,
@@ -30,57 +29,55 @@ from .state import (
 
 TREND_BRIEF_FILE = DATA_DIR / "trend_brief.json"
 
-# Proven viral 3D animated character archetypes (visual archetype ONLY — scripts are always 100% original)
-VIRAL_CHARACTER_ARCHETYPES = [
+# Multi-genre dynamic pool (used only to interpret live trends or as diverse fallback — never locked to one genre)
+DYNAMIC_GENRE_POOL = [
     {
-        "character_archetype": "White Lion Boss & Cub (Sheru Style)",
-        "visual_dna": "3D Pixar-style anthropomorphic muscular white lion wearing a crisp white tailored suit and gold chain, with a small cute white lion cub sidekick in a luxury golden palace or dramatic cliff",
-        "topic": "Loyalty vs Greed: When the Trusted Friend Shows His True Face",
-        "winning_format": "3-second betrayal cliffhanger + 32s emotional karma twist",
-        "hook_style": "Dramatic betrayal hook under 8 words",
-        "target_length_sec": 35,
-        "reason": "White Lion Boss + Cub moral drama Shorts consistently hit high retention.",
-        "fact_context": "A wise lion boss tests who stands by him when power and wealth seem lost.",
-    },
-    {
-        "character_archetype": "White Lion Boss & Cub (Sheru Style)",
-        "visual_dna": "3D Pixar-style anthropomorphic white lion in white designer suit, standing calm in a royal marble hall facing arrogant rivals",
-        "topic": "Why Silent Confidence Beats Loud Show-Offs Every Time",
-        "winning_format": "Status reversal hook + 35s mindset punchline",
-        "hook_style": "Shocking mindset contrast",
-        "target_length_sec": 35,
-        "reason": "Status-reversal life lessons with the White Lion character drive high shares.",
-        "fact_context": "True respect comes from character and discipline rather than loud bragging.",
-    },
-    {
-        "character_archetype": "3D Potato Hero & Red Villain",
-        "visual_dna": "3D Pixar-style cute anthropomorphic golden potato boy with expressive big eyes vs a cunning red character holding a glowing treasure chest on a mountain cliff",
-        "topic": "The Moment a Small Kind Act Saves Everything",
-        "winning_format": "Cliffhanger rescue hook + 34s karma payoff",
-        "hook_style": "Wait-for-the-twist story opener",
+        "genre": "3D Luxury Animal Comedy",
+        "visual_style": "3D animated anthropomorphic animal character in luxury mansion or sports car setting, bright expressive lighting",
+        "tone": "Confident, witty, aspirational comedy",
+        "pacing": "Fast 3-4s visual cuts with punchy twist ending",
+        "hashtag_pattern": "#Shorts #Reels #3DAnimation #AnimatedComedy",
+        "topic": "When the Humble Underdog Outsmarts the Arrogant Rich Rival",
+        "hook_style": "Status-reversal opener under 8 words",
         "target_length_sec": 34,
-        "reason": "Talking food/object 3D characters in cliffhanger rescues attract family & youth viewers.",
-        "fact_context": "A small humble character chooses honesty over gold and turns the tables.",
+        "reason": "Aspirational animated comedy twists score strong replay rates.",
+        "fact_context": "An original animal character turns an awkward setback into a clever comeback.",
     },
     {
-        "character_archetype": "3D Cool Cat & White Bunny Duo",
-        "visual_dna": "3D Pixar-style cool white cat wearing sunglasses and blue suit alongside a smart little white bunny student walking through grand golden doors",
-        "topic": "3 Mindset Habits That Change Your Life in 30 Days",
-        "winning_format": "Character dialogue + 3 crisp life rules",
-        "hook_style": "Question with number",
-        "target_length_sec": 36,
-        "reason": "Duo character dialogue format keeps viewers watching for both voices.",
-        "fact_context": "Consistent daily habits and choosing the right company multiply long-term success.",
-    },
-    {
-        "character_archetype": "3D Wise Gorilla Mentor",
-        "visual_dna": "3D Pixar-style gentle giant silverback gorilla wearing reading glasses in a cozy glowing workshop, speaking to a young fox",
-        "topic": "Never Waste Time Explaining Yourself to People Who Doubt You",
-        "winning_format": "Mentor parable + 35s emotional punchline",
-        "hook_style": "Stop scrolling mentor line",
+        "genre": "Talking Object Moral Parable",
+        "visual_style": "3D stylized talking everyday object hero with big expressive eyes in dramatic outdoor adventure",
+        "tone": "Warm, suspenseful, heartfelt",
+        "pacing": "Cliffhanger start with 4-5s story beats",
+        "hashtag_pattern": "#Shorts #Reels #3DStory #MoralStory",
+        "topic": "Why Small Acts of Kindness Return When You Need Them Most",
+        "hook_style": "Cliffhanger rescue hook",
         "target_length_sec": 35,
-        "reason": "Animal mentor parables earn strong saves and comment engagement.",
-        "fact_context": "Focused quiet effort proves more than arguments ever could.",
+        "reason": "Talking object moral cliffhangers perform strongly with broad audiences.",
+        "fact_context": "An original tiny hero chooses kindness over greed during a sudden test.",
+    },
+    {
+        "genre": "Futuristic AI & Space Discovery",
+        "visual_style": "Cinematic sci-fi digital explorer inside glowing neon observatory and deep cosmos",
+        "tone": "Curious, energetic, awe-inspiring",
+        "pacing": "Rapid 3s fact escalation with bold numbers",
+        "hashtag_pattern": "#Shorts #Reels #FutureTech #ScienceFacts",
+        "topic": "3 Real Tech Breakthroughs That Sound Like Science Fiction",
+        "hook_style": "Shocking number curiosity gap",
+        "target_length_sec": 33,
+        "reason": "High-curiosity future tech Shorts trigger high saves and shares.",
+        "fact_context": "Real advances in robotics, quantum chips, and space telescopes explained simply.",
+    },
+    {
+        "genre": "Dark Mystery & Untold History",
+        "visual_style": "Moody cinematic ancient library and glowing artifact discovery, dramatic chiaroscuro lighting",
+        "tone": "Intriguing, dramatic storytelling",
+        "pacing": "Suspenseful 4s reveals leading to final answer",
+        "hashtag_pattern": "#Shorts #Reels #Mystery #UntoldHistory",
+        "topic": "The Strange Real Mystery Scientists Still Debate Today",
+        "hook_style": "Wait-for-the-answer mystery question",
+        "target_length_sec": 36,
+        "reason": "Mystery-loop scripts encourage viewers to watch through the ending.",
+        "fact_context": "An intriguing historical anomaly presented as an original mini-narrative.",
     },
 ]
 
@@ -89,8 +86,8 @@ def _clean(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
 
 
-def _fetch_youtube_character_trends() -> list[dict[str, str]]:
-    """Use free YouTube Data API search/chart if OAuth refresh token is available to spot viral character formats."""
+def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
+    """Scan live YouTube Shorts/trending patterns (genre, pacing, view counts — never creator words)."""
     cid = os.getenv("YT_CLIENT_ID", "").strip()
     cs = os.getenv("YT_CLIENT_SECRET", "").strip()
     rt = os.getenv("YT_REFRESH_TOKEN", "").strip()
@@ -108,11 +105,17 @@ def _fetch_youtube_character_trends() -> list[dict[str, str]]:
         )
         creds.refresh(Request())
         yt = build("youtube", "v3", credentials=creds)
-        for q in ("#sheru 3d animated story", "3d animated animal moral story shorts"):
-            resp = yt.search().list(part="snippet", q=q, type="video", videoDuration="short", order="viewCount", maxResults=5).execute()
-            for item in resp.get("items", []):
-                sn = item.get("snippet", {})
-                out.append({"title": _clean(sn.get("title", "")), "context": _clean(sn.get("description", ""))[:180], "source": "YouTubeTrending"})
+        resp = yt.videos().list(part="snippet,statistics", chart="mostPopular", regionCode="IN", maxResults=8).execute()
+        for item in resp.get("items", []):
+            sn = item.get("snippet", {})
+            st = item.get("statistics", {})
+            out.append(
+                {
+                    "title": _clean(sn.get("title", "")),
+                    "views": str(st.get("viewCount", "0")),
+                    "source": "YouTubeMostPopular",
+                }
+            )
     except Exception:
         pass
     return out
@@ -121,7 +124,7 @@ def _fetch_youtube_character_trends() -> list[dict[str, str]]:
 def _fetch_rss(niche: str) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     urls = [
-        ("GoogleNewsRSS", f"https://news.google.com/rss/search?q={quote_plus('3D animated AI shorts viral story')}&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("GoogleNewsRSS", f"https://news.google.com/rss/search?q={quote_plus(niche + ' viral shorts')}&hl=en-IN&gl=IN&ceid=IN:en"),
         ("GoogleTrendsRSS", "https://trends.google.com/trending/rss?geo=IN"),
     ]
     for src, url in urls:
@@ -140,6 +143,26 @@ def _fetch_rss(niche: str) -> list[dict[str, str]]:
     return items
 
 
+def _fetch_reddit_public() -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    for sub in ("animation", "science", "technology"):
+        try:
+            r = requests.get(
+                f"https://www.reddit.com/r/{sub}/hot.json?limit=4",
+                headers={"User-Agent": "automation-office/1.0"},
+                timeout=(4, 5),
+            )
+            if r.status_code != 200:
+                break
+            for post in (r.json().get("data") or {}).get("children", []):
+                d = post.get("data", {})
+                if d.get("title"):
+                    items.append({"title": _clean(d["title"]), "views": str(d.get("score", 0)), "source": f"Reddit:{sub}"})
+        except Exception:
+            break
+    return items
+
+
 def _fetch_pytrends() -> list[dict[str, str]]:
     try:
         from pytrends.request import TrendReq
@@ -153,79 +176,78 @@ def _fetch_pytrends() -> list[dict[str, str]]:
 
 def run_trend_research(cfg: dict, count: int = 4) -> dict:
     start = time.perf_counter()
-    update_agent_state("trend_researcher", "working", "Researching viral 3D characters", "Studying viral Shorts characters & patterns...")
+    update_agent_state("trend_researcher", "working", "Scanning today's live viral genres", "Analyzing free trend sources...")
 
     messages = read_board_messages("trend_researcher", days=7)
     playbook = read_playbook()
     perf = load_performance()
     feedback_notes = [m["text"] for m in messages[-5:]]
+    content_mix = str(cfg.get("content_mix", "dynamic"))
 
-    # Rank character archetypes using past channel performance if available
-    char_scores: dict[str, int] = {}
-    for pv in perf.get("videos", []):
-        ch = pv.get("character_archetype", "")
-        if ch:
-            char_scores[ch] = char_scores.get(ch, 0) + int(pv.get("yt_views", 0)) + int(pv.get("ig_plays", 0))
-    top_char = max(char_scores, key=lambda k: char_scores[k]) if char_scores else "White Lion Boss & Cub (Sheru Style)"
-
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        f_yt = pool.submit(_fetch_youtube_character_trends)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_yt = pool.submit(_fetch_youtube_viral_patterns)
         f_rss = pool.submit(_fetch_rss, cfg["niche"])
+        f_red = pool.submit(_fetch_reddit_public)
         f_py = pool.submit(_fetch_pytrends)
-        raw_candidates = f_yt.result() + f_rss.result() + f_py.result()
+        raw_candidates = f_yt.result() + f_rss.result() + f_red.result() + f_py.result()
 
     topics_out: list[dict] = []
-    provider = "character-archetype-engine"
+    provider = "dynamic-genre-engine"
+    genres_logged: list[str] = []
 
     if raw_candidates:
         sys_prompt = (
-            "You are a Viral 3D Animated Shorts Researcher. Study viral character formats (like #sheru White Lion Boss, "
-            "talking food/object heroes, cute animal duos). NEVER copy anyone's script or video—only adopt the character archetype "
-            "and invent 100% ORIGINAL life/mindset/karma storylines. Allocate 1-2 slots to the #1 top character and 2 slots to other trending characters. "
-            "Return valid JSON: {\"topics\": [{\"character_archetype\": str, \"visual_dna\": str, \"topic\": str, "
-            "\"winning_format\": str, \"hook_style\": str, \"target_length_sec\": int, \"reason\": str, \"fact_context\": str}]}."
+            "You are a Viral Shorts & Reels Trend Researcher. Scan today's live trends and identify which AI-generated "
+            "content genres/formats are viral RIGHT NOW (visual style, tone, pacing, hashtag pattern, view momentum). "
+            "NEVER copy any creator's character name, design, catchphrase, or storyline—extract ONLY abstract genre patterns. "
+            "Decide today's dynamic allocation across the 4 slots (1 dominant viral genre OR spread across 2-3 genres). "
+            "Return valid JSON: {\"genres_found\": [str], \"topics\": [{\"genre\": str, \"visual_style\": str, \"tone\": str, "
+            "\"pacing\": str, \"hashtag_pattern\": str, \"topic\": str, \"hook_style\": str, \"target_length_sec\": int, "
+            "\"reason\": str, \"fact_context\": str}]}."
         )
         user_prompt = (
-            f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\n"
-            f"Top performing character on our channel: {top_char}\n"
+            f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\nContent mix mode: {content_mix}\n"
             f"Playbook:\n{playbook[:600]}\nBoard feedback: {feedback_notes}\n"
-            f"Live public signals: {raw_candidates[:10]}\n"
-            f"Generate {count} distinct original story slots (2x top character + 2x other trending animated characters)."
+            f"Past channel top performers: {perf.get('videos', [])[-5:]}\n"
+            f"Live trend signals today:\n{raw_candidates[:14]}\n"
+            f"Assign {count} fresh, completely original video briefs for today."
         )
         parsed, llm_used = call_free_llm(sys_prompt, user_prompt)
         if parsed and isinstance(parsed.get("topics"), list) and len(parsed["topics"]) >= count:
             topics_out = parsed["topics"][:count]
+            genres_logged = list(parsed.get("genres_found") or [])
             provider = llm_used
 
     if len(topics_out) < count:
-        # Enforce 2+2 viral character mix: 2 slots for #1 top character + 2 slots for other trending characters
-        primary = [a for a in VIRAL_CHARACTER_ARCHETYPES if a["character_archetype"] == top_char]
-        others = [a for a in VIRAL_CHARACTER_ARCHETYPES if a["character_archetype"] != top_char]
-        mixed = primary[:2] + others[: max(2, count - len(primary[:2]))]
-        topics_out = mixed[:count]
+        # Rotate starting genre by day-of-year so daily mix shifts dynamically even offline
+        day_offset = int(time.strftime("%j")) % len(DYNAMIC_GENRE_POOL)
+        rotated = DYNAMIC_GENRE_POOL[day_offset:] + DYNAMIC_GENRE_POOL[:day_offset]
+        topics_out = rotated[:count]
+        genres_logged = [t["genre"] for t in topics_out]
 
     brief = {
         "date": today_ist(),
         "niche": cfg["niche"],
-        "top_character": top_char,
+        "content_mix": content_mix,
+        "genres_found": genres_logged or [t.get("genre", "Dynamic") for t in topics_out],
         "provider": provider,
         "acted_on_feedback": bool(feedback_notes),
         "topics": topics_out[:count],
     }
     write_json(TREND_BRIEF_FILE, brief)
 
-    char_list = ", ".join(t["character_archetype"] for t in topics_out)
+    genre_summary = ", ".join(dict.fromkeys(t.get("genre", "Short") for t in topics_out))
     post_board_message(
         "trend_researcher",
         "script_writer",
         "info",
-        f"Character Mix ready ({provider}): {char_list}. Write 100% original life/mindset dialogue keeping each character's visual_dna consistent!",
+        f"Today's dynamic genres ({provider}): {genre_summary}. Invent wholly original characters, names & storylines for each slot.",
     )
     update_agent_state(
         "trend_researcher",
         "done",
-        f"Picked {len(topics_out)} character stories",
-        f"Mix: 2x {top_char} + trending characters ({provider}).",
+        f"Planned {len(topics_out)} dynamic format slots",
+        f"Genres: {genre_summary} ({provider}).",
         time_taken_sec=time.perf_counter() - start,
     )
     return brief

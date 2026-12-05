@@ -1,4 +1,4 @@
-"""Employee 2: Script Writer — writes original multi-character 3D story scripts as strict JSON."""
+"""Employee 2: Script Writer — invents wholly original characters, names & storylines per slot."""
 
 from __future__ import annotations
 
@@ -14,98 +14,104 @@ from .state import (
     update_agent_state,
 )
 
+ORIGINAL_CHARACTER_SEEDS = [
+    ("Raja", "3D animated confident royal tiger in tailored emerald blazer"),
+    ("Momo", "3D animated curious little glowing lantern sprite with big expressive eyes"),
+    ("Zeno", "3D animated clever silver cyber-owl wearing sleek goggles"),
+    ("Tara", "3D animated fearless young explorer fox in a golden scarf"),
+]
 
-def _fallback_character_script(topic_info: dict[str, Any], language: str) -> dict[str, Any]:
+
+def _fallback_original_script(topic_info: dict[str, Any], language: str, video_id: str) -> dict[str, Any]:
     topic = re.sub(r"\s+", " ", str(topic_info.get("topic", "Life Lesson"))).strip()
-    char_name = str(topic_info.get("character_archetype", "White Lion Boss (Sheru Style)"))
-    visual_dna = str(
-        topic_info.get(
-            "visual_dna",
-            "3D Pixar-style anthropomorphic white lion in white suit inside a golden palace",
-        )
-    )
+    genre = str(topic_info.get("genre", "Animated Story"))
+    vis_style = str(topic_info.get("visual_style", "3D stylized cinematic scene"))
+    char_idx = sum(ord(c) for c in video_id) % len(ORIGINAL_CHARACTER_SEEDS)
+    char_name, char_look = ORIGINAL_CHARACTER_SEEDS[char_idx]
+    visual_anchor = f"{char_name}, {char_look}, {vis_style}"
     is_hindi = "hindi" in language.lower() or "hinglish" in language.lower()
 
     if is_hindi:
         scenes = [
             {
                 "speaker": "narrator",
-                "line": "Jab sabne socha Sheru sab kuch haar chuka hai, tab uska sabse kareebi dost muskurane laga.",
-                "scene_visual": f"{visual_dna}, tense dramatic cliffhanger confrontation, cinematic golden sunset lighting, 3D animation",
-                "caption": "DOST YA DUSHMAN?",
-            },
-            {
-                "speaker": "sidekick",
-                "line": "Boss, aaj hum akele pad gaye hain, ab koi hamari madad nahi karega!",
-                "scene_visual": f"{visual_dna}, worried sidekick looking at hero, moody luxury hall, 3D Pixar render",
-                "caption": "AAJ HUM AKELE HAIN",
-            },
-            {
-                "speaker": "hero",
-                "line": "Sun chhote, bheed tabhi saath hoti hai jab jeb bhari ho. Asli taqat khamoshi mein banti hai.",
-                "scene_visual": f"{visual_dna}, hero standing tall with calm fearless eyes, glowing rim light, 3D Pixar style",
-                "caption": "ASLI TAQAT KHAMOSHI HAI",
+                "line": f"Sabne socha {char_name} aaj haar maan lega, par kisi ko asli sach nahi pata tha.",
+                "scene_visual": f"{visual_anchor}, tense opening moment, dramatic golden lighting, 3D render, no text",
+                "caption": "ASLI SACH KYA THA?",
             },
             {
                 "speaker": "narrator",
-                "line": "Agle hi pal Sheru ne apna asli plan dikhaya aur dhokhebaazon ki bolti band ho gayi.",
-                "scene_visual": f"{visual_dna}, dramatic triumphant reveal in grand palace, golden sparkles, 3D animation",
-                "caption": "ASLI GAME AB SHURU!",
+                "line": f"Log sirf baatein bana rahe the, aur {char_name} chupchaap apni taiyari mein laga tha.",
+                "scene_visual": f"{visual_anchor}, focused determination in grand sunlit hall, cinematic depth, no text",
+                "caption": "KHAMOSH TAIYARI",
             },
             {
-                "speaker": "hero",
-                "line": "Yaad rakhna, waqt sabka hisaab karta hai. Agar baat dil ko lagi toh comment mein Sheru likho!",
-                "scene_visual": f"{visual_dna}, hero smiling confidently walking toward golden doors, 3D Pixar render",
-                "caption": "COMMENT MEIN LIKHO!",
+                "speaker": "narrator",
+                "line": f"Jab sahi waqt aaya toh {char_name} ke ek faisle ne poora khel palat diya.",
+                "scene_visual": f"{visual_anchor}, triumphant turning point with glowing particles, vibrant contrast, no text",
+                "caption": "EK FAISLE NE KHEL PALTA",
+            },
+            {
+                "speaker": "narrator",
+                "line": "Shor machane wale peeche reh gaye aur mehnat karne wala sabse aage nikal gaya.",
+                "scene_visual": f"{visual_anchor}, confident victorious stance overlooking bright horizon, no text",
+                "caption": "MEHNAT SABSE AAGE",
+            },
+            {
+                "speaker": "narrator",
+                "line": "Yaad rakhna, asli pehchaan kaam se banti hai. Agar baat sahi lagi toh comment mein zaroor batana!",
+                "scene_visual": f"{visual_anchor}, warm inspiring closing shot walking forward, cinematic 3D art, no text",
+                "caption": "COMMENT MEIN BATANA!",
             },
         ]
-        title = f"{topic[:48]} | 3D Story #Shorts"
-        caption = f"{topic} — {char_name} ki asli seekh! #Shorts #Reels #Motivation #3DStory #Hindi"
+        title = f"{char_name}: {topic[:42]} #Shorts"
+        caption = f"{topic} — {char_name} ki original kahani. {topic_info.get('hashtag_pattern', '#Shorts #Reels #Hindi')}"
     else:
         scenes = [
             {
                 "speaker": "narrator",
-                "line": "The moment everyone thought the boss lost everything, his closest ally smiled.",
-                "scene_visual": f"{visual_dna}, tense dramatic confrontation, cinematic lighting, 3D Pixar render",
-                "caption": "LOYALTY TESTED",
-            },
-            {
-                "speaker": "sidekick",
-                "line": "Boss, nobody is answering our calls today. What do we do now?",
-                "scene_visual": f"{visual_dna}, worried young sidekick looking up at calm hero, 3D animation",
-                "caption": "NOBODY ANSWERED",
-            },
-            {
-                "speaker": "hero",
-                "line": "Listen closely. Crowds follow your money, but real strength is built in silence.",
-                "scene_visual": f"{visual_dna}, confident hero standing tall with fearless eyes, dramatic spotlight",
-                "caption": "STRENGTH IN SILENCE",
+                "line": f"Everyone expected {char_name} to quit today, until one unexpected move changed everything.",
+                "scene_visual": f"{visual_anchor}, dramatic opening tension, cinematic spotlight, 3D render, no text",
+                "caption": "NOBODY EXPECTED THIS",
             },
             {
                 "speaker": "narrator",
-                "line": "One calm move turned the entire room upside down in seconds.",
-                "scene_visual": f"{visual_dna}, triumphant grand palace reveal, golden light, 3D Pixar style",
-                "caption": "TABLES TURNED!",
+                "line": f"While loud critics doubted every step, {char_name} quietly mastered the details.",
+                "scene_visual": f"{visual_anchor}, focused preparation in detailed studio environment, no text",
+                "caption": "QUIET DISCIPLINE",
             },
             {
-                "speaker": "hero",
-                "line": "Never announce your next move. Agree? Drop a 100 in the comments!",
-                "scene_visual": f"{visual_dna}, hero walking calmly through grand doors, cinematic 3D render",
-                "caption": "DROP 100 BELOW",
+                "speaker": "narrator",
+                "line": f"The moment the lights came on, {char_name} proved why patience always wins.",
+                "scene_visual": f"{visual_anchor}, bold triumphant reveal with golden glow, 3D art, no text",
+                "caption": "PATIENCE ALWAYS WINS",
+            },
+            {
+                "speaker": "narrator",
+                "line": "Respect is earned by consistency, never by empty noise.",
+                "scene_visual": f"{visual_anchor}, standing confident overlooking futuristic skyline, no text",
+                "caption": "CONSISTENCY OVER NOISE",
+            },
+            {
+                "speaker": "narrator",
+                "line": "Would you stay quiet and let your work speak? Drop your answer below!",
+                "scene_visual": f"{visual_anchor}, inspiring closing frame walking toward bright sunrise, no text",
+                "caption": "DROP YOUR ANSWER!",
             },
         ]
-        title = f"{topic[:48]} #Shorts"
-        caption = f"{topic} — {char_name} story. #Shorts #Reels #Mindset #3DAnimation"
+        title = f"{char_name}: {topic[:42]} #Shorts"
+        caption = f"{topic} — an original {genre} story. {topic_info.get('hashtag_pattern', '#Shorts #Reels')}"
 
     spoken = " ".join(s["line"] for s in scenes)
     return {
-        "character_archetype": char_name,
-        "title": title,
+        "genre": genre,
+        "character_name": char_name,
+        "title": title[:75],
         "hook": scenes[0]["line"],
         "spoken_script": spoken,
         "caption": caption,
-        "hashtags": ["#Shorts", "#Reels", "#3DAnimation", "#Mindset", "#Story"],
-        "visual_keywords": [char_name, "3d animated lion palace", "luxury cinematic character"],
+        "hashtags": ["#Shorts", "#Reels", "#OriginalStory", "#Animation", "#Mindset"],
+        "visual_keywords": [genre, char_name, vis_style[:40]],
         "captions_segments": [s["caption"] for s in scenes],
         "scenes": scenes,
     }
@@ -118,31 +124,31 @@ def write_video_script(
     qa_feedback: str = "",
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    update_agent_state("script_writer", "working", f"Writing character story for {video_id}", "Reading board & character DNA...")
+    genre = str(topic_info.get("genre", "Animated Short"))
+    update_agent_state("script_writer", "working", f"Writing original {genre} script for {video_id}", "Reading board & playbook...")
 
     messages = read_board_messages("script_writer", days=7)
     playbook = read_playbook()
     board_context = "\n".join(f"- {m['sender']}: {m['text']}" for m in messages[-6:]) or "No warnings."
 
-    char_name = str(topic_info.get("character_archetype", "White Lion Boss & Cub"))
-    visual_dna = str(topic_info.get("visual_dna", "3D Pixar-style anthropomorphic white lion in white suit"))
-
     sys_prompt = (
-        "You are an expert 3D Animated Shorts Storyteller (like viral moral/mindset character Reels). "
-        "Write an ORIGINAL 30-42s story (5 scenes, ~75-100 spoken words total) featuring the given character archetype. "
-        "Every scene_visual MUST include the exact character visual_dna so the character stays consistent. "
-        "Return ONLY valid JSON with keys: title, hook, spoken_script, caption, hashtags (5 strings), "
+        "You are an original short-form Script Writer. For the assigned genre and topic, invent a WHOLLY ORIGINAL "
+        "character (unique name, visual appearance, personality, and storyline—never copy any existing channel's character or catchphrases). "
+        "Keep spoken_script 75 to 105 words (30-42s), confident comedic/storytelling tone, strong 3-second hook, clean ending. "
+        "Repeat the invented character's visual description in every scene_visual for consistency. "
+        "Return ONLY valid JSON with keys: character_name, title, hook, spoken_script, caption, hashtags (5 strings), "
         "visual_keywords (3 strings), captions_segments (5 short subtitle strings), "
-        "scenes (list of 5 objects each with keys: speaker ['hero'|'sidekick'|'narrator'], line, scene_visual, caption)."
+        "scenes (5 objects each with: speaker ['narrator'], line, scene_visual, caption)."
     )
     fix_note = f"\nMUST FIX FROM QA REJECTION: {qa_feedback}" if qa_feedback else ""
     user_prompt = (
-        f"Language: {cfg['language']} (if Hindi/Hinglish, write natural spoken Roman/Hindi dialogue)\n"
-        f"Character Archetype: {char_name}\n"
-        f"Character Visual DNA (repeat in every scene_visual): {visual_dna}\n"
+        f"Language: {cfg['language']}\n"
+        f"Assigned Genre: {genre}\n"
+        f"Visual Style Pattern: {topic_info.get('visual_style', '')}\n"
+        f"Tone: {topic_info.get('tone', 'Confident, engaging')}\n"
+        f"Pacing: {topic_info.get('pacing', '3-5s visual cuts')}\n"
         f"Topic: {topic_info['topic']}\n"
-        f"Story premise: {topic_info.get('fact_context', '')}\n"
-        f"Hook style: {topic_info.get('hook_style', 'Dramatic twist under 8 words')}\n"
+        f"Premise: {topic_info.get('fact_context', '')}\n"
         f"Playbook:\n{playbook[:600]}\nBoard feedback:\n{board_context}{fix_note}"
     )
 
@@ -152,14 +158,15 @@ def write_video_script(
         isinstance(script_data, dict)
         and isinstance(script_data.get("scenes"), list)
         and len(script_data["scenes"]) >= 4
-        and all({"speaker", "line", "scene_visual", "caption"}.issubset(s.keys()) for s in script_data["scenes"])
+        and all({"line", "scene_visual", "caption"}.issubset(s.keys()) for s in script_data["scenes"])
     )
     if not script_data or not required.issubset(script_data.keys()) or not valid_scenes:
-        script_data = _fallback_character_script(topic_info, cfg["language"])
-        provider = "character-story-template"
+        script_data = _fallback_original_script(topic_info, cfg["language"], video_id)
+        provider = "original-story-template"
     else:
-        script_data["character_archetype"] = char_name
-        script_data.setdefault("visual_keywords", [char_name, "3d animated story", "cinematic palace"])
+        script_data["genre"] = genre
+        script_data.setdefault("character_name", "OriginalHero")
+        script_data.setdefault("visual_keywords", [genre, script_data["character_name"]])
         script_data.setdefault("captions_segments", [s["caption"] for s in script_data["scenes"]])
         script_data["spoken_script"] = " ".join(s["line"] for s in script_data["scenes"])
 
@@ -167,14 +174,14 @@ def write_video_script(
         "script_writer",
         "visual_producer",
         "info",
-        f"Multi-voice story {video_id} ({char_name}) ready via {provider}: {len(script_data['scenes'])} scenes with speaker cues.",
+        f"Original {genre} script {video_id} ({script_data['character_name']}) ready via {provider}. Use same seed across all {len(script_data['scenes'])} frames for character consistency.",
         video_id=video_id,
     )
     update_agent_state(
         "script_writer",
         "done",
-        f"Scripted {video_id} ({char_name[:22]})",
-        f"5-scene character story ready via {provider}.",
+        f"Scripted {video_id} ({script_data['character_name']})",
+        f"Original {genre} story ready via {provider}.",
         time_taken_sec=time.perf_counter() - start,
     )
     return script_data

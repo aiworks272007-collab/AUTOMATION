@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,10 @@ from .script_writer import write_video_script
 from .state import (
     RUNS_DIR,
     SCHEDULE_FILE,
+    STATE_FILE,
+    ROOT_DIR,
     add_dashboard_alert,
+    iso_ist,
     load_config,
     load_performance,
     now_ist,
@@ -34,22 +38,31 @@ def _within_office_hours(cfg: dict[str, Any]) -> bool:
     return str(cfg.get("work_start", "08:00")) <= hhmm <= str(cfg.get("work_end", "19:00"))
 
 
-def _save_run_log(date_str: str, schedule: dict[str, Any], summary_text: str) -> None:
+def _save_run_log(
+    date_str: str,
+    schedule: dict[str, Any],
+    summary_text: str,
+    videos_rendered: int,
+    live_published: int,
+) -> Path:
     slots = schedule.get("slots", [])
     passed = sum(1 for s in slots if s.get("qa_passed"))
-    published = sum(1 for s in slots if s.get("published"))
+    run_file = RUNS_DIR / f"{date_str}.json"
     run_payload = {
         "date": date_str,
+        "updated_at": iso_ist(),
         "dry_run": schedule.get("dry_run", True),
         "videos_planned": len(slots),
+        "videos_rendered": videos_rendered,
         "qa_passed": passed,
-        "published": published,
+        "published": live_published,
         "summary": summary_text,
         "videos": [
             {
                 "video_id": s["video_id"],
                 "slot_time": s["slot_time"],
-                "character_archetype": s.get("character_archetype", ""),
+                "genre": s.get("genre", ""),
+                "character_name": s.get("character_name", ""),
                 "topic": s["topic"],
                 "title": s.get("title", ""),
                 "qa_passed": s.get("qa_passed", False),
@@ -62,9 +75,8 @@ def _save_run_log(date_str: str, schedule: dict[str, Any], summary_text: str) ->
             for s in slots
         ],
     }
-    write_json(RUNS_DIR / f"{date_str}.json", run_payload)
+    write_json(run_file, run_payload)
 
-    # Keep index of last 14 days for the dashboard history table
     run_files = sorted(RUNS_DIR.glob("20*.json"), reverse=True)[:14]
     history = []
     for rf in run_files:
@@ -74,6 +86,7 @@ def _save_run_log(date_str: str, schedule: dict[str, Any], summary_text: str) ->
                 {
                     "date": d["date"],
                     "planned": d.get("videos_planned", 0),
+                    "videos_rendered": d.get("videos_rendered", 0),
                     "qa_passed": d.get("qa_passed", 0),
                     "published": d.get("published", 0),
                     "dry_run": d.get("dry_run", True),
@@ -81,6 +94,24 @@ def _save_run_log(date_str: str, schedule: dict[str, Any], summary_text: str) ->
                 }
             )
     write_json(RUNS_DIR / "index.json", {"days": history})
+    return run_file
+
+
+def _record_last_real_run(
+    videos_made: int,
+    published_count: int,
+    dry_run: bool,
+    summary_line: str,
+) -> None:
+    state = read_json(STATE_FILE, {})
+    state["last_real_run"] = {
+        "time": iso_ist(),
+        "videos_made": videos_made,
+        "published": published_count,
+        "dry_run": dry_run,
+        "summary": summary_line,
+    }
+    write_json(STATE_FILE, state)
 
 
 def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_info: dict[str, Any]) -> None:
@@ -96,10 +127,15 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             qa = check_video_quality(cfg, script_data, video_path, video_id)
 
             slot["title"] = script_data["title"]
+            slot["character_name"] = script_data.get("character_name", "")
+            slot["genre"] = script_data.get("genre", topic_info.get("genre", ""))
             slot["hook"] = script_data["hook"]
             slot["duration_sec"] = qa["duration_sec"]
             slot["script_data"] = script_data
-            slot["video_file"] = str(video_path)
+            try:
+                slot["video_file"] = str(Path(video_path).relative_to(ROOT_DIR)).replace("\\", "/")
+            except ValueError:
+                slot["video_file"] = str(video_path)
             slot["qa_passed"] = qa["passed"]
             slot["qa_reasons"] = qa["reasons"]
 
@@ -135,21 +171,23 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     if not force_all and not _within_office_hours(cfg):
         update_agent_state(
             "manager",
-            "idle",
+            "failed",
             "Outside office hours",
-            f"Current IST {now_hhmm} is outside {cfg['work_start']}-{cfg['work_end']}. Sleeping.",
+            f"Current IST {now_hhmm} is outside {cfg['work_start']}-{cfg['work_end']}.",
         )
-        return {"status": "outside_office_hours", "time_ist": now_hhmm}
+        summary = f"Run summary: topics 0, scripts 0, videos rendered 0, QA passed 0, published 0 (dry_run {'on' if cfg['dry_run'] else 'off'})"
+        _record_last_real_run(0, 0, bool(cfg["dry_run"]), summary)
+        print(summary)
+        raise SystemExit(1)
 
     update_agent_state("manager", "working", f"Managing {today} office operations", "Checking daily plan & schedule...")
     schedule = read_json(SCHEDULE_FILE, {})
 
-    # Morning kickoff: build today's Trend Brief + smart posting schedule
     if schedule.get("date") != today:
         yt_count = int(cfg.get("videos_per_day", 4))
         ig_count = int(cfg.get("instagram_reels_per_day", 4))
         total_slots = max(yt_count, ig_count)
-        brief = run_trend_research(cfg, count=max(5, total_slots))
+        brief = run_trend_research(cfg, count=total_slots)
         perf = load_performance()
         slot_times = compute_smart_schedule_slots(cfg, perf.get("videos", []))
 
@@ -161,7 +199,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                     "video_id": f"{today}_v{idx + 1}",
                     "slot_index": idx + 1,
                     "slot_time": slot_times[idx % len(slot_times)],
-                    "character_archetype": t_info.get("character_archetype", "Animated Character"),
+                    "genre": t_info.get("genre", "Dynamic"),
                     "topic": t_info["topic"],
                     "hook_style": t_info.get("hook_style", ""),
                     "allow_instagram": idx < ig_count,
@@ -181,13 +219,12 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     brief = read_json(TREND_BRIEF_FILE, {"topics": []})
     topic_map = {t["topic"]: t for t in brief.get("topics", [])}
 
-    # Produce any unfinished slots & publish slots whose scheduled time has arrived (or all if force_all)
     for slot in schedule.get("slots", []):
         if slot.get("published"):
             continue
         t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
 
-        if not slot.get("qa_passed"):
+        if not slot.get("qa_passed") or not (slot.get("video_file") and Path(slot["video_file"]).exists()):
             _produce_slot_with_retries(cfg, slot, t_info)
             write_json(SCHEDULE_FILE, schedule)
 
@@ -195,18 +232,20 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
         if due_now and slot.get("qa_passed"):
             pub = publish_video(
                 cfg,
-                slot["script_data"],
+                slot.get("script_data") or {"title": slot.get("title", slot["topic"]), "caption": slot["topic"], "hashtags": ["#Shorts"]},
                 Path(slot["video_file"]),
                 slot["video_id"],
                 allow_instagram=bool(slot.get("allow_instagram", True)),
             )
-            slot["published"] = True
+            actually_published = bool(pub.get("youtube_id") or pub.get("instagram_id"))
+            slot["published"] = actually_published
             slot["youtube_id"] = pub["youtube_id"]
             slot["youtube_url"] = pub["youtube_url"]
             slot["instagram_id"] = pub["instagram_id"]
             slot["instagram_url"] = pub["instagram_url"]
-            # Strip heavy script payload after publishing so schedule.json stays clean & lightweight
-            slot.pop("script_data", None)
+            slot["publish_errors"] = pub.get("errors", [])
+            if actually_published:
+                slot.pop("script_data", None)
             write_json(SCHEDULE_FILE, schedule)
         elif due_now and not slot.get("qa_passed"):
             add_dashboard_alert(
@@ -215,13 +254,21 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 f"QA reasons: {'; '.join(slot.get('qa_reasons', []))}",
             )
 
-    all_done = all(s.get("published") or (not s.get("qa_passed") and (force_all or now_hhmm >= s["slot_time"])) for s in schedule["slots"])
+    slots = schedule.get("slots", [])
+    topics_count = len(slots)
+    scripts_count = sum(1 for s in slots if s.get("title") or s.get("qa_passed") or s.get("video_file"))
+    videos_rendered = sum(1 for s in slots if s.get("video_file") and Path(s["video_file"]).exists())
+    qa_passed = sum(1 for s in slots if s.get("qa_passed"))
+    live_published = 0 if cfg["dry_run"] else sum(1 for s in slots if s.get("published"))
+
+    all_done = all(s.get("published") or (not s.get("qa_passed") and (force_all or now_hhmm >= s["slot_time"])) for s in slots)
     if (all_done or force_all or now_hhmm >= "18:30") and not schedule.get("evening_done"):
         perf_rows = [
             {
                 "video_id": s["video_id"],
                 "date": today,
-                "character_archetype": s.get("character_archetype", ""),
+                "genre": s.get("genre", ""),
+                "character_name": s.get("character_name", ""),
                 "topic": s["topic"],
                 "title": s.get("title", s["topic"]),
                 "hook_style": s.get("hook_style", ""),
@@ -230,30 +277,46 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 "youtube_id": s.get("youtube_id", ""),
                 "instagram_id": s.get("instagram_id", ""),
             }
-            for s in schedule["slots"]
+            for s in slots
             if s.get("published")
         ]
         rev = run_improvement_review(cfg, perf_rows)
         board_msgs = read_board_messages("manager", days=1)
         summary = (
-            f"Daily office summary ({today}): {sum(1 for s in schedule['slots'] if s.get('published'))}/"
-            f"{len(schedule['slots'])} videos completed (dry_run={cfg['dry_run']}). "
+            f"Daily office summary ({today}): {videos_rendered}/{topics_count} videos rendered, "
+            f"{qa_passed} QA passed, {live_published} published (dry_run={cfg['dry_run']}). "
             f"Board notes: {len(board_msgs)}. Growth note: {rev['summary']}"
         )
         post_board_message("manager", "ALL", "info", summary)
         schedule["evening_done"] = True
         write_json(SCHEDULE_FILE, schedule)
-        _save_run_log(today, schedule, summary)
+        run_log = _save_run_log(today, schedule, summary, videos_rendered, live_published)
     else:
-        _save_run_log(today, schedule, f"In progress at {now_hhmm} IST.")
+        run_log = _save_run_log(today, schedule, f"In progress at {now_hhmm} IST.", videos_rendered, live_published)
+
+    dry_label = "on" if cfg["dry_run"] else "off"
+    summary_line = (
+        f"Run summary: topics {topics_count}, scripts {scripts_count}, "
+        f"videos rendered {videos_rendered}, QA passed {qa_passed}, "
+        f"published {live_published} (dry_run {dry_label})"
+    )
+
+    _record_last_real_run(videos_rendered, live_published, bool(cfg["dry_run"]), summary_line)
+
+    if scripts_count == 0 or videos_rendered == 0 or not run_log.exists():
+        update_agent_state("manager", "failed", "Empty run detected", summary_line, time_taken_sec=time.perf_counter() - start)
+        print(summary_line)
+        print("ERROR: Run produced zero scripts, zero videos, or zero log files.", file=sys.stderr)
+        raise SystemExit(1)
 
     update_agent_state(
         "manager",
         "done",
         f"Coordinated {today} office",
-        f"Office tick complete at {now_hhmm} IST.",
+        summary_line,
         time_taken_sec=time.perf_counter() - start,
     )
+    print(summary_line)
     return schedule
 
 

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-05",
+  "updated_at": "2026-12-05T15:24:21+05:30",
+  "dry_run": true,
+  "videos_planned": 4,
+  "videos_rendered": 4,
+  "qa_passed": 4,
+  "published": 0,
+  "summary": "In progress at 15:24 IST.",
+  "videos": [
+    {
+      "video_id": "2026-12-05_v1",
+      "slot_time": "09:00",
+      "genre": "Dark Mystery & Untold History",
+      "character_name": "Zeno",
+      "topic": "The Strange Real Mystery Scientists Still Debate Today",
+      "title": "Zeno: The Strange Real Mystery Scientists Still  #Shorts",
+      "qa_passed": true,
+      "qa_reasons": [],
+      "published": true,
+      "youtube_url": "#dry-run-yt-2026-12-05_v1",
+      "instagram_url": "#dry-run-ig-2026-12-05_v1",
+      "video_file": "data/work/2026-12-05_v1/2026-12-05_v1_final.mp4"
+    },
+    {
+      "video_id": "2026-12-05_v2",
+      "slot_time": "12:00",
+      "genre": "3D Luxury Animal Comedy",
+      "character_name": "Tara",
+      "topic": "When the Humble Underdog Outsmarts the Arrogant Rich Rival",
+      "title": "Tara: When the Humble Underdog Outsmarts the Arr #Shorts",
+      "qa_passed": true,
+      "qa_reasons": [],
+      "published": true,
+      "youtube_url": "#dry-run-yt-2026-12-05_v2",
+      "instagram_url": "#dry-run-ig-2026-12-05_v2",
+      "video_file": "data/work/2026-12-05_v2/2026-12-05_v2_final.mp4"
+    },
+    {
+      "video_id": "2026-12-05_v3",
+      "slot_time": "15:30",
+      "genre": "Talking Object Moral Parable",
+      "character_name": "Raja",
+      "topic": "Why Small Acts of Kindness Return When You Need Them Most",
+      "title": "Raja: Why Small Acts of Kindness Return When You #Shorts",
+      "qa_passed": true,
+      "qa_reasons": [],
+      "published": true,
+      "youtube_url": "#dry-run-yt-2026-12-05_v3",
+      "instagram_url": "#dry-run-ig-2026-12-05_v3",
+      "video_file": "data/work/2026-12-05_v3/2026-12-05_v3_final.mp4"
+    },
+    {
+      "video_id": "2026-12-05_v4",
+      "slot_time": "18:30",
+      "genre": "Futuristic AI & Space Discovery",
+      "character_name": "Momo",
+      "topic": "3 Real Tech Breakthroughs That Sound Like Science Fiction",
+      "title": "Momo: 3 Real Tech Breakthroughs That Sound Like  #Shorts",
+      "qa_passed": true,
+      "qa_reasons": [],
+      "published": true,
+      "youtube_url": "#dry-run-yt-2026-12-05_v4",
+      "instagram_url": "#dry-run-ig-2026-12-05_v4",
+      "video_file": "data/work/2026-12-05_v4/2026-12-05_v4_final.mp4"
+    }
+  ]
+}

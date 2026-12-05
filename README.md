@@ -18,8 +18,8 @@ An autonomous digital office of **1 Manager + 7 Employee Agents** running on **G
 
 ### 1. Create the GitHub Repository & Protect It
 1. Sign in to [github.com](https://github.com) and click **+ → New repository**.
-2. Name it `ai-shorts-office`, choose **Public** (for unlimited free GitHub Actions), and click **Create repository**.
-3. Upload all files from this folder to the repository (`main` branch).
+2. Name it `AUTOMATION`, choose **Public** (for unlimited free GitHub Actions), and click **Create repository**.
+3. Upload all files from the root of this repository (`src/`, `config/`, `dashboard/`, `data/`, `assets/`, `.github/`, `requirements.txt`, `README.md`) directly into the root of `main`.
 4. Go to **Settings → Code security and analysis** and enable **Secret scanning** and **Push protection** (both free on public repos).
 5. Go to **Settings → Branches → Add branch ruleset** on `main` so only you can edit `.github/workflows/`.
 
@@ -65,7 +65,7 @@ Go to **Settings → Secrets and variables → Actions → Secrets tab → New r
 
 ### 7. Enable GitHub Pages & Run Your First Dry Run
 1. On GitHub, open **Settings → Pages → Source: Deploy from a branch**, select **`main`** and **`/ (root)`** → **Save**.
-2. Open your phone dashboard at `https://<your-username>.github.io/ai-shorts-office/dashboard/`.
+2. Open your phone dashboard at `https://<your-username>.github.io/AUTOMATION/dashboard/`.
 3. Go to **Actions → AI Shorts & Reels Office → Run workflow**, set `force_all=true`, and click **Run workflow**.
 4. Review the generated videos under the workflow's **Artifacts** and inspect your dashboard. After 1 week, set Repository Variable `DRY_RUN` to `false`.
 

@@ -1,12 +1,13 @@
 {
   "days": [
     {
-      "date": "2026-12-02",
+      "date": "2026-12-05",
       "planned": 4,
+      "videos_rendered": 4,
       "qa_passed": 4,
-      "published": 4,
+      "published": 0,
       "dry_run": true,
-      "summary": "Daily office summary (2026-12-02): 4/4 videos completed (dry_run=True). Board notes: 7. Growth note: First week: gathering baseline metrics from trend experiments."
+      "summary": "In progress at 15:24 IST."
     }
   ]
 }

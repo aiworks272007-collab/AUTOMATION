@@ -1,36 +1,36 @@
 {
-  "updated_at": "2026-12-02T21:10:47+05:30",
+  "updated_at": "2026-12-05T15:24:22+05:30",
   "alerts": [],
   "agents": {
     "manager": {
       "id": "manager",
       "name": "Manager Agent",
       "role": "Boss of the office",
-      "status": "working",
-      "last_task": "Managing 2026-12-02 office operations",
-      "time_taken_sec": 0.0,
-      "message": "Checking daily plan & schedule...",
-      "updated_at": "2026-12-02T21:05:21+05:30"
+      "status": "done",
+      "last_task": "Coordinated 2026-12-05 office",
+      "time_taken_sec": 0.3,
+      "message": "Run summary: topics 4, scripts 4, videos rendered 4, QA passed 4, published 0 (dry_run on)",
+      "updated_at": "2026-12-05T15:24:22+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
       "name": "Employee 1: Trend Researcher",
       "role": "Finds viral formats & topics",
       "status": "done",
-      "last_task": "Picked 5 character stories",
-      "time_taken_sec": 16.8,
-      "message": "Mix: 2x White Lion Boss & Cub (Sheru Style) + trending characters (character-archetype-engine).",
-      "updated_at": "2026-12-02T21:05:38+05:30"
+      "last_task": "Planned 4 dynamic format slots",
+      "time_taken_sec": 13.1,
+      "message": "Genres: Dark Mystery & Untold History, 3D Luxury Animal Comedy, Talking Object Moral Parable, Futuristic AI & Space Discovery (dynamic-genre-engine).",
+      "updated_at": "2026-12-05T15:03:32+05:30"
     },
     "script_writer": {
       "id": "script_writer",
       "name": "Employee 2: Script Writer",
       "role": "Writes 30-45s hook-first scripts",
       "status": "done",
-      "last_task": "Scripted 2026-12-02_v2 (White Lion Boss & Cub )",
+      "last_task": "Scripted 2026-12-05_v4 (Momo)",
       "time_taken_sec": 0.1,
-      "message": "5-scene character story ready via character-story-template.",
-      "updated_at": "2026-12-02T21:08:44+05:30"
+      "message": "Original Futuristic AI & Space Discovery story ready via original-story-template.",
+      "updated_at": "2026-12-05T15:18:28+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -38,39 +38,39 @@
       "role": "Voiceover & stock/AI visuals",
       "status": "done",
       "last_task": "Produced 5 character scenes",
-      "time_taken_sec": 122.1,
-      "message": "Voices: edge-tts:hi-IN-MadhurNeural,edge-tts:hi-IN-SwaraNeural,windows-sapi-offline; Visuals: procedural.",
-      "updated_at": "2026-12-02T21:10:46+05:30"
+      "time_taken_sec": 34.4,
+      "message": "Voices: edge-tts:hi-IN-MadhurNeural; Visuals: procedural.",
+      "updated_at": "2026-12-05T15:19:03+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "FFmpeg 1080x1920 Ken Burns & captions",
-      "status": "working",
-      "last_task": "Editing 2026-12-02_v2",
-      "time_taken_sec": 0.0,
-      "message": "Syncing character scenes & voices...",
-      "updated_at": "2026-12-02T21:10:47+05:30"
+      "status": "done",
+      "last_task": "Edited 2026-12-05_v4",
+      "time_taken_sec": 182.0,
+      "message": "Synced 1080x1920 MP4 (32.4s) with multi-voice & captions.",
+      "updated_at": "2026-12-05T15:22:05+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Safety, claims & spec gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-02_v1",
-      "time_taken_sec": 0.2,
-      "message": "Approved (35.5s, 1080x1920). Cleared for publishing.",
-      "updated_at": "2026-12-02T21:08:44+05:30"
+      "last_task": "QA passed 2026-12-05_v4",
+      "time_taken_sec": 0.6,
+      "message": "Approved (32.5s, 1080x1920). Cleared for publishing.",
+      "updated_at": "2026-12-05T15:22:05+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts & Instagram Reels",
       "status": "done",
-      "last_task": "Dry-run 2026-12-02_v1",
+      "last_task": "Dry-run 2026-12-05_v4",
       "time_taken_sec": 0.1,
       "message": "Skipped live upload (dry_run=true).",
-      "updated_at": "2026-12-02T21:08:44+05:30"
+      "updated_at": "2026-12-05T15:22:06+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
@@ -78,9 +78,16 @@
       "role": "Analytics & playbook coach",
       "status": "done",
       "last_task": "Updated playbook & smart schedule",
-      "time_taken_sec": 18.7,
-      "message": "First week: gathering baseline metrics from trend experiments.",
-      "updated_at": "2026-12-02T18:15:44+05:30"
+      "time_taken_sec": 0.1,
+      "message": "First week: gathering baseline metrics from dynamic trend experiments.",
+      "updated_at": "2026-12-05T15:22:06+05:30"
     }
+  },
+  "last_real_run": {
+    "time": "2026-12-05T15:24:22+05:30",
+    "videos_made": 4,
+    "published": 0,
+    "dry_run": true,
+    "summary": "Run summary: topics 4, scripts 4, videos rendered 4, QA passed 4, published 0 (dry_run on)"
   }
 }

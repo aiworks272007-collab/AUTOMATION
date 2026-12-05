@@ -35,6 +35,9 @@ h2 { font-size: 16px; margin: 22px 0 10px; color: #e2e8f0; }
 .alerts { display: grid; gap: 8px; margin-bottom: 12px; }
 .alert-red { background: #450a0a; border: 1px solid #dc2626; border-radius: 10px; padding: 12px; font-size: 13px; }
 .alert-yellow { background: #451a03; border: 1px solid #d97706; border-radius: 10px; padding: 12px; font-size: 13px; }
+.last-run-box { margin-bottom: 14px; }
+.last-run-zero { background: #450a0a !important; border-color: #dc2626 !important; }
+.last-run-ok { border-color: #166534 !important; }
 .chat-feed { max-height: 320px; overflow-y: auto; font-size: 13px; }
 .chat-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .chat-item:last-child { border-bottom: none; }

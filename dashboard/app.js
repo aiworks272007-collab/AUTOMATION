@@ -35,6 +35,16 @@ async function loadAll() {
     document.getElementById("meta-line").textContent =
       `Last update: ${state.updated_at} | Schedule date: ${schedule.date || "-"} | Mode: ${schedule.dry_run ? "DRY-RUN" : "LIVE"}`;
 
+    const lrr = state.last_real_run || { time: state.updated_at || "-", videos_made: 0, published: 0, dry_run: true };
+    const lrrBox = document.getElementById("last-run-box");
+    const lrrBadge = document.getElementById("lrr-badge");
+    const madeZero = Number(lrr.videos_made || 0) === 0;
+    lrrBox.className = `card last-run-box ${madeZero ? "last-run-zero" : "last-run-ok"}`;
+    lrrBadge.className = `badge ${madeZero ? "badge-fail" : "badge-pass"}`;
+    lrrBadge.textContent = madeZero ? "0 VIDEOS MADE" : `${lrr.videos_made} MADE`;
+    document.getElementById("lrr-body").innerHTML =
+      `Time: <strong>${esc(lrr.time)}</strong> &nbsp;|&nbsp; Videos made: <strong>${esc(lrr.videos_made)}</strong> &nbsp;|&nbsp; Published: <strong>${esc(lrr.published)}</strong> (${lrr.dry_run ? "dry_run on" : "live"})`;
+
     const alerts = state.alerts || [];
     document.getElementById("alerts-box").innerHTML = alerts.map(al => `
       <div class="alert-${al.level === "red" ? "red" : "yellow"}">
@@ -56,7 +66,7 @@ async function loadAll() {
           <strong>#${esc(v.slot_index)} (${esc(v.slot_time)} IST) — ${esc(v.title || v.topic)}</strong>
           <span class="badge ${v.qa_passed ? "badge-pass" : "badge-fail"}">${v.qa_passed ? "QA PASS" : "QA PENDING/FAIL"}</span>
         </div>
-        <div class="muted">Character: <strong>${esc(v.character_archetype || "Trending AI")}</strong> · Topic: ${esc(v.topic)}</div>
+        <div class="muted">Genre: <strong>${esc(v.genre || "Dynamic")}</strong> · Character: <strong>${esc(v.character_name || "-")}</strong> · Topic: ${esc(v.topic)}</div>
         ${v.qa_reasons && v.qa_reasons.length ? `<div style="color:#fca5a5;font-size:12px;margin-top:6px;">QA Notes: ${esc(v.qa_reasons.join("; "))}</div>` : ""}
         <div style="margin-top:8px;font-size:12px;">
           YouTube: ${v.youtube_url ? `<a href="${esc(v.youtube_url)}" target="_blank">${esc(v.youtube_url)}</a>` : "Pending"}<br>

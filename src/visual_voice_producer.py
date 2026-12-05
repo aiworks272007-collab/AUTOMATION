@@ -9,6 +9,7 @@ import struct
 import subprocess
 import time
 import wave
+import zlib
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -110,7 +111,7 @@ def _fetch_pollinations_image(prompt: str, seed: int) -> bytes | None:
         return None
     try:
         url = f"https://image.pollinations.ai/prompt/{quote(prompt[:260], safe='')}?width=540&height=960&nologo=true&seed={seed}"
-        r = requests.get(url, headers={"User-Agent": "ai-shorts-office/1.0"}, timeout=15)
+        r = requests.get(url, headers={"User-Agent": "automation-office/1.0"}, timeout=15)
         if r.status_code == 200 and "image" in r.headers.get("content-type", ""):
             return r.content
         if r.status_code in {402, 429}:
@@ -163,17 +164,12 @@ def _fetch_pixabay_image(query: str) -> bytes | None:
     return None
 
 
-def _speaker_voice_params(cfg: dict[str, Any], speaker: str) -> tuple[str, str, str]:
+def _speaker_voice_params(cfg: dict[str, Any]) -> tuple[str, str, str]:
+    """Pick one consistent expressive personality voice per series, tuned for confident pacing."""
     lang = str(cfg.get("language", "Hindi")).lower()
     is_hindi = "hindi" in lang or "hinglish" in lang
-    main_v = str(cfg.get("voice", "hi-IN-MadhurNeural" if is_hindi else "en-US-AndrewNeural"))
-    side_v = str(cfg.get("sidekick_voice", "hi-IN-SwaraNeural" if is_hindi else "en-IN-NeerjaNeural"))
-
-    if speaker == "hero":
-        return main_v, "+4%", "-6Hz"
-    if speaker == "sidekick":
-        return side_v, "+8%", "+8Hz"
-    return main_v, "+7%", "+0Hz"
+    voice = str(cfg.get("voice", "hi-IN-MadhurNeural" if is_hindi else "en-US-AndrewNeural"))
+    return voice, "+6%", "-2Hz"
 
 
 async def _tts_edge(text: str, voice: str, rate: str, pitch: str, out_mp3: Path) -> None:
@@ -217,9 +213,12 @@ def produce_visuals_and_voice(
     voice_sources: set[str] = set()
     visual_sources: set[str] = set()
 
+    # Deterministic seed per video_id across every scene frame for visual character consistency
+    consistent_seed = (zlib.crc32(video_id.encode("utf-8")) % 90000) + 1000
+    voice, rate, pitch = _speaker_voice_params(cfg)
+
     for idx, sc in enumerate(scenes):
         sc_mp3 = job_dir / f"voice_{idx}.mp3"
-        voice, rate, pitch = _speaker_voice_params(cfg, str(sc.get("speaker", "narrator")))
         try:
             asyncio.run(_tts_edge(str(sc["line"]), voice, rate, pitch, sc_mp3))
             voice_sources.add(f"edge-tts:{voice}")
@@ -230,11 +229,11 @@ def produce_visuals_and_voice(
                 raise RuntimeError(f"TTS failed on scene {idx}")
         scene_audios.append(str(sc_mp3))
 
-        # Generate character-consistent 3D scene image
+        # Generate scene image using the same seed & prompt DNA across every frame for consistency
         vis_prompt = str(sc.get("scene_visual", script_data["title"]))
         img_bytes = (
             _fetch_hf_3d_character(vis_prompt)
-            or _fetch_pollinations_image(vis_prompt, seed=(abs(hash(video_id)) % 10000) + idx)
+            or _fetch_pollinations_image(vis_prompt, seed=consistent_seed)
             or _fetch_pexels_image(vis_prompt[:40])
             or _fetch_pixabay_image(vis_prompt[:40])
         )

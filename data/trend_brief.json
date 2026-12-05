@@ -1,59 +1,63 @@
 {
-  "date": "2026-12-02",
-  "niche": "3D Animated Character Life Stories & Moral Twists (Sheru-style & Viral Characters)",
-  "top_character": "White Lion Boss & Cub (Sheru Style)",
-  "provider": "character-archetype-engine",
+  "date": "2026-12-05",
+  "niche": "Viral AI Short Stories, Mindset & Surprising Facts",
+  "content_mix": "dynamic",
+  "genres_found": [
+    "Dark Mystery & Untold History",
+    "3D Luxury Animal Comedy",
+    "Talking Object Moral Parable",
+    "Futuristic AI & Space Discovery"
+  ],
+  "provider": "dynamic-genre-engine",
   "acted_on_feedback": true,
   "topics": [
     {
-      "character_archetype": "White Lion Boss & Cub (Sheru Style)",
-      "visual_dna": "3D Pixar-style anthropomorphic muscular white lion wearing a crisp white tailored suit and gold chain, with a small cute white lion cub sidekick in a luxury golden palace or dramatic cliff",
-      "topic": "Loyalty vs Greed: When the Trusted Friend Shows His True Face",
-      "winning_format": "3-second betrayal cliffhanger + 32s emotional karma twist",
-      "hook_style": "Dramatic betrayal hook under 8 words",
-      "target_length_sec": 35,
-      "reason": "White Lion Boss + Cub moral drama Shorts consistently hit high retention.",
-      "fact_context": "A wise lion boss tests who stands by him when power and wealth seem lost."
-    },
-    {
-      "character_archetype": "White Lion Boss & Cub (Sheru Style)",
-      "visual_dna": "3D Pixar-style anthropomorphic white lion in white designer suit, standing calm in a royal marble hall facing arrogant rivals",
-      "topic": "Why Silent Confidence Beats Loud Show-Offs Every Time",
-      "winning_format": "Status reversal hook + 35s mindset punchline",
-      "hook_style": "Shocking mindset contrast",
-      "target_length_sec": 35,
-      "reason": "Status-reversal life lessons with the White Lion character drive high shares.",
-      "fact_context": "True respect comes from character and discipline rather than loud bragging."
-    },
-    {
-      "character_archetype": "3D Potato Hero & Red Villain",
-      "visual_dna": "3D Pixar-style cute anthropomorphic golden potato boy with expressive big eyes vs a cunning red character holding a glowing treasure chest on a mountain cliff",
-      "topic": "The Moment a Small Kind Act Saves Everything",
-      "winning_format": "Cliffhanger rescue hook + 34s karma payoff",
-      "hook_style": "Wait-for-the-twist story opener",
-      "target_length_sec": 34,
-      "reason": "Talking food/object 3D characters in cliffhanger rescues attract family & youth viewers.",
-      "fact_context": "A small humble character chooses honesty over gold and turns the tables."
-    },
-    {
-      "character_archetype": "3D Cool Cat & White Bunny Duo",
-      "visual_dna": "3D Pixar-style cool white cat wearing sunglasses and blue suit alongside a smart little white bunny student walking through grand golden doors",
-      "topic": "3 Mindset Habits That Change Your Life in 30 Days",
-      "winning_format": "Character dialogue + 3 crisp life rules",
-      "hook_style": "Question with number",
+      "genre": "Dark Mystery & Untold History",
+      "visual_style": "Moody cinematic ancient library and glowing artifact discovery, dramatic chiaroscuro lighting",
+      "tone": "Intriguing, dramatic storytelling",
+      "pacing": "Suspenseful 4s reveals leading to final answer",
+      "hashtag_pattern": "#Shorts #Reels #Mystery #UntoldHistory",
+      "topic": "The Strange Real Mystery Scientists Still Debate Today",
+      "hook_style": "Wait-for-the-answer mystery question",
       "target_length_sec": 36,
-      "reason": "Duo character dialogue format keeps viewers watching for both voices.",
-      "fact_context": "Consistent daily habits and choosing the right company multiply long-term success."
+      "reason": "Mystery-loop scripts encourage viewers to watch through the ending.",
+      "fact_context": "An intriguing historical anomaly presented as an original mini-narrative."
     },
     {
-      "character_archetype": "3D Wise Gorilla Mentor",
-      "visual_dna": "3D Pixar-style gentle giant silverback gorilla wearing reading glasses in a cozy glowing workshop, speaking to a young fox",
-      "topic": "Never Waste Time Explaining Yourself to People Who Doubt You",
-      "winning_format": "Mentor parable + 35s emotional punchline",
-      "hook_style": "Stop scrolling mentor line",
+      "genre": "3D Luxury Animal Comedy",
+      "visual_style": "3D animated anthropomorphic animal character in luxury mansion or sports car setting, bright expressive lighting",
+      "tone": "Confident, witty, aspirational comedy",
+      "pacing": "Fast 3-4s visual cuts with punchy twist ending",
+      "hashtag_pattern": "#Shorts #Reels #3DAnimation #AnimatedComedy",
+      "topic": "When the Humble Underdog Outsmarts the Arrogant Rich Rival",
+      "hook_style": "Status-reversal opener under 8 words",
+      "target_length_sec": 34,
+      "reason": "Aspirational animated comedy twists score strong replay rates.",
+      "fact_context": "An original animal character turns an awkward setback into a clever comeback."
+    },
+    {
+      "genre": "Talking Object Moral Parable",
+      "visual_style": "3D stylized talking everyday object hero with big expressive eyes in dramatic outdoor adventure",
+      "tone": "Warm, suspenseful, heartfelt",
+      "pacing": "Cliffhanger start with 4-5s story beats",
+      "hashtag_pattern": "#Shorts #Reels #3DStory #MoralStory",
+      "topic": "Why Small Acts of Kindness Return When You Need Them Most",
+      "hook_style": "Cliffhanger rescue hook",
       "target_length_sec": 35,
-      "reason": "Animal mentor parables earn strong saves and comment engagement.",
-      "fact_context": "Focused quiet effort proves more than arguments ever could."
+      "reason": "Talking object moral cliffhangers perform strongly with broad audiences.",
+      "fact_context": "An original tiny hero chooses kindness over greed during a sudden test."
+    },
+    {
+      "genre": "Futuristic AI & Space Discovery",
+      "visual_style": "Cinematic sci-fi digital explorer inside glowing neon observatory and deep cosmos",
+      "tone": "Curious, energetic, awe-inspiring",
+      "pacing": "Rapid 3s fact escalation with bold numbers",
+      "hashtag_pattern": "#Shorts #Reels #FutureTech #ScienceFacts",
+      "topic": "3 Real Tech Breakthroughs That Sound Like Science Fiction",
+      "hook_style": "Shocking number curiosity gap",
+      "target_length_sec": 33,
+      "reason": "High-curiosity future tech Shorts trigger high saves and shares.",
+      "fact_context": "Real advances in robotics, quantum chips, and space telescopes explained simply."
     }
   ]
 }
