@@ -1,4 +1,4 @@
-"""Employee 4: Video Editor — syncs each character line/audio with 1080x1920 Ken Burns scene & captions."""
+"""Employee 4: Video Editor — renders moving video clips & AI scenes with mobile-safe captions & normalized voice."""
 
 from __future__ import annotations
 
@@ -49,36 +49,38 @@ def _run_ffmpeg(args: list[str]) -> None:
         raise RuntimeError(f"FFmpeg error ({proc.returncode}): {proc.stderr[-600:]}")
 
 
-def _render_caption_overlay(out_path: Path, text: str, speaker: str, progress: float) -> None:
+def _render_caption_overlay(out_path: Path, text: str, progress: float) -> None:
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    for y in range(HEIGHT - 700, HEIGHT):
-        alpha = int(190 * ((y - (HEIGHT - 700)) / 700))
+    # Bottom vignette keeping caption area readable above YouTube/IG UI bars
+    for y in range(HEIGHT - 920, HEIGHT):
+        alpha = int(175 * ((y - (HEIGHT - 920)) / 920))
         draw.line([(0, y), (WIDTH, y)], fill=(5, 8, 20, alpha))
 
     draw.rectangle([(0, 0), (WIDTH, 14)], fill=(255, 255, 255, 55))
     draw.rectangle([(0, 0), (max(20, int(WIDTH * progress)), 14)], fill=(250, 204, 21, 245))
 
-    # Color-code subtitle border by character speaker for dialogue clarity
-    border_col = {
-        "hero": (250, 204, 21, 235),
-        "sidekick": (56, 189, 248, 235),
-    }.get(speaker, (248, 250, 252, 220))
-
     font = _load_font(68)
-    lines = textwrap.wrap(text.upper(), width=18)[:3]
+    lines = textwrap.wrap(re.sub(r"\s+", " ", text).strip().upper(), width=18, break_long_words=False)[:2]
+    if not lines:
+        lines = ["WATCH NOW"]
     line_h = 84
-    box_h = len(lines) * line_h + 44
-    top_y = HEIGHT - 540
-    draw.rounded_rectangle([(64, top_y), (WIDTH - 64, top_y + box_h)], radius=24, fill=(2, 6, 23, 195), outline=border_col, width=5)
+    box_h = len(lines) * line_h + 34
+    # Sleek modern viral caption card positioned safely above YouTube/IG UI bars
+    top_y = HEIGHT - 760
+    draw.rounded_rectangle(
+        [(110, top_y), (WIDTH - 110, top_y + box_h)],
+        radius=24,
+        fill=(8, 11, 24, 175),
+    )
 
-    y = top_y + 22
-    for line in lines:
+    y = top_y + 16
+    for idx_line, line in enumerate(lines):
         bbox = draw.textbbox((0, 0), line, font=font)
         tx = (WIDTH - (bbox[2] - bbox[0])) // 2
-        draw.text((tx + 4, y + 4), line, font=font, fill=(0, 0, 0, 255))
-        draw.text((tx, y), line, font=font, fill=(250, 204, 21, 255))
+        text_color = (250, 204, 21, 255) if idx_line == 0 else (255, 255, 255, 255)
+        draw.text((tx, y), line, font=font, fill=text_color, stroke_width=5, stroke_fill=(0, 0, 0, 255))
         y += line_h
 
     overlay.save(out_path, format="PNG")
@@ -91,27 +93,29 @@ def edit_short_video(
     video_id: str,
 ) -> Path:
     start = time.perf_counter()
-    update_agent_state("video_editor", "working", f"Editing {video_id}", "Syncing character scenes & voices...")
+    update_agent_state("video_editor", "working", f"Editing {video_id}", "Rendering clips, captions & normalized audio...")
 
     messages = read_board_messages("video_editor", days=7)
     _ = read_playbook()
-    acted_note = messages[-1]["text"][:80] if messages else "Character story pacing"
+    acted_note = messages[-1]["text"][:80] if messages else "Dynamic pacing"
 
     job_dir = WORK_DIR / video_id
     job_dir.mkdir(parents=True, exist_ok=True)
     output_mp4 = job_dir / f"{video_id}_final.mp4"
 
     music_path = Path(assets["music_path"])
-    images = [Path(p) for p in assets["image_paths"]]
+    media_items = assets.get("media_items") or [{"type": "image", "path": p} for p in assets["image_paths"]]
     scene_audios = [Path(p) for p in (assets.get("scene_audios") or [])]
     scenes = list(script_data.get("scenes") or [])
     captions = list(script_data.get("captions_segments") or [script_data.get("hook", "Watch!")])
 
     seg_videos: list[Path] = []
     total_dur = 0.0
-    seg_count = len(images)
+    seg_count = len(media_items)
 
-    for idx, img_path in enumerate(images):
+    for idx, media in enumerate(media_items):
+        media_path = Path(media["path"])
+        is_video = media.get("type") == "video"
         audio_p = scene_audios[idx] if idx < len(scene_audios) else Path(assets["audio_path"])
         sc_dur = _probe_duration(audio_p)
         pad = 0.30 if idx == seg_count - 1 else 0.08
@@ -119,32 +123,36 @@ def edit_short_video(
         total_dur += dur
         frames = max(24, int(math.ceil(dur * FPS)))
 
-        speaker = str(scenes[idx].get("speaker", "narrator")) if idx < len(scenes) else "narrator"
         cap_text = str(scenes[idx].get("caption", captions[idx % len(captions)])) if idx < len(scenes) else captions[idx % len(captions)]
         ov_path = job_dir / f"cap_{idx}.png"
-        _render_caption_overlay(ov_path, cap_text, speaker, (idx + 1) / seg_count)
-
-        mode = idx % 4
-        if mode == 0:
-            zp = f"[0:v]scale=620:-1,zoompan=z='min(zoom+0.0009,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
-        elif mode == 1:
-            zp = f"[0:v]scale=650:-1,zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
-        elif mode == 2:
-            zp = f"[0:v]scale=620:-1,zoompan=z='max(1.15-0.0009*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
-        else:
-            zp = f"[0:v]scale=650:-1,zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
+        _render_caption_overlay(ov_path, cap_text, (idx + 1) / seg_count)
 
         seg_mp4 = job_dir / f"seg_{idx}.mp4"
+        if is_video:
+            # Real moving vertical video clip cropped cleanly to 1080x1920
+            bg_filter = f"[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},fps={FPS},format=yuv420p[bg]"
+            in_args = ["-stream_loop", "-1", "-i", str(media_path)]
+        else:
+            mode = idx % 4
+            if mode == 0:
+                bg_filter = f"[0:v]scale=620:-1,zoompan=z='min(zoom+0.0009,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
+            elif mode == 1:
+                bg_filter = f"[0:v]scale=650:-1,zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
+            elif mode == 2:
+                bg_filter = f"[0:v]scale=620:-1,zoompan=z='max(1.15-0.0009*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
+            else:
+                bg_filter = f"[0:v]scale=650:-1,zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
+            in_args = ["-i", str(media_path)]
+
         _run_ffmpeg(
             [
-                "-i",
-                str(img_path),
+                *in_args,
                 "-i",
                 str(ov_path),
                 "-i",
                 str(audio_p),
                 "-filter_complex",
-                f"{zp};[bg][1:v]overlay=0:0[v];[2:a]apad=pad_dur={pad}[a]",
+                f"{bg_filter};[bg][1:v]overlay=0:0[v];[2:a]apad=pad_dur={pad}[a]",
                 "-map",
                 "[v]",
                 "-map",
@@ -191,6 +199,10 @@ def edit_short_video(
             "aac",
             "-b:a",
             "192k",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
             "-shortest",
             "-movflags",
             "+faststart",
@@ -202,14 +214,14 @@ def edit_short_video(
         "video_editor",
         "quality_checker",
         "request",
-        f"Edited {video_id} ({total_dur:.1f}s, multi-voice dialogue sync + Ken Burns + BGM; {acted_note}). Verify quality.",
+        f"Edited {video_id} ({total_dur:.1f}s, mobile-safe captions + normalized voice; {acted_note}). Verify quality.",
         video_id=video_id,
     )
     update_agent_state(
         "video_editor",
         "done",
         f"Edited {video_id}",
-        f"Synced 1080x1920 MP4 ({total_dur:.1f}s) with multi-voice & captions.",
+        f"Rendered 1080x1920 MP4 ({total_dur:.1f}s) with captions & BGM.",
         time_taken_sec=time.perf_counter() - start,
     )
     return output_mp4

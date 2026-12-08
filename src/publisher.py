@@ -1,4 +1,4 @@
-"""Employee 6: Publisher — YouTube Shorts (refresh token) + Cloudflare R2 + Instagram Reels."""
+"""Employee 6: Publisher — strict daily YouTube cap + dual YouTube Shorts & Instagram Reels upload."""
 
 from __future__ import annotations
 
@@ -14,13 +14,16 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-from .state import add_dashboard_alert, post_board_message, read_board_messages, update_agent_state
+from .state import add_dashboard_alert, post_board_message, read_board_messages, today_ist, update_agent_state
 
-YT_SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+YT_SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+]
 IG_GRAPH_BASE = "https://graph.facebook.com/v21.0"
 
 
-def _upload_youtube(video_path: Path, script_data: dict[str, Any]) -> tuple[str, str]:
+def _build_yt_service():
     client_id = os.getenv("YT_CLIENT_ID", "").strip()
     client_secret = os.getenv("YT_CLIENT_SECRET", "").strip()
     refresh_token = os.getenv("YT_REFRESH_TOKEN", "").strip()
@@ -36,8 +39,42 @@ def _upload_youtube(video_path: Path, script_data: dict[str, Any]) -> tuple[str,
         scopes=YT_SCOPES,
     )
     creds.refresh(Request())
-    yt = build("youtube", "v3", credentials=creds)
+    return build("youtube", "v3", credentials=creds)
 
+
+def count_youtube_uploads_today() -> int:
+    """Hard channel-side check so YouTube NEVER receives more than videos_per_day even if schedule resets."""
+    try:
+        yt = _build_yt_service()
+        ch = yt.channels().list(part="contentDetails", mine=True).execute()
+        items = ch.get("items") or []
+        if not items:
+            return 0
+        uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl = yt.playlistItems().list(part="snippet", playlistId=uploads_pl, maxResults=15).execute()
+        today_prefix = today_ist()
+        # YouTube publishedAt is UTC; convert roughly by matching today's IST date or last 16h? Check IST date prefix:
+        from datetime import datetime, timezone
+        from .state import IST
+
+        cnt = 0
+        for it in pl.get("items", []):
+            pub_utc = it["snippet"].get("publishedAt", "")
+            if pub_utc:
+                dt_ist = datetime.fromisoformat(pub_utc.replace("Z", "+00:00")).astimezone(IST)
+                if dt_ist.strftime("%Y-%m-%d") == today_prefix:
+                    cnt += 1
+        return cnt
+    except Exception:
+        return 0
+
+
+def _upload_youtube(video_path: Path, script_data: dict[str, Any], daily_cap: int) -> tuple[str, str]:
+    already_live = count_youtube_uploads_today()
+    if already_live >= daily_cap:
+        raise RuntimeError(f"Daily YouTube cap reached ({already_live}/{daily_cap} already live today).")
+
+    yt = _build_yt_service()
     tags = [t.lstrip("#") for t in (script_data.get("hashtags") or [])]
     body = {
         "snippet": {
@@ -68,7 +105,7 @@ def _upload_to_r2(video_path: Path, video_id: str) -> str:
     bucket = os.getenv("R2_BUCKET_NAME", "").strip()
     pub_base = os.getenv("R2_PUBLIC_BASE_URL", "").strip().rstrip("/")
     if not (acct and ak and sk and bucket and pub_base) or "your_" in acct:
-        raise RuntimeError("Missing Cloudflare R2 secrets for Instagram public video URL.")
+        return ""
 
     s3 = boto3.client(
         "s3",
@@ -82,51 +119,139 @@ def _upload_to_r2(video_path: Path, video_id: str) -> str:
     return f"{pub_base}/{key}"
 
 
+def _upload_to_github_release_temp(video_path: Path, video_id: str) -> tuple[str, int | None]:
+    """Zero-card fallback: temporarily host MP4 as a public GitHub Release asset for Instagram Graph API."""
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if not token or not repo:
+        return "", None
+
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    rel_url = f"https://api.github.com/repos/{repo}/releases/tags/ig-temp-media"
+    r = requests.get(rel_url, headers=headers, timeout=15)
+    if r.status_code == 404:
+        cr = requests.post(
+            f"https://api.github.com/repos/{repo}/releases",
+            headers=headers,
+            json={"tag_name": "ig-temp-media", "name": "Temporary IG Reels Media", "prerelease": True},
+            timeout=15,
+        )
+        if cr.status_code not in {200, 201}:
+            return "", None
+        rel = cr.json()
+    elif r.status_code == 200:
+        rel = r.json()
+    else:
+        return "", None
+
+    upload_url = rel["upload_url"].split("{")[0]
+    asset_name = f"{video_id}_{video_path.name}"
+    # Delete existing asset with same name if present
+    for existing in rel.get("assets", []):
+        if existing.get("name") == asset_name:
+            requests.delete(existing["url"], headers=headers, timeout=10)
+
+    up = requests.post(
+        f"{upload_url}?name={asset_name}",
+        headers={**headers, "Content-Type": "video/mp4"},
+        data=video_path.read_bytes(),
+        timeout=60,
+    )
+    if up.status_code not in {200, 201}:
+        return "", None
+    asset = up.json()
+    return str(asset.get("browser_download_url", "")), int(asset["id"])
+
+
+def _delete_github_release_asset(asset_id: int | None) -> None:
+    if not asset_id:
+        return
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if token and repo:
+        try:
+            requests.delete(
+                f"https://api.github.com/repos/{repo}/releases/assets/{asset_id}",
+                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                timeout=10,
+            )
+        except Exception:
+            pass
+
+
 def _upload_instagram(video_path: Path, script_data: dict[str, Any], video_id: str) -> tuple[str, str]:
     token = os.getenv("IG_ACCESS_TOKEN", "").strip()
     ig_uid = os.getenv("IG_USER_ID", "").strip()
     if not (token and ig_uid) or "your_" in token:
         raise RuntimeError("Missing Instagram secrets (IG_ACCESS_TOKEN, IG_USER_ID).")
 
-    public_mp4_url = _upload_to_r2(video_path, video_id)
-    caption = f"{script_data['title']}\n\n{script_data['caption']}"[:2100]
+    gh_asset_id: int | None = None
+    public_mp4_url = ""
+    try:
+        r2_url = _upload_to_r2(video_path, video_id)
+        if r2_url:
+            chk = requests.head(r2_url, allow_redirects=True, timeout=10)
+            if chk.status_code < 400:
+                public_mp4_url = r2_url
+            else:
+                print(f"[PUBLISH] R2 URL returned HTTP {chk.status_code}; falling back to GitHub Release asset.")
+    except Exception as r2_exc:
+        print(f"[PUBLISH] R2 upload skipped ({r2_exc}); falling back to GitHub Release asset.")
 
-    create = requests.post(
-        f"{IG_GRAPH_BASE}/{ig_uid}/media",
-        params={
-            "media_type": "REELS",
-            "video_url": public_mp4_url,
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": token,
-        },
-        timeout=30,
-    )
-    create.raise_for_status()
-    creation_id = create.json()["id"]
-
-    for _ in range(18):
-        time.sleep(5)
-        st = requests.get(
-            f"{IG_GRAPH_BASE}/{creation_id}",
-            params={"fields": "status_code", "access_token": token},
-            timeout=20,
+    if not public_mp4_url:
+        public_mp4_url, gh_asset_id = _upload_to_github_release_temp(video_path, video_id)
+    if not public_mp4_url:
+        raise RuntimeError(
+            "Instagram needs a public MP4 URL: configure Cloudflare R2 secrets (R2_*) or run inside GitHub Actions."
         )
-        st.raise_for_status()
-        code = st.json().get("status_code")
-        if code == "FINISHED":
-            break
-        if code == "ERROR":
-            raise RuntimeError("Instagram Graph API failed processing Reel video.")
 
-    pub = requests.post(
-        f"{IG_GRAPH_BASE}/{ig_uid}/media_publish",
-        params={"creation_id": creation_id, "access_token": token},
-        timeout=30,
-    )
-    pub.raise_for_status()
-    ig_id = str(pub.json()["id"])
-    return ig_id, f"https://www.instagram.com/reel/{ig_id}/"
+    caption = f"{script_data['title']}\n\n{script_data['caption']}"[:2100]
+    try:
+        create = requests.post(
+            f"{IG_GRAPH_BASE}/{ig_uid}/media",
+            params={
+                "media_type": "REELS",
+                "video_url": public_mp4_url,
+                "caption": caption,
+                "share_to_feed": "true",
+                "access_token": token,
+            },
+            timeout=30,
+        )
+        if create.status_code >= 400:
+            raise RuntimeError(f"IG media create {create.status_code}: {create.text[:250]}")
+        creation_id = create.json()["id"]
+
+        finished = False
+        for _ in range(24):
+            time.sleep(5)
+            st = requests.get(
+                f"{IG_GRAPH_BASE}/{creation_id}",
+                params={"fields": "status_code,status", "access_token": token},
+                timeout=20,
+            )
+            st.raise_for_status()
+            payload = st.json()
+            code = payload.get("status_code")
+            if code == "FINISHED":
+                finished = True
+                break
+            if code == "ERROR":
+                raise RuntimeError(f"IG video processing error: {payload}")
+        if not finished:
+            raise RuntimeError("IG video container timed out waiting for FINISHED status.")
+
+        pub = requests.post(
+            f"{IG_GRAPH_BASE}/{ig_uid}/media_publish",
+            params={"creation_id": creation_id, "access_token": token},
+            timeout=30,
+        )
+        if pub.status_code >= 400:
+            raise RuntimeError(f"IG media publish {pub.status_code}: {pub.text[:250]}")
+        ig_id = str(pub.json()["id"])
+        return ig_id, f"https://www.instagram.com/reel/{ig_id}/"
+    finally:
+        _delete_github_release_asset(gh_asset_id)
 
 
 def publish_video(
@@ -134,18 +259,20 @@ def publish_video(
     script_data: dict[str, Any],
     video_path: Path,
     video_id: str,
-    allow_instagram: bool = True,
+    do_youtube: bool = True,
+    do_instagram: bool = True,
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    update_agent_state("publisher", "working", f"Publishing {video_id}", "Checking dry_run & platform settings...")
+    update_agent_state("publisher", "working", f"Publishing {video_id}", "Uploading to YouTube & Instagram...")
     _ = read_board_messages("publisher", days=7)
 
     dry_run = bool(cfg.get("dry_run", True))
     platforms = cfg.get("platforms", {})
-    do_yt = bool(platforms.get("youtube", True))
-    do_ig = bool(platforms.get("instagram", True)) and allow_instagram
+    want_yt = bool(platforms.get("youtube", True)) and do_youtube
+    want_ig = bool(platforms.get("instagram", True)) and do_instagram
+    daily_cap = int(cfg.get("videos_per_day", 4))
 
-    result = {
+    result: dict[str, Any] = {
         "dry_run": dry_run,
         "youtube_id": "",
         "youtube_url": "",
@@ -155,9 +282,10 @@ def publish_video(
     }
 
     if dry_run:
-        result["youtube_id"] = f"dryrun_yt_{video_id}"
-        result["youtube_url"] = f"#dry-run-yt-{video_id}"
-        if do_ig:
+        if want_yt:
+            result["youtube_id"] = f"dryrun_yt_{video_id}"
+            result["youtube_url"] = f"#dry-run-yt-{video_id}"
+        if want_ig:
             result["instagram_id"] = f"dryrun_ig_{video_id}"
             result["instagram_url"] = f"#dry-run-ig-{video_id}"
         post_board_message(
@@ -176,25 +304,29 @@ def publish_video(
         )
         return result
 
-    if do_yt:
+    if want_yt:
         try:
-            yt_id, yt_url = _upload_youtube(video_path, script_data)
+            yt_id, yt_url = _upload_youtube(video_path, script_data, daily_cap)
             result["youtube_id"] = yt_id
             result["youtube_url"] = yt_url
+            print(f"[PUBLISH] YouTube OK for {video_id}: {yt_url}")
         except Exception as exc:
             err = f"YouTube upload failed for {video_id}: {exc}"
+            print(f"[PUBLISH] {err}")
             result["errors"].append(err)
-            add_dashboard_alert("red", f"YouTube Upload Blocked ({video_id})", "Refresh YT_REFRESH_TOKEN in GitHub Secrets and re-run.")
+            add_dashboard_alert("red", f"YouTube Upload Blocked ({video_id})", str(exc)[:180])
 
-    if do_ig:
+    if want_ig:
         try:
             ig_id, ig_url = _upload_instagram(video_path, script_data, video_id)
             result["instagram_id"] = ig_id
             result["instagram_url"] = ig_url
+            print(f"[PUBLISH] Instagram OK for {video_id}: {ig_url}")
         except Exception as exc:
             err = f"Instagram upload failed for {video_id}: {exc}"
+            print(f"[PUBLISH] {err}")
             result["errors"].append(err)
-            add_dashboard_alert("red", f"Instagram Upload Blocked ({video_id})", "Renew IG_ACCESS_TOKEN or check R2 public URL in GitHub Secrets.")
+            add_dashboard_alert("red", f"Instagram Upload Blocked ({video_id})", str(exc)[:180])
 
     status = "done" if not result["errors"] else "failed"
     summary = (

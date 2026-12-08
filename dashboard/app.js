@@ -25,11 +25,12 @@ function renderAgentCard(a) {
 
 async function loadAll() {
   try {
-    const [state, board, schedule, history] = await Promise.all([
+    const [state, board, schedule, history, brain] = await Promise.all([
       fetchJson("../data/state.json"),
       fetchJson("../data/board.json"),
       fetchJson("../data/schedule.json"),
-      fetchJson("../data/runs/index.json").catch(() => ({ days: [] }))
+      fetchJson("../data/runs/index.json").catch(() => ({ days: [] })),
+      fetchJson("../data/brain.json").catch(() => null)
     ]);
 
     document.getElementById("meta-line").textContent =
@@ -56,6 +57,24 @@ async function loadAll() {
     document.getElementById("manager-slot").innerHTML = agents.manager ? renderAgentCard(agents.manager) : "";
     const employees = Object.values(agents).filter(a => a.id !== "manager");
     document.getElementById("employees-grid").innerHTML = employees.map(renderAgentCard).join("");
+
+    const brainEl = document.getElementById("brain-panel");
+    if (brain && brain.central_brain) {
+      const guardrails = (brain.central_brain.monetization_guardrails || []).map(g => `<li>${esc(g)}</li>`).join("");
+      const decs = (brain.recent_decisions || []).slice(0, 8).map(d => `
+        <div style="margin-top:4px;font-size:12px;">
+          <span class="badge ${d.status === "approved" ? "badge-pass" : "badge-fail"}">${esc(d.status.toUpperCase())}</span>
+          <strong>${esc(d.agent)}</strong>: ${esc(d.topic)} <span class="muted">(${esc(d.reason)})</span>
+        </div>`).join("");
+      brainEl.innerHTML = `
+        <div><strong>Central Brain:</strong> ${esc(brain.central_brain.mission || "")}</div>
+        <ul style="margin:8px 0 8px 18px;font-size:13px;color:#cbd5e1;">${guardrails}</ul>
+        <div style="margin-top:8px;"><strong>Recent Brain Decisions (Approvals / Rejections):</strong></div>
+        ${decs || '<div class="muted" style="margin-top:4px;">No brain decisions logged yet.</div>'}
+      `;
+    } else {
+      brainEl.innerHTML = `<div class="muted">Brain initializing on next run...</div>`;
+    }
 
     const slots = schedule.slots || [];
     const pubCount = slots.filter(s => s.published).length;

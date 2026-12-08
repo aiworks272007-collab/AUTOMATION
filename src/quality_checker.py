@@ -10,7 +10,7 @@ from typing import Any
 
 import imageio_ffmpeg
 
-from .state import post_board_message, read_board_messages, update_agent_state
+from .state import get_agent_brain, post_board_message, read_board_messages, record_brain_decision, update_agent_state
 
 PROFANITY_WORDS = {"fuck", "shit", "bitch", "asshole", "bastard", "damn"}
 RISKY_CLAIM_PATTERNS = [
@@ -42,12 +42,16 @@ def check_video_quality(
     script_data: dict[str, Any],
     video_path: Path,
     video_id: str,
+    visual_sources: list[str] | None = None,
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    update_agent_state("quality_checker", "working", f"Checking {video_id}", "Auditing specs, audio & claims...")
+    update_agent_state("quality_checker", "working", f"Checking {video_id}", "Auditing specs, visuals, audio & claims...")
     _ = read_board_messages("quality_checker", days=7)
+    _ = get_agent_brain("quality_checker")
 
     reasons: list[str] = []
+    if visual_sources and "procedural" in visual_sources and len(visual_sources) == 1:
+        reasons.append("Only placeholder purple-circle visuals were produced (real AI art or Pexels/Pixabay clips required).")
     if not video_path.exists() or video_path.stat().st_size < 10_000:
         reasons.append("Output MP4 file missing or corrupt.")
         dur, w, h, has_audio = 0.0, 0, 0, False
@@ -82,6 +86,13 @@ def check_video_quality(
         reasons.append("Opening 3-second hook is too short or weak.")
 
     passed = len(reasons) == 0
+    record_brain_decision(
+        "quality_checker",
+        "approved" if passed else "rejected",
+        str(script_data.get("title", video_id)),
+        "Passed specs, real visuals & monetization guardrails" if passed else "; ".join(reasons),
+        score=90 if passed else 25,
+    )
     if passed:
         post_board_message(
             "quality_checker",

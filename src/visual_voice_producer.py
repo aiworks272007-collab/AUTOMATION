@@ -1,8 +1,9 @@
-"""Employee 3: Visual & Voice Producer — multi-character edge-tts voices + 3D character art (HF/Pollinations/Pexels)."""
+"""Employee 3: Visual & Voice Producer — Pexels/Pixabay moving video clips, HF/AI Horde 3D art, & consistent voice."""
 
 from __future__ import annotations
 
 import asyncio
+import base64
 import math
 import os
 import struct
@@ -78,15 +79,72 @@ def _create_fallback_frame(idx: int, out_path: Path) -> None:
         ratio = y / HEIGHT
         col = tuple(int(c1[i] + (c2[i] - c1[i]) * ratio) for i in range(3))
         draw.line([(0, y), (WIDTH, y)], fill=col)
-    cx, cy = WIDTH // 2, HEIGHT // 2 - 100
-    for rad in (400, 270, 150):
-        ring = tuple(min(255, c2[i] + 45) for i in range(3))
-        draw.ellipse([(cx - rad, cy - rad), (cx + rad, cy + rad)], outline=ring, width=4)
     img.save(out_path, format="PNG")
 
 
+def _fetch_pexels_video(query: str, out_mp4: Path, page: int = 1) -> bool:
+    """Download a REAL vertical moving HD video clip from Pexels Free Videos API."""
+    key = os.getenv("PEXELS_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return False
+    try:
+        r = requests.get(
+            "https://api.pexels.com/videos/search",
+            headers={"Authorization": key},
+            params={"query": query, "orientation": "portrait", "per_page": 3, "page": page},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return False
+        videos = r.json().get("videos") or []
+        if not videos:
+            return False
+        vid = videos[page % len(videos)]
+        files = sorted(
+            [f for f in (vid.get("video_files") or []) if f.get("file_type") == "video/mp4"],
+            key=lambda f: abs((f.get("width") or 0) - 720),
+        )
+        if not files:
+            return False
+        vr = requests.get(files[0]["link"], timeout=30)
+        if vr.status_code == 200 and len(vr.content) > 50_000:
+            out_mp4.write_bytes(vr.content)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _fetch_pixabay_video(query: str, out_mp4: Path, idx: int = 0) -> bool:
+    """Download a REAL moving HD video clip from Pixabay Free Videos API."""
+    key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return False
+    try:
+        r = requests.get(
+            "https://pixabay.com/api/videos/",
+            params={"key": key, "q": query, "per_page": 4},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return False
+        hits = r.json().get("hits") or []
+        if not hits:
+            return False
+        hit = hits[idx % len(hits)]
+        vids = hit.get("videos") or {}
+        choice = vids.get("medium") or vids.get("small") or vids.get("large")
+        if choice and choice.get("url"):
+            vr = requests.get(choice["url"], timeout=30)
+            if vr.status_code == 200 and len(vr.content) > 50_000:
+                out_mp4.write_bytes(vr.content)
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def _fetch_hf_3d_character(prompt: str) -> bytes | None:
-    """Free 3D animated character image generation via HuggingFace Inference API (HF_TOKEN)."""
     token = os.getenv("HF_TOKEN", "").strip()
     if not token or "your_" in token:
         return None
@@ -102,6 +160,39 @@ def _fetch_hf_3d_character(prompt: str) -> bytes | None:
                 return r.content
         except Exception:
             continue
+    return None
+
+
+def _fetch_ai_horde_free_art(prompt: str, seed: int) -> bytes | None:
+    """100% free, zero-key community Stable Diffusion generation (512x576 stays within anonymous kudos)."""
+    try:
+        r = requests.post(
+            "https://stablehorde.net/api/v2/generate/async",
+            headers={"apikey": "0000000000", "Client-Agent": "automation-office:1.0"},
+            json={
+                "prompt": f"{prompt}, 3D animated movie still, cinematic lighting, vibrant",
+                "params": {"width": 512, "height": 576, "steps": 16, "n": 1, "seed": str(seed)},
+            },
+            timeout=15,
+        )
+        if r.status_code != 202:
+            return None
+        jid = r.json()["id"]
+        for _ in range(18):
+            time.sleep(3)
+            chk = requests.get(f"https://stablehorde.net/api/v2/generate/check/{jid}", timeout=10)
+            if chk.status_code == 200 and chk.json().get("done"):
+                st = requests.get(f"https://stablehorde.net/api/v2/generate/status/{jid}", timeout=15)
+                gens = (st.json().get("generations") or []) if st.status_code == 200 else []
+                if gens and gens[0].get("img"):
+                    img_ref = gens[0]["img"]
+                    if str(img_ref).startswith("http"):
+                        ir = requests.get(img_ref, timeout=20)
+                        return ir.content if ir.status_code == 200 else None
+                    return base64.b64decode(img_ref)
+                break
+    except Exception:
+        pass
     return None
 
 
@@ -121,7 +212,7 @@ def _fetch_pollinations_image(prompt: str, seed: int) -> bytes | None:
     return None
 
 
-def _fetch_pexels_image(query: str) -> bytes | None:
+def _fetch_pexels_image(query: str, idx: int = 0) -> bytes | None:
     key = os.getenv("PEXELS_API_KEY", "").strip()
     if not key or "your_" in key:
         return None
@@ -129,11 +220,12 @@ def _fetch_pexels_image(query: str) -> bytes | None:
         r = requests.get(
             "https://api.pexels.com/v1/search",
             headers={"Authorization": key},
-            params={"query": query, "orientation": "portrait", "per_page": 1},
+            params={"query": query, "orientation": "portrait", "per_page": 5},
             timeout=12,
         )
-        if r.status_code == 200 and r.json().get("photos"):
-            url = (r.json()["photos"][0].get("src") or {}).get("large2x")
+        photos = (r.json().get("photos") or []) if r.status_code == 200 else []
+        if photos:
+            url = (photos[idx % len(photos)].get("src") or {}).get("large2x")
             if url:
                 ir = requests.get(url, timeout=12)
                 if ir.status_code == 200:
@@ -143,18 +235,19 @@ def _fetch_pexels_image(query: str) -> bytes | None:
     return None
 
 
-def _fetch_pixabay_image(query: str) -> bytes | None:
+def _fetch_pixabay_image(query: str, idx: int = 0) -> bytes | None:
     key = os.getenv("PIXABAY_API_KEY", "").strip()
     if not key or "your_" in key:
         return None
     try:
         r = requests.get(
             "https://pixabay.com/api/",
-            params={"key": key, "q": query, "image_type": "photo", "orientation": "vertical", "per_page": 1},
+            params={"key": key, "q": query, "image_type": "photo", "orientation": "vertical", "per_page": 5},
             timeout=12,
         )
-        if r.status_code == 200 and r.json().get("hits"):
-            url = r.json()["hits"][0].get("largeImageURL")
+        hits = (r.json().get("hits") or []) if r.status_code == 200 else []
+        if hits:
+            url = hits[idx % len(hits)].get("largeImageURL")
             if url:
                 ir = requests.get(url, timeout=12)
                 if ir.status_code == 200:
@@ -165,7 +258,6 @@ def _fetch_pixabay_image(query: str) -> bytes | None:
 
 
 def _speaker_voice_params(cfg: dict[str, Any]) -> tuple[str, str, str]:
-    """Pick one consistent expressive personality voice per series, tuned for confident pacing."""
     lang = str(cfg.get("language", "Hindi")).lower()
     is_hindi = "hindi" in lang or "hinglish" in lang
     voice = str(cfg.get("voice", "hi-IN-MadhurNeural" if is_hindi else "en-US-AndrewNeural"))
@@ -198,7 +290,7 @@ def produce_visuals_and_voice(
     video_id: str,
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    update_agent_state("visual_producer", "working", f"Producing 3D visuals & character voices for {video_id}", "Reading board...")
+    update_agent_state("visual_producer", "working", f"Producing moving clips/art & voice for {video_id}", "Fetching real visuals...")
     _ = read_board_messages("visual_producer", days=7)
     music_tracks = ensure_royalty_free_music()
 
@@ -209,48 +301,67 @@ def produce_visuals_and_voice(
         scenes = [{"speaker": "narrator", "line": script_data["spoken_script"], "scene_visual": script_data["title"], "caption": script_data["hook"]}]
 
     scene_audios: list[str] = []
-    image_paths: list[str] = []
+    media_items: list[dict[str, str]] = []
     voice_sources: set[str] = set()
     visual_sources: set[str] = set()
 
-    # Deterministic seed per video_id across every scene frame for visual character consistency
     consistent_seed = (zlib.crc32(video_id.encode("utf-8")) % 90000) + 1000
     voice, rate, pitch = _speaker_voice_params(cfg)
+    keywords = list(script_data.get("visual_keywords") or [script_data.get("genre", "nature")])
 
     for idx, sc in enumerate(scenes):
         sc_mp3 = job_dir / f"voice_{idx}.mp3"
-        try:
-            asyncio.run(_tts_edge(str(sc["line"]), voice, rate, pitch, sc_mp3))
-            voice_sources.add(f"edge-tts:{voice}")
-        except Exception:
+        ok_tts = False
+        for _ in range(2):
+            try:
+                asyncio.run(_tts_edge(str(sc["line"]), voice, rate, pitch, sc_mp3))
+                voice_sources.add(f"edge-tts:{voice}")
+                ok_tts = True
+                break
+            except Exception:
+                time.sleep(1)
+        if not ok_tts:
             if _tts_offline_windows(str(sc["line"]), sc_mp3):
                 voice_sources.add("windows-sapi-offline")
             else:
                 raise RuntimeError(f"TTS failed on scene {idx}")
         scene_audios.append(str(sc_mp3))
 
-        # Generate scene image using the same seed & prompt DNA across every frame for consistency
+        # 1) Try REAL moving HD video clips first (Pexels Video -> Pixabay Video)
+        kw = str(keywords[idx % len(keywords)])[:45]
+        clip_mp4 = job_dir / f"clip_{idx}.mp4"
+        if _fetch_pexels_video(kw, clip_mp4, page=idx + 1):
+            media_items.append({"type": "video", "path": str(clip_mp4), "source": "pexels-video"})
+            visual_sources.add("pexels-video")
+            continue
+        if _fetch_pixabay_video(kw, clip_mp4, idx=idx):
+            media_items.append({"type": "video", "path": str(clip_mp4), "source": "pixabay-video"})
+            visual_sources.add("pixabay-video")
+            continue
+
+        # 2) Otherwise generate AI art (HF_TOKEN -> zero-key AI Horde -> Pollinations -> Pexels/Pixabay photo)
         vis_prompt = str(sc.get("scene_visual", script_data["title"]))
         img_bytes = (
             _fetch_hf_3d_character(vis_prompt)
+            or _fetch_ai_horde_free_art(vis_prompt, seed=consistent_seed + idx)
             or _fetch_pollinations_image(vis_prompt, seed=consistent_seed)
-            or _fetch_pexels_image(vis_prompt[:40])
-            or _fetch_pixabay_image(vis_prompt[:40])
+            or _fetch_pexels_image(kw, idx=idx)
+            or _fetch_pixabay_image(kw, idx=idx)
         )
         out_img = job_dir / f"frame_{idx}.png"
         if img_bytes:
             try:
                 Image.open(BytesIO(img_bytes)).convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(out_img, format="PNG")
-                image_paths.append(str(out_img))
-                visual_sources.add("ai-3d-art")
+                media_items.append({"type": "image", "path": str(out_img), "source": "ai-or-stock-image"})
+                visual_sources.add("ai-or-stock-image")
                 continue
             except Exception:
                 pass
+
         _create_fallback_frame(idx, out_img)
-        image_paths.append(str(out_img))
+        media_items.append({"type": "image", "path": str(out_img), "source": "procedural"})
         visual_sources.add("procedural")
 
-    # Concatenate scene audios into voiceover.mp3 for reference
     voiceover_mp3 = job_dir / "voiceover.mp3"
     concat_a = job_dir / "audio_concat.txt"
     concat_a.write_text("\n".join(f"file '{Path(p).as_posix()}'" for p in scene_audios), encoding="utf-8")
@@ -261,20 +372,21 @@ def produce_visuals_and_voice(
         "visual_producer",
         "video_editor",
         "info",
-        f"Multi-character assets ready for {video_id}: voices={','.join(sorted(voice_sources))}, visuals={','.join(sorted(visual_sources))}.",
+        f"Assets ready for {video_id}: voices={','.join(sorted(voice_sources))}, visuals={','.join(sorted(visual_sources))}.",
         video_id=video_id,
     )
     update_agent_state(
         "visual_producer",
         "done",
-        f"Produced {len(scenes)} character scenes",
-        f"Voices: {','.join(sorted(voice_sources))}; Visuals: {','.join(sorted(visual_sources))}.",
+        f"Produced {len(scenes)} scenes",
+        f"Visuals: {','.join(sorted(visual_sources))}; Voices: {','.join(sorted(voice_sources))}.",
         time_taken_sec=time.perf_counter() - start,
     )
     return {
         "audio_path": str(voiceover_mp3),
         "scene_audios": scene_audios,
-        "image_paths": image_paths,
+        "media_items": media_items,
+        "image_paths": [m["path"] for m in media_items],
         "music_path": str(music_tracks[1]),
         "visual_sources": sorted(visual_sources),
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -124,7 +125,13 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             script_data = write_video_script(cfg, topic_info, video_id, qa_feedback=qa_feedback)
             assets = produce_visuals_and_voice(cfg, script_data, video_id)
             video_path = edit_short_video_safe(cfg, script_data, assets, video_id)
-            qa = check_video_quality(cfg, script_data, video_path, video_id)
+            qa = check_video_quality(
+                cfg,
+                script_data,
+                video_path,
+                video_id,
+                visual_sources=assets.get("visual_sources", []),
+            )
 
             slot["title"] = script_data["title"]
             slot["character_name"] = script_data.get("character_name", "")
@@ -168,17 +175,16 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     today = today_ist()
     now_hhmm = now_ist().strftime("%H:%M")
 
-    if not force_all and not _within_office_hours(cfg):
+    ignore_hours = os.getenv("IGNORE_OFFICE_HOURS", "").strip().lower() in {"1", "true", "yes"}
+    if not force_all and not ignore_hours and not _within_office_hours(cfg):
         update_agent_state(
             "manager",
-            "failed",
-            "Outside office hours",
-            f"Current IST {now_hhmm} is outside {cfg['work_start']}-{cfg['work_end']}.",
+            "idle",
+            "Sleeping outside office hours",
+            f"Current IST {now_hhmm} is outside {cfg['work_start']}-{cfg['work_end']}. Scheduled runs resume at {cfg['work_start']} IST.",
         )
-        summary = f"Run summary: topics 0, scripts 0, videos rendered 0, QA passed 0, published 0 (dry_run {'on' if cfg['dry_run'] else 'off'})"
-        _record_last_real_run(0, 0, bool(cfg["dry_run"]), summary)
-        print(summary)
-        raise SystemExit(1)
+        print(f"Outside office hours ({now_hhmm} IST; window {cfg['work_start']}-{cfg['work_end']}). Sleeping cleanly.")
+        return schedule if (schedule := read_json(SCHEDULE_FILE, {})) else {}
 
     update_agent_state("manager", "working", f"Managing {today} office operations", "Checking daily plan & schedule...")
     schedule = read_json(SCHEDULE_FILE, {})
@@ -220,7 +226,9 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     topic_map = {t["topic"]: t for t in brief.get("topics", [])}
 
     for slot in schedule.get("slots", []):
-        if slot.get("published"):
+        yt_done = bool(slot.get("youtube_published", slot.get("published", False)))
+        ig_done = bool(slot.get("instagram_published", slot.get("published", False))) or not bool(slot.get("allow_instagram", True))
+        if yt_done and ig_done:
             continue
         t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
 
@@ -235,16 +243,21 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 slot.get("script_data") or {"title": slot.get("title", slot["topic"]), "caption": slot["topic"], "hashtags": ["#Shorts"]},
                 Path(slot["video_file"]),
                 slot["video_id"],
-                allow_instagram=bool(slot.get("allow_instagram", True)),
+                do_youtube=not yt_done,
+                do_instagram=not ig_done,
             )
-            actually_published = bool(pub.get("youtube_id") or pub.get("instagram_id"))
-            slot["published"] = actually_published
-            slot["youtube_id"] = pub["youtube_id"]
-            slot["youtube_url"] = pub["youtube_url"]
-            slot["instagram_id"] = pub["instagram_id"]
-            slot["instagram_url"] = pub["instagram_url"]
+            if pub.get("youtube_id"):
+                slot["youtube_published"] = True
+                slot["youtube_id"] = pub["youtube_id"]
+                slot["youtube_url"] = pub["youtube_url"]
+            if pub.get("instagram_id"):
+                slot["instagram_published"] = True
+                slot["instagram_id"] = pub["instagram_id"]
+                slot["instagram_url"] = pub["instagram_url"]
+
+            slot["published"] = bool(slot.get("youtube_published") or slot.get("instagram_published"))
             slot["publish_errors"] = pub.get("errors", [])
-            if actually_published:
+            if slot.get("youtube_published") and (slot.get("instagram_published") or not slot.get("allow_instagram", True)):
                 slot.pop("script_data", None)
             write_json(SCHEDULE_FILE, schedule)
         elif due_now and not slot.get("qa_passed"):

@@ -21,7 +21,7 @@ platforms:
 
 # Fixed office hours in India Time (Asia/Kolkata = UTC+5:30)
 timezone: "Asia/Kolkata"
-work_start: "07:30"
+work_start: "08:00"
 work_end: "19:00"
 
 # Quality & safety limits

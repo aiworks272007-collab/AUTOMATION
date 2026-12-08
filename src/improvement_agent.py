@@ -16,10 +16,12 @@ from googleapiclient.discovery import build
 from .state import (
     add_dashboard_alert,
     call_free_llm,
+    load_brain,
     load_performance,
     post_board_message,
     read_board_messages,
     read_playbook,
+    save_brain,
     save_performance,
     today_ist,
     update_agent_state,
@@ -194,6 +196,13 @@ def run_improvement_review(cfg: dict[str, Any], todays_videos: list[dict[str, An
                 f"(Hook: {parsed.get('best_hook_rule', 'Question under 8 words')}; Length: {parsed.get('ideal_length_sec', 35)}s)\n"
             )
             write_playbook(playbook.rstrip() + "\n" + new_line)
+            brain = load_brain()
+            sw_rules = brain.get("agent_brains", {}).get("script_writer", {}).setdefault("learned_rules", [])
+            rule_txt = f"{today_ist()}: {parsed.get('best_hook_rule', 'Strong hook under 8 words')}"
+            if rule_txt not in sw_rules:
+                sw_rules.append(rule_txt)
+                brain["agent_brains"]["script_writer"]["learned_rules"] = sw_rules[-8:]
+                save_brain(brain)
             post_board_message(
                 "improvement_agent",
                 "ALL",

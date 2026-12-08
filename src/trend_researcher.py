@@ -1,4 +1,4 @@
-"""Employee 1: Trend Researcher — dynamically discovers viral AI formats each day (never fixed to one genre)."""
+"""Employee 1: Trend Researcher — dynamically discovers fresh, non-repeating viral AI formats each day."""
 
 from __future__ import annotations
 
@@ -17,11 +17,15 @@ from googleapiclient.discovery import build
 
 from .state import (
     DATA_DIR,
+    SCHEDULE_FILE,
     call_free_llm,
+    get_agent_brain,
     load_performance,
     post_board_message,
     read_board_messages,
+    read_json,
     read_playbook,
+    record_brain_decision,
     today_ist,
     update_agent_state,
     write_json,
@@ -29,55 +33,78 @@ from .state import (
 
 TREND_BRIEF_FILE = DATA_DIR / "trend_brief.json"
 
-# Multi-genre dynamic pool (used only to interpret live trends or as diverse fallback — never locked to one genre)
 DYNAMIC_GENRE_POOL = [
     {
-        "genre": "3D Luxury Animal Comedy",
-        "visual_style": "3D animated anthropomorphic animal character in luxury mansion or sports car setting, bright expressive lighting",
-        "tone": "Confident, witty, aspirational comedy",
+        "genre": "3D Animated Animal Comedy",
+        "visual_style": "3D Pixar-style animated animal character in modern luxury villa and sports car, expressive face, vibrant lighting",
+        "tone": "Witty, confident, aspirational comedy",
         "pacing": "Fast 3-4s visual cuts with punchy twist ending",
-        "hashtag_pattern": "#Shorts #Reels #3DAnimation #AnimatedComedy",
-        "topic": "When the Humble Underdog Outsmarts the Arrogant Rich Rival",
+        "hashtag_pattern": "#Shorts #Reels #3DAnimation #ComedyStory",
+        "topic": "When the Underdog Outsmarts the Arrogant Rich Rival",
         "hook_style": "Status-reversal opener under 8 words",
         "target_length_sec": 34,
-        "reason": "Aspirational animated comedy twists score strong replay rates.",
-        "fact_context": "An original animal character turns an awkward setback into a clever comeback.",
+        "reason": "Animated animal comedy twists earn strong replay rates.",
+        "fact_context": "A clever underdog turns a public insult into an unforgettable comeback.",
     },
     {
         "genre": "Talking Object Moral Parable",
-        "visual_style": "3D stylized talking everyday object hero with big expressive eyes in dramatic outdoor adventure",
+        "visual_style": "3D stylized cute talking object character with big expressive eyes on a dramatic cliffside adventure",
         "tone": "Warm, suspenseful, heartfelt",
         "pacing": "Cliffhanger start with 4-5s story beats",
         "hashtag_pattern": "#Shorts #Reels #3DStory #MoralStory",
-        "topic": "Why Small Acts of Kindness Return When You Need Them Most",
+        "topic": "The Tiny Kindness That Saved Everything at the Last Second",
         "hook_style": "Cliffhanger rescue hook",
         "target_length_sec": 35,
-        "reason": "Talking object moral cliffhangers perform strongly with broad audiences.",
-        "fact_context": "An original tiny hero chooses kindness over greed during a sudden test.",
+        "reason": "Talking object cliffhanger rescues hold retention till the final twist.",
+        "fact_context": "A humble small character picks honesty over gold when danger strikes.",
     },
     {
         "genre": "Futuristic AI & Space Discovery",
-        "visual_style": "Cinematic sci-fi digital explorer inside glowing neon observatory and deep cosmos",
+        "visual_style": "Cinematic neon space observatory, glowing hologram planets, futuristic robotics lab",
         "tone": "Curious, energetic, awe-inspiring",
         "pacing": "Rapid 3s fact escalation with bold numbers",
-        "hashtag_pattern": "#Shorts #Reels #FutureTech #ScienceFacts",
-        "topic": "3 Real Tech Breakthroughs That Sound Like Science Fiction",
+        "hashtag_pattern": "#Shorts #Reels #FutureTech #SpaceFacts",
+        "topic": "3 Real Space Discoveries That Sound Like Science Fiction",
         "hook_style": "Shocking number curiosity gap",
         "target_length_sec": 33,
-        "reason": "High-curiosity future tech Shorts trigger high saves and shares.",
-        "fact_context": "Real advances in robotics, quantum chips, and space telescopes explained simply.",
+        "reason": "Mind-bending space facts earn high shares and saves.",
+        "fact_context": "Diamond planets, rogue worlds without stars, and giant cosmic structures.",
     },
     {
         "genre": "Dark Mystery & Untold History",
-        "visual_style": "Moody cinematic ancient library and glowing artifact discovery, dramatic chiaroscuro lighting",
+        "visual_style": "Moody ancient stone library, glowing golden artifact, dramatic torchlight shadows",
         "tone": "Intriguing, dramatic storytelling",
         "pacing": "Suspenseful 4s reveals leading to final answer",
-        "hashtag_pattern": "#Shorts #Reels #Mystery #UntoldHistory",
-        "topic": "The Strange Real Mystery Scientists Still Debate Today",
+        "hashtag_pattern": "#Shorts #Reels #Mystery #HistoryShorts",
+        "topic": "The Unexplained Ancient Mechanism Found Under the Ocean",
         "hook_style": "Wait-for-the-answer mystery question",
         "target_length_sec": 36,
-        "reason": "Mystery-loop scripts encourage viewers to watch through the ending.",
-        "fact_context": "An intriguing historical anomaly presented as an original mini-narrative.",
+        "reason": "Mystery-loop scripts drive full watch completion.",
+        "fact_context": "The 2000-year-old Antikythera bronze gear computer stunned modern engineers.",
+    },
+    {
+        "genre": "Deep Ocean & Wildlife Secrets",
+        "visual_style": "Glowing bioluminescent deep ocean creatures in dark abyssal blue water, BBC documentary style",
+        "tone": "Awe-inspiring, fast-paced discovery",
+        "pacing": "3-4s visual wonder cuts",
+        "hashtag_pattern": "#Shorts #Reels #Ocean #Wildlife",
+        "topic": "Why Creatures 3000 Meters Underwater Glow Like Neon Lights",
+        "hook_style": "Visual mystery question",
+        "target_length_sec": 33,
+        "reason": "Bioluminescent wildlife Shorts attract global viewers across YT and IG.",
+        "fact_context": "Deep-sea creatures create chemical light to hunt, camouflage, and communicate.",
+    },
+    {
+        "genre": "Smart Psychology & Daily Mindset",
+        "visual_style": "Cinematic modern city skyline at dusk, dramatic silhouette thinking, warm golden rim light",
+        "tone": "Sharp, relatable, confident",
+        "pacing": "3 punchy psychological rules in 32s",
+        "hashtag_pattern": "#Shorts #Reels #Mindset #Psychology",
+        "topic": "Why Staying Quiet in an Argument Gives You Instant Power",
+        "hook_style": "Counter-intuitive psychology hook",
+        "target_length_sec": 32,
+        "reason": "Actionable psychology tricks generate high comment debates and saves.",
+        "fact_context": "Calm silence forces impulsive speakers to reveal their real intent.",
     },
 ]
 
@@ -86,8 +113,26 @@ def _clean(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
 
 
+def _recent_used_topics(brain: dict | None = None) -> list[str]:
+    perf = load_performance()
+    sched = read_json(SCHEDULE_FILE, {})
+    seen = [str(v.get("topic", "")) for v in perf.get("videos", [])[-40:]]
+    seen += [str(s.get("topic", "")) for s in sched.get("slots", [])]
+    if brain:
+        seen += list(brain.get("rejected_topics") or [])
+    return [t for t in dict.fromkeys(seen) if t]
+
+
+def _score_monetization_fit(topic_obj: dict) -> int:
+    score = 70
+    txt = f"{topic_obj.get('topic', '')} {topic_obj.get('reason', '')} {topic_obj.get('genre', '')}".lower()
+    for kw in ("why", "3 ", "secret", "mindset", "ai", "space", "outsmart", "discovered", "truth", "never"):
+        if kw in txt:
+            score += 5
+    return min(98, score)
+
+
 def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
-    """Scan live YouTube Shorts/trending patterns (genre, pacing, view counts — never creator words)."""
     cid = os.getenv("YT_CLIENT_ID", "").strip()
     cs = os.getenv("YT_CLIENT_SECRET", "").strip()
     rt = os.getenv("YT_REFRESH_TOKEN", "").strip()
@@ -105,17 +150,11 @@ def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
         )
         creds.refresh(Request())
         yt = build("youtube", "v3", credentials=creds)
-        resp = yt.videos().list(part="snippet,statistics", chart="mostPopular", regionCode="IN", maxResults=8).execute()
+        resp = yt.videos().list(part="snippet,statistics", chart="mostPopular", regionCode="IN", maxResults=10).execute()
         for item in resp.get("items", []):
             sn = item.get("snippet", {})
             st = item.get("statistics", {})
-            out.append(
-                {
-                    "title": _clean(sn.get("title", "")),
-                    "views": str(st.get("viewCount", "0")),
-                    "source": "YouTubeMostPopular",
-                }
-            )
+            out.append({"title": _clean(sn.get("title", "")), "views": str(st.get("viewCount", "0")), "source": "YouTubeMostPopular"})
     except Exception:
         pass
     return out
@@ -124,8 +163,8 @@ def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
 def _fetch_rss(niche: str) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     urls = [
-        ("GoogleNewsRSS", f"https://news.google.com/rss/search?q={quote_plus(niche + ' viral shorts')}&hl=en-IN&gl=IN&ceid=IN:en"),
-        ("GoogleTrendsRSS", "https://trends.google.com/trending/rss?geo=IN"),
+        ("GoogleNewsRSS", f"https://news.google.com/rss/search?q={quote_plus(niche + ' viral')}&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("ScienceNewsRSS", "https://news.google.com/rss/search?q=amazing+science+AI+discovery&hl=en-IN&gl=IN&ceid=IN:en"),
     ]
     for src, url in urls:
         try:
@@ -145,7 +184,7 @@ def _fetch_rss(niche: str) -> list[dict[str, str]]:
 
 def _fetch_reddit_public() -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    for sub in ("animation", "science", "technology"):
+    for sub in ("animation", "science", "todayilearned"):
         try:
             r = requests.get(
                 f"https://www.reddit.com/r/{sub}/hot.json?limit=4",
@@ -163,67 +202,91 @@ def _fetch_reddit_public() -> list[dict[str, str]]:
     return items
 
 
-def _fetch_pytrends() -> list[dict[str, str]]:
-    try:
-        from pytrends.request import TrendReq
-
-        pytrends = TrendReq(hl="en-IN", tz=330, timeout=(4, 6))
-        df = pytrends.trending_searches(pn="india")
-        return [{"title": str(val), "context": "Google Trends India", "source": "pytrends"} for val in df[0].tolist()[:5]]
-    except Exception:
-        return []
-
-
 def run_trend_research(cfg: dict, count: int = 4) -> dict:
     start = time.perf_counter()
-    update_agent_state("trend_researcher", "working", "Scanning today's live viral genres", "Analyzing free trend sources...")
+    update_agent_state("trend_researcher", "working", "Scanning fresh viral genres", "Searching live trends & avoiding repeats...")
 
     messages = read_board_messages("trend_researcher", days=7)
     playbook = read_playbook()
     perf = load_performance()
+    brain = get_agent_brain("trend_researcher")
+    avoid_topics = _recent_used_topics(brain)
     feedback_notes = [m["text"] for m in messages[-5:]]
     content_mix = str(cfg.get("content_mix", "dynamic"))
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         f_yt = pool.submit(_fetch_youtube_viral_patterns)
         f_rss = pool.submit(_fetch_rss, cfg["niche"])
         f_red = pool.submit(_fetch_reddit_public)
-        f_py = pool.submit(_fetch_pytrends)
-        raw_candidates = f_yt.result() + f_rss.result() + f_red.result() + f_py.result()
+        raw_candidates = f_yt.result() + f_rss.result() + f_red.result()
 
     topics_out: list[dict] = []
     provider = "dynamic-genre-engine"
     genres_logged: list[str] = []
 
-    if raw_candidates:
-        sys_prompt = (
-            "You are a Viral Shorts & Reels Trend Researcher. Scan today's live trends and identify which AI-generated "
-            "content genres/formats are viral RIGHT NOW (visual style, tone, pacing, hashtag pattern, view momentum). "
-            "NEVER copy any creator's character name, design, catchphrase, or storyline—extract ONLY abstract genre patterns. "
-            "Decide today's dynamic allocation across the 4 slots (1 dominant viral genre OR spread across 2-3 genres). "
-            "Return valid JSON: {\"genres_found\": [str], \"topics\": [{\"genre\": str, \"visual_style\": str, \"tone\": str, "
-            "\"pacing\": str, \"hashtag_pattern\": str, \"topic\": str, \"hook_style\": str, \"target_length_sec\": int, "
-            "\"reason\": str, \"fact_context\": str}]}."
-        )
-        user_prompt = (
-            f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\nContent mix mode: {content_mix}\n"
-            f"Playbook:\n{playbook[:600]}\nBoard feedback: {feedback_notes}\n"
-            f"Past channel top performers: {perf.get('videos', [])[-5:]}\n"
-            f"Live trend signals today:\n{raw_candidates[:14]}\n"
-            f"Assign {count} fresh, completely original video briefs for today."
-        )
-        parsed, llm_used = call_free_llm(sys_prompt, user_prompt)
-        if parsed and isinstance(parsed.get("topics"), list) and len(parsed["topics"]) >= count:
-            topics_out = parsed["topics"][:count]
+    sys_prompt = (
+        "You are a Viral Shorts & Reels Trend Researcher. Scan today's live trends and create 4 COMPLETELY DIFFERENT, "
+        "non-repeating video concepts across trending AI formats/genres. NEVER repeat any topic from avoid_topics. "
+        "NEVER copy any existing creator's character name, catchphrase, or storyline—extract ONLY abstract genre patterns. "
+        "Return valid JSON: {\"genres_found\": [str], \"topics\": [{\"genre\": str, \"visual_style\": str, \"tone\": str, "
+        "\"pacing\": str, \"hashtag_pattern\": str, \"topic\": str, \"hook_style\": str, \"target_length_sec\": int, "
+        "\"reason\": str, \"fact_context\": str}]}."
+    )
+    user_prompt = (
+        f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\nContent mix: {content_mix}\n"
+        f"Central Mission: {brain.get('central', {}).get('mission', '')}\n"
+        f"Monetization High-RPM Themes: {brain.get('central', {}).get('high_rpm_themes', [])}\n"
+        f"Agent Guardrails: {brain.get('agent', {}).get('guardrails', [])}\n"
+        f"Playbook:\n{playbook[:600]}\nBoard feedback: {feedback_notes}\n"
+        f"Avoid repeating ANY of these recent/rejected topics: {avoid_topics}\n"
+        f"Past channel stats: {perf.get('videos', [])[-5:]}\n"
+        f"Live trend signals today:\n{raw_candidates[:14]}\n"
+        f"Return {count} distinct, original high-retention monetization-friendly topics."
+    )
+    parsed, llm_used = call_free_llm(sys_prompt, user_prompt)
+    if parsed and isinstance(parsed.get("topics"), list):
+        avoid_l = {t.lower() for t in avoid_topics}
+        fresh = [t for t in parsed["topics"] if str(t.get("topic", "")).lower() not in avoid_l]
+        if len(fresh) >= count:
+            topics_out = fresh[:count]
             genres_logged = list(parsed.get("genres_found") or [])
             provider = llm_used
 
     if len(topics_out) < count:
-        # Rotate starting genre by day-of-year so daily mix shifts dynamically even offline
+        avoid_l = {t.lower() for t in avoid_topics}
         day_offset = int(time.strftime("%j")) % len(DYNAMIC_GENRE_POOL)
         rotated = DYNAMIC_GENRE_POOL[day_offset:] + DYNAMIC_GENRE_POOL[:day_offset]
-        topics_out = rotated[:count]
-        genres_logged = [t["genre"] for t in topics_out]
+        # Prefer unseen evergreen/scraped news items so 4 videos never share a topic
+        for item in rotated:
+            if len(topics_out) >= count:
+                break
+            if item["topic"].lower() not in avoid_l:
+                topics_out.append(item)
+                avoid_l.add(item["topic"].lower())
+        for raw in raw_candidates:
+            if len(topics_out) >= count:
+                break
+            t_clean = raw["title"][:85]
+            if t_clean.lower() in avoid_l or len(t_clean) < 18:
+                continue
+            avoid_l.add(t_clean.lower())
+            topics_out.append(
+                {
+                    "genre": "Trending Story & Discovery",
+                    "visual_style": "Cinematic vibrant 9:16 scene illustrating " + t_clean[:40],
+                    "tone": "Engaging, curious, energetic",
+                    "pacing": "3-4s dynamic scene cuts",
+                    "hashtag_pattern": "#Shorts #Reels #Trending #Facts",
+                    "topic": t_clean,
+                    "hook_style": "Curiosity opener under 8 words",
+                    "target_length_sec": 34,
+                    "reason": f"Fresh live trend from {raw['source']}",
+                    "fact_context": raw.get("context", t_clean)[:260],
+                }
+            )
+        while len(topics_out) < count:
+            topics_out.append(rotated[len(topics_out) % len(rotated)])
+        genres_logged = [t.get("genre", "Dynamic") for t in topics_out]
 
     brief = {
         "date": today_ist(),
@@ -235,18 +298,22 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         "topics": topics_out[:count],
     }
     write_json(TREND_BRIEF_FILE, brief)
+    for t in brief["topics"]:
+        sc = _score_monetization_fit(t)
+        t["monetization_score"] = sc
+        record_brain_decision("trend_researcher", "approved", t.get("topic", ""), f"Genre={t.get('genre')} ({provider})", sc)
 
     genre_summary = ", ".join(dict.fromkeys(t.get("genre", "Short") for t in topics_out))
     post_board_message(
         "trend_researcher",
         "script_writer",
         "info",
-        f"Today's dynamic genres ({provider}): {genre_summary}. Invent wholly original characters, names & storylines for each slot.",
+        f"4 distinct topics ready ({provider}): {[t['topic'][:35] for t in topics_out]}. Write unique script per slot!",
     )
     update_agent_state(
         "trend_researcher",
         "done",
-        f"Planned {len(topics_out)} dynamic format slots",
+        f"Found {len(topics_out)} distinct topics",
         f"Genres: {genre_summary} ({provider}).",
         time_taken_sec=time.perf_counter() - start,
     )

@@ -27,6 +27,7 @@ BOARD_FILE = DATA_DIR / "board.json"
 SCHEDULE_FILE = DATA_DIR / "schedule.json"
 PERF_FILE = DATA_DIR / "performance.json"
 PLAYBOOK_FILE = DATA_DIR / "team_playbook.md"
+BRAIN_FILE = DATA_DIR / "brain.json"
 
 load_dotenv(ROOT_DIR / ".env")
 IST = ZoneInfo("Asia/Kolkata")
@@ -118,6 +119,9 @@ def ensure_data_files() -> None:
             f"- {today_ist()}: Initialized default playbook.\n",
             encoding="utf-8",
         )
+
+    if not BRAIN_FILE.exists():
+        write_json(BRAIN_FILE, _default_brain())
 
 
 def read_json(path: Path, default: Any = None) -> Any:
@@ -265,6 +269,126 @@ def write_playbook(markdown_text: str) -> None:
         PLAYBOOK_FILE.write_text(safe_md, encoding="utf-8")
 
 
+def _default_brain() -> dict[str, Any]:
+    return {
+        "updated_at": iso_ist(),
+        "central_brain": {
+            "mission": "High-retention, advertiser-safe Shorts & Reels engineered for daily monetization growth.",
+            "monetization_guardrails": [
+                "Target 28-42s runtime for high completion + replay rate.",
+                "Never repeat a topic or story angle within 14 days.",
+                "Require real moving stock video or AI scene art—reject purple/blank fallback frames.",
+                "Enforce clean mobile-safe captions with whole words only (never clipped mid-word).",
+                "Respect exact daily YouTube & Instagram quota caps with zero duplicate runs.",
+            ],
+            "high_rpm_themes": [
+                "AI & Future Tech",
+                "Smart Psychology & Mindset",
+                "Business & Underdog Strategy",
+                "Space & Science Discoveries",
+                "Untold History Mysteries",
+            ],
+        },
+        "agent_brains": {
+            "trend_researcher": {
+                "focus": "Virality + RPM filter (approve/reject topics before production)",
+                "guardrails": ["Must pass non-repeat check", "Must carry curiosity gap or high-save takeaway", "Mix genres across all 4 daily slots"],
+                "learned_rules": [],
+            },
+            "script_writer": {
+                "focus": "First-2-second retention hook + unique story per slot + save/comment CTA",
+                "guardrails": ["Hook <= 10 words", "Unique character/angle per slot", "Whole-word 3-5 word captions only"],
+                "learned_rules": [],
+            },
+            "visual_producer": {
+                "focus": "Visual diversity & expressive voice cadence",
+                "guardrails": ["Prefer real vertical stock clips or generated scene frames", "Never ship pure procedural circles alone"],
+                "learned_rules": [],
+            },
+            "video_editor": {
+                "focus": "Dynamic 3-4s pacing + clean readable subtitles above platform UI",
+                "guardrails": ["Captions in safe zone (y <= HEIGHT - 720)", "Normalized -16 LUFS voice over 0.08 BGM"],
+                "learned_rules": [],
+            },
+            "quality_checker": {
+                "focus": "Strict monetization, copyright, safety & visual gatekeeper",
+                "guardrails": ["Reject placeholder visuals", "Reject truncated captions or risky claims", "Require 25s+ unless short punchy format"],
+                "learned_rules": [],
+            },
+            "publisher": {
+                "focus": "Dual-platform delivery (YouTube Shorts + Instagram Reels) within strict daily cap",
+                "guardrails": ["Check live YouTube uploads today before posting", "Track YT and IG status independently per slot"],
+                "learned_rules": [],
+            },
+            "improvement_agent": {
+                "focus": "Daily performance loop updating central & agent brains from real views/likes",
+                "guardrails": ["Never weaken QA safety", "Log rejected & top-performing patterns into brain.json"],
+                "learned_rules": [],
+            },
+        },
+        "recent_decisions": [],
+        "rejected_topics": [],
+    }
+
+
+def load_brain() -> dict[str, Any]:
+    ensure_data_files()
+    remote = _private_brain_sync("brain.json")
+    if remote:
+        try:
+            data = json.loads(remote)
+            if isinstance(data, dict) and "agent_brains" in data:
+                return data
+        except Exception:
+            pass
+    data = read_json(BRAIN_FILE, None)
+    if not isinstance(data, dict) or "agent_brains" not in data:
+        data = _default_brain()
+        write_json(BRAIN_FILE, data)
+    return data
+
+
+def save_brain(brain: dict[str, Any]) -> None:
+    ensure_data_files()
+    brain["updated_at"] = iso_ist()
+    text = json.dumps(brain, indent=2, ensure_ascii=False)
+    if _private_brain_sync("brain.json", text) is None:
+        BRAIN_FILE.write_text(text, encoding="utf-8")
+
+
+def get_agent_brain(agent_id: str) -> dict[str, Any]:
+    brain = load_brain()
+    return {
+        "central": brain.get("central_brain", {}),
+        "agent": brain.get("agent_brains", {}).get(agent_id, {}),
+        "rejected_topics": brain.get("rejected_topics", [])[-20:],
+    }
+
+
+def record_brain_decision(agent_id: str, status: str, topic: str, reason: str, score: int = 0) -> None:
+    brain = load_brain()
+    decisions = brain.setdefault("recent_decisions", [])
+    decisions.insert(
+        0,
+        {
+            "agent": agent_id,
+            "status": status,
+            "topic": sanitize_public_text(topic)[:90],
+            "reason": sanitize_public_text(reason)[:160],
+            "score": score,
+            "timestamp": iso_ist(),
+        },
+    )
+    brain["recent_decisions"] = decisions[:30]
+    if status == "rejected" and topic:
+        rej = brain.setdefault("rejected_topics", [])
+        clean_t = sanitize_public_text(topic)[:90]
+        if clean_t not in rej:
+            rej.append(clean_t)
+        brain["rejected_topics"] = rej[-40:]
+    save_brain(brain)
+
+
 def load_performance() -> dict[str, Any]:
     ensure_data_files()
     remote = _private_brain_sync("performance.json")
@@ -296,7 +420,30 @@ def _extract_json_block(raw: str) -> dict[str, Any]:
 
 
 def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] | None, str]:
-    """Call free LLMs (Groq -> GitHub Models -> Gemini) returning (json_dict, provider_name)."""
+    """Call ChatGPT (if OPENAI_API_KEY set) or free LLMs (Groq -> GitHub Models -> Gemini)."""
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if openai_key and "your_" not in openai_key:
+        for model in ("gpt-4o-mini", "gpt-4.1-mini"):
+            try:
+                r = requests.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {openai_key}"},
+                    json={
+                        "model": model,
+                        "temperature": 0.75,
+                        "response_format": {"type": "json_object"},
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                    },
+                    timeout=35,
+                )
+                if r.status_code == 200:
+                    return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"openai:{model}"
+            except Exception:
+                continue
+
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key and "your_" not in groq_key:
         for model in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):

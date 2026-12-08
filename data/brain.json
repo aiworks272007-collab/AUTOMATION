@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-12-08T15:15:54+05:30",
+  "central_brain": {
+    "mission": "High-retention, advertiser-safe Shorts & Reels engineered for daily monetization growth.",
+    "monetization_guardrails": [
+      "Target 28-42s runtime for high completion + replay rate.",
+      "Never repeat a topic or story angle within 14 days.",
+      "Require real moving stock video or AI scene art—reject purple/blank fallback frames.",
+      "Enforce clean mobile-safe captions with whole words only (never clipped mid-word).",
+      "Respect exact daily YouTube & Instagram quota caps with zero duplicate runs."
+    ],
+    "high_rpm_themes": [
+      "AI & Future Tech",
+      "Smart Psychology & Mindset",
+      "Business & Underdog Strategy",
+      "Space & Science Discoveries",
+      "Untold History Mysteries"
+    ]
+  },
+  "agent_brains": {
+    "trend_researcher": {
+      "focus": "Virality + RPM filter (approve/reject topics before production)",
+      "guardrails": [
+        "Must pass non-repeat check",
+        "Must carry curiosity gap or high-save takeaway",
+        "Mix genres across all 4 daily slots"
+      ],
+      "learned_rules": []
+    },
+    "script_writer": {
+      "focus": "First-2-second retention hook + unique story per slot + save/comment CTA",
+      "guardrails": [
+        "Hook <= 10 words",
+        "Unique character/angle per slot",
+        "Whole-word 3-5 word captions only"
+      ],
+      "learned_rules": []
+    },
+    "visual_producer": {
+      "focus": "Visual diversity & expressive voice cadence",
+      "guardrails": [
+        "Prefer real vertical stock clips or generated scene frames",
+        "Never ship pure procedural circles alone"
+      ],
+      "learned_rules": []
+    },
+    "video_editor": {
+      "focus": "Dynamic 3-4s pacing + clean readable subtitles above platform UI",
+      "guardrails": [
+        "Captions in safe zone (y <= HEIGHT - 720)",
+        "Normalized -16 LUFS voice over 0.08 BGM"
+      ],
+      "learned_rules": []
+    },
+    "quality_checker": {
+      "focus": "Strict monetization, copyright, safety & visual gatekeeper",
+      "guardrails": [
+        "Reject placeholder visuals",
+        "Reject truncated captions or risky claims",
+        "Require 25s+ unless short punchy format"
+      ],
+      "learned_rules": []
+    },
+    "publisher": {
+      "focus": "Dual-platform delivery (YouTube Shorts + Instagram Reels) within strict daily cap",
+      "guardrails": [
+        "Check live YouTube uploads today before posting",
+        "Track YT and IG status independently per slot"
+      ],
+      "learned_rules": []
+    },
+    "improvement_agent": {
+      "focus": "Daily performance loop updating central & agent brains from real views/likes",
+      "guardrails": [
+        "Never weaken QA safety",
+        "Log rejected & top-performing patterns into brain.json"
+      ],
+      "learned_rules": []
+    }
+  },
+  "recent_decisions": [],
+  "rejected_topics": []
+}
