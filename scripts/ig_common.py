@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 try:
@@ -202,6 +202,20 @@ def get_ffmpeg_bin() -> str:
         raise RuntimeError("FFmpeg not found in PATH or imageio_ffmpeg.") from exc
 
 
+def run_ffmpeg_cmd(args: list[str], timeout_sec: int = 360) -> None:
+    """Unified FFmpeg runner for isolated IG pipeline with log suppression, threads=0 & timeout."""
+    ff = get_ffmpeg_bin()
+    proc = subprocess.run(
+        [ff, "-hide_banner", "-loglevel", "error", "-y", "-threads", "0", *args],
+        capture_output=True,
+        text=True,
+        timeout=timeout_sec,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"FFmpeg render failed ({proc.returncode}): {proc.stderr[-700:]}")
+
+
 def probe_media_duration(path: Path, default: float = 4.0) -> float:
     """Return media duration in seconds using WAV header or FFmpeg probe."""
     if path.suffix.lower() == ".wav" and path.exists():
@@ -370,4 +384,35 @@ def call_ig_llm(
                     return parsed, "gemini"
         except Exception:
             pass
+    return None, "offline-fallback"
+
+
+def call_ig_llm_guarded(
+    role: str,
+    goal: str,
+    sys_prompt: str,
+    user_prompt: str,
+    *,
+    guardrail_fn: Callable[[dict[str, Any]], tuple[bool, str]] | None = None,
+    max_retries: int = 1,
+    temperature: float = 0.5,
+    max_tokens: int = 1500,
+) -> tuple[dict[str, Any] | None, str]:
+    """CrewAI-pattern guarded task runner for the isolated IG pipeline."""
+    full_sys = f"Role: {role}\nGoal: {goal}\n{sys_prompt}".strip()
+    critiques: list[str] = []
+    for attempt in range(1, max_retries + 2):
+        prompt = user_prompt
+        if critiques:
+            prompt = f"{user_prompt}\n\nPREVIOUS OUTPUT FAILED GUARDRAIL (FIX THIS):\n- " + "\n- ".join(critiques[-2:])
+        parsed, provider = call_ig_llm(full_sys, prompt, temperature=temperature, max_tokens=max_tokens)
+        if not isinstance(parsed, dict):
+            critiques.append(f"Attempt {attempt}: Invalid or non-JSON output.")
+            continue
+        if guardrail_fn is None:
+            return parsed, provider
+        ok, reason = guardrail_fn(parsed)
+        if ok:
+            return parsed, provider
+        critiques.append(f"Attempt {attempt}: {reason}")
     return None, "offline-fallback"

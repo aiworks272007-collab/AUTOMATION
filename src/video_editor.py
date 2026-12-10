@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import math
 import re
-import subprocess
 import textwrap
 import time
 from pathlib import Path
 from typing import Any
 
-import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
+from .ffmpeg_engine import FFmpegCommand, probe_media
 from .state import (
     WORK_DIR,
     post_board_message,
@@ -33,20 +32,7 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
 
 
 def _probe_duration(path: Path) -> float:
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    proc = subprocess.run([ffmpeg, "-i", str(path)], capture_output=True, text=True, check=False)
-    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
-    if not m:
-        return 4.5
-    h, mn, s = m.groups()
-    return max(2.2, int(h) * 3600 + int(mn) * 60 + float(s))
-
-
-def _run_ffmpeg(args: list[str]) -> None:
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    proc = subprocess.run([ffmpeg, "-y", *args], capture_output=True, text=True, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError(f"FFmpeg error ({proc.returncode}): {proc.stderr[-600:]}")
+    return max(2.2, float(probe_media(path, default_dur=4.5)["duration_sec"]))
 
 
 def _render_caption_overlay(out_path: Path, text: str, progress: float) -> None:
@@ -131,7 +117,7 @@ def edit_short_video(
         if is_video:
             # Real moving vertical video clip cropped cleanly to 1080x1920
             bg_filter = f"[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},fps={FPS},format=yuv420p[bg]"
-            in_args = ["-stream_loop", "-1", "-i", str(media_path)]
+            in_pre = ["-stream_loop", "-1"]
         else:
             mode = idx % 4
             if mode == 0:
@@ -142,72 +128,35 @@ def edit_short_video(
                 bg_filter = f"[0:v]scale=620:-1,zoompan=z='max(1.15-0.0009*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
             else:
                 bg_filter = f"[0:v]scale=650:-1,zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS},scale={WIDTH}:{HEIGHT}:flags=bilinear,format=yuv420p[bg]"
-            in_args = ["-i", str(media_path)]
+            in_pre = []
 
-        _run_ffmpeg(
-            [
-                *in_args,
-                "-i",
-                str(ov_path),
-                "-i",
-                str(audio_p),
-                "-filter_complex",
-                f"{bg_filter};[bg][1:v]overlay=0:0[v];[2:a]apad=pad_dur={pad}[a]",
-                "-map",
-                "[v]",
-                "-map",
-                "[a]",
-                "-t",
-                f"{dur:.3f}",
-                "-c:v",
-                "libx264",
-                "-preset",
-                "veryfast",
-                "-pix_fmt",
-                "yuv420p",
-                "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
-                "-ar",
-                "24000",
-                str(seg_mp4),
-            ]
+        (
+            FFmpegCommand()
+            .add_input(media_path, pre_args=in_pre)
+            .add_input(ov_path)
+            .add_input(audio_p)
+            .filter_complex(f"{bg_filter};[bg][1:v]overlay=0:0[v];[2:a]apad=pad_dur={pad}[a]")
+            .maps("[v]", "[a]")
+            .options("-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "24000")
+            .output(seg_mp4)
+            .run()
         )
         seg_videos.append(seg_mp4)
 
     concat_txt = job_dir / "concat.txt"
     concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_videos), encoding="utf-8")
     merged_mp4 = job_dir / "merged_scenes.mp4"
-    _run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(merged_mp4)])
+    FFmpegCommand().add_input(concat_txt, pre_args=["-f", "concat", "-safe", "0"]).options("-c", "copy").output(merged_mp4).run()
 
-    _run_ffmpeg(
-        [
-            "-i",
-            str(merged_mp4),
-            "-i",
-            str(music_path),
-            "-filter_complex",
-            "[0:a]acompressor=threshold=-18dB:ratio=3:attack=10:release=120,loudnorm=I=-16:TP=-1.5:LRA=11[vo];[1:a]volume=0.08[bgm];[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]",
-            "-map",
-            "0:v",
-            "-map",
-            "[aout]",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "48000",
-            "-ac",
-            "2",
-            "-shortest",
-            "-movflags",
-            "+faststart",
-            str(output_mp4),
-        ]
+    (
+        FFmpegCommand()
+        .add_input(merged_mp4)
+        .add_input(music_path)
+        .filter_complex("[0:a]acompressor=threshold=-18dB:ratio=3:attack=10:release=120,loudnorm=I=-16:TP=-1.5:LRA=11[vo];[1:a]volume=0.08[bgm];[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]")
+        .maps("0:v", "[aout]")
+        .options("-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart")
+        .output(output_mp4)
+        .run()
     )
 
     post_board_message(

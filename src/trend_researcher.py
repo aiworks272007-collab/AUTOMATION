@@ -15,10 +15,10 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
 from .state import (
     DATA_DIR,
     SCHEDULE_FILE,
-    call_free_llm,
     get_agent_brain,
     load_performance,
     post_board_message,
@@ -243,9 +243,34 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         f"Live trend signals today:\n{raw_candidates[:14]}\n"
         f"Return {count} distinct, original high-retention monetization-friendly topics."
     )
-    parsed, llm_used = call_free_llm(sys_prompt, user_prompt)
+    avoid_l = {t.lower() for t in avoid_topics}
+
+    def _topic_guardrail(data: dict) -> tuple[bool, str]:
+        cand = data.get("topics")
+        if not isinstance(cand, list) or len(cand) < count:
+            return False, f"Need at least {count} distinct topic objects in 'topics'."
+        fresh = [t for t in cand if isinstance(t, dict) and str(t.get("topic", "")).strip().lower() not in avoid_l]
+        if len(fresh) < count:
+            return False, "One or more topics repeated recently used/rejected topics. Provide completely fresh concepts."
+        return True, "OK"
+
+    agent = CrewAgent(
+        agent_id="trend_researcher",
+        role="Viral Shorts & Reels Trend Researcher",
+        goal="Discover 4 non-repeating high-RPM video topics across diverse formats.",
+        backstory="Tracks live Google/YouTube/Reddit trends and enforces anti-repetition brain guardrails.",
+    )
+    task = CrewTask(
+        description=f"Generate {count} distinct, original high-retention topics.",
+        expected_output="JSON with genres_found and topics list.",
+        agent=agent,
+        system_prompt=sys_prompt,
+        user_payload=user_prompt,
+        guardrail_fn=_topic_guardrail,
+        max_retries=1,
+    )
+    parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)
     if parsed and isinstance(parsed.get("topics"), list):
-        avoid_l = {t.lower() for t in avoid_topics}
         fresh = [t for t in parsed["topics"] if str(t.get("topic", "")).lower() not in avoid_l]
         if len(fresh) >= count:
             topics_out = fresh[:count]

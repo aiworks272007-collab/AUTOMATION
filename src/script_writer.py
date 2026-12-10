@@ -6,8 +6,8 @@ import re
 import time
 from typing import Any
 
+from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
 from .state import (
-    call_free_llm,
     get_agent_brain,
     post_board_message,
     read_board_messages,
@@ -128,8 +128,36 @@ def write_video_script(
         f"Playbook:\n{playbook[:600]}\nBoard feedback:\n{board_context}{fix_note}"
     )
 
-    script_data, provider = call_free_llm(sys_prompt, user_prompt)
     required = {"title", "hook", "spoken_script", "caption", "hashtags", "scenes"}
+
+    def _script_guardrail(data: dict) -> tuple[bool, str]:
+        if not required.issubset(data.keys()):
+            return False, f"Missing required keys: {sorted(required - set(data.keys()))}."
+        sc_list = data.get("scenes")
+        if not isinstance(sc_list, list) or len(sc_list) < 4:
+            return False, "Must return at least 4 scene objects in 'scenes'."
+        if not all(isinstance(s, dict) and {"line", "scene_visual", "caption"}.issubset(s.keys()) for s in sc_list):
+            return False, "Each scene must contain 'line', 'scene_visual', and 'caption'."
+        if len(str(data.get("hook", "")).split()) > 14:
+            return False, "Opening 'hook' must stay punchy (<= 14 words)."
+        return True, "OK"
+
+    agent = CrewAgent(
+        agent_id="script_writer",
+        role="Viral Short-Form Story & Hook Writer",
+        goal="Write vivid, non-boilerplate 30-42s scripts tailored to the assigned topic and character.",
+        backstory="Optimizes opening 2-second retention hooks and clean short subtitle beats.",
+    )
+    task = CrewTask(
+        description=f"Write unique 5-scene script for '{topic_info['topic']}'.",
+        expected_output="Valid JSON matching required Shorts/Reels schema.",
+        agent=agent,
+        system_prompt=sys_prompt,
+        user_payload=user_prompt,
+        guardrail_fn=_script_guardrail,
+        max_retries=1,
+    )
+    script_data, provider, _ = CrewRunner([agent], [task]).run_task(task)
     valid_scenes = (
         isinstance(script_data, dict)
         and isinstance(script_data.get("scenes"), list)

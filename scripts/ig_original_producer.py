@@ -34,6 +34,7 @@ from scripts.ig_common import (  # noqa: E402
     POSTED_HISTORY_FILE,
     WORK_ASSETS_DIR,
     call_ig_llm,
+    call_ig_llm_guarded,
     clean_hashtags,
     ensure_ig_dirs,
     has_banned_clip_reference,
@@ -331,7 +332,28 @@ def _write_genz_script(
         ensure_ascii=False,
     )
 
-    parsed, provider = call_ig_llm(sys_prompt, user_prompt, temperature=0.65, max_tokens=1000)
+    def _ig_script_guardrail(cand: dict[str, Any]) -> tuple[bool, str]:
+        sc_list = cand.get("scenes")
+        if not isinstance(sc_list, list) or len(sc_list) < 3:
+            return False, "Need at least 3 scene objects in 'scenes'."
+        if not all(isinstance(s, dict) and str(s.get("line", "")).strip() for s in sc_list):
+            return False, "Every scene needs non-empty spoken 'line'."
+        spoken_chk = " ".join(str(s["line"]) for s in sc_list)
+        banned = has_banned_clip_reference(spoken_chk)
+        if banned:
+            return False, f"Original-content violation: remove '{banned}' reference."
+        return True, "OK"
+
+    parsed, provider = call_ig_llm_guarded(
+        role="Gen Z Original IG Reels Scriptwriter",
+        goal="Write natural 100% original Gen Z English scripts optimized for Reel saves and shares.",
+        sys_prompt=sys_prompt,
+        user_prompt=user_prompt,
+        guardrail_fn=_ig_script_guardrail,
+        max_retries=1,
+        temperature=0.65,
+        max_tokens=1000,
+    )
     scenes = parsed.get("scenes") if isinstance(parsed, dict) else None
     valid = (
         isinstance(parsed, dict)

@@ -30,6 +30,7 @@ from scripts.ig_common import (  # noqa: E402
     SKILL_CONFIGS,
     get_ffmpeg_bin,
     read_json,
+    run_ffmpeg_cmd,
     write_json,
 )
 
@@ -57,9 +58,8 @@ def _load_font(size: int):
 
 
 def _run_ffmpeg(ff: str, args: list[str]) -> None:
-    proc = subprocess.run([ff, "-y", *args], capture_output=True, text=True, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError(f"FFmpeg render failed ({proc.returncode}): {proc.stderr[-700:]}")
+    _ = ff
+    run_ffmpeg_cmd(args)
 
 
 def _render_top_banner_png(

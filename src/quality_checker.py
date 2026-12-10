@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import re
-import subprocess
 import time
 from pathlib import Path
 from typing import Any
 
-import imageio_ffmpeg
-
+from .ffmpeg_engine import probe_media
 from .state import get_agent_brain, post_board_message, read_board_messages, record_brain_decision, update_agent_state
 
 PROFANITY_WORDS = {"fuck", "shit", "bitch", "asshole", "bastard", "damn"}
@@ -24,17 +22,8 @@ COPYRIGHT_FLAGS = ["tiktok", "reels watermark", "downloaded from", "reupload", "
 
 
 def probe_video(video_path: Path) -> tuple[float, int, int, bool]:
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    proc = subprocess.run([ffmpeg, "-i", str(video_path)], capture_output=True, text=True, check=False)
-    info = proc.stderr
-    dur_m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", info)
-    dur = 0.0
-    if dur_m:
-        h, mn, s = dur_m.groups()
-        dur = int(h) * 3600 + int(mn) * 60 + float(s)
-    res_m = re.search(r"Video:.*?,\s*(\d{3,4})x(\d{3,4})", info)
-    w, h_px = (int(res_m.group(1)), int(res_m.group(2))) if res_m else (0, 0)
-    return dur, w, h_px, ("Audio:" in info)
+    info = probe_media(video_path, default_dur=0.0)
+    return float(info["duration_sec"]), int(info["width"]), int(info["height"]), bool(info["has_audio"])
 
 
 def check_video_quality(
