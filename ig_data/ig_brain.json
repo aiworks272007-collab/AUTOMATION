@@ -1,0 +1,141 @@
+{
+  "updated_at": "2026-12-09T21:32:40+05:30",
+  "central_strategy_brain": {
+    "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
+    "only_original_content": true,
+    "daily_reel_target": 2,
+    "max_daily_posts": 2,
+    "voice_language": "English (Gen Z best-friend)",
+    "voice_name": "en-US-AndrewNeural",
+    "min_target_plays": 1000,
+    "active_niche": "ai_tech_explained",
+    "active_editing_skill": "kinetic_broll_pulse",
+    "active_duration_target_sec": 26,
+    "active_hypothesis": "Lead with a casual Gen Z friend hook in <1.5s + dynamic stock B-roll cuts.",
+    "last_skill_rotation_date": ""
+  },
+  "trend_brain": {
+    "sources": [
+      "google_news_rss",
+      "reddit_public_json",
+      "ig_insights_feedback"
+    ],
+    "hook_rules": [
+      "Talk like a best friend sharing something wild, never like a news anchor.",
+      "Open in <1.5s with curiosity or a relatable contradiction; target 22-32s runtime.",
+      "Use 5-8 relevant niche + trend hashtags per Reel."
+    ],
+    "avoid_patterns": []
+  },
+  "niche_brain": {
+    "active_niches": [
+      "ai_tech_explained",
+      "gst_money_tips",
+      "wild_real_facts",
+      "genz_psychology",
+      "trending_breakdowns"
+    ],
+    "dropped_niches": [],
+    "custom_niches": {},
+    "niche_stats": {
+      "ai_tech_explained": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "gst_money_tips": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "wild_real_facts": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "genz_psychology": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "trending_breakdowns": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      }
+    }
+  },
+  "editor_brain": {
+    "skill_queue": [
+      "kinetic_broll_pulse",
+      "cinema_zoom_story",
+      "split_fact_focus",
+      "hype_pop_captions",
+      "clean_friend_chat"
+    ],
+    "skill_stats": {
+      "kinetic_broll_pulse": {
+        "posts": 0,
+        "total_plays": 0,
+        "avg_plays": 0,
+        "status": "ready"
+      },
+      "cinema_zoom_story": {
+        "posts": 0,
+        "total_plays": 0,
+        "avg_plays": 0,
+        "status": "ready"
+      },
+      "split_fact_focus": {
+        "posts": 0,
+        "total_plays": 0,
+        "avg_plays": 0,
+        "status": "ready"
+      },
+      "hype_pop_captions": {
+        "posts": 0,
+        "total_plays": 0,
+        "avg_plays": 0,
+        "status": "ready"
+      },
+      "clean_friend_chat": {
+        "posts": 0,
+        "total_plays": 0,
+        "avg_plays": 0,
+        "status": "ready"
+      }
+    },
+    "visual_upgrades": [
+      "Animated top retention progress bar",
+      "High-contrast Gen Z kinetic captions in mobile-safe zone",
+      "Subtle zoom punches on key moments + -16 LUFS voice over royalty-free BGM"
+    ]
+  },
+  "hashtag_brain": {
+    "top_hashtags": [],
+    "hashtag_stats": {}
+  },
+  "thinking_log": [
+    {
+      "timestamp": "2026-12-09T21:32:40+05:30",
+      "trigger": "init",
+      "diagnosis": "Initialized autonomous original-content IG Brain (2 Reels/day, Gen Z English voice, zero creator clipping).",
+      "action_taken": "Enabled niche testing, daily skill rotation, and live IG Insights learning loop."
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+"""Shared constants, LLM helpers, HTTP utilities, and policy guardrails for the isolated IG Reels pipeline."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+try:
+    import requests as _requests  # type: ignore
+except Exception:  # pragma: no cover - stdlib fallback handles minimal environments
+    _requests = None
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+IG_DATA_DIR = ROOT_DIR / "ig_data"
+OUTPUT_DIR = ROOT_DIR / "output_ig_reels"
+WORK_ASSETS_DIR = OUTPUT_DIR / "_work"
+REVIEW_HOLD_DIR = ROOT_DIR / "review_hold"
+ASSETS_MUSIC_DIR = ROOT_DIR / "assets" / "music"
+
+BRAIN_FILE = IG_DATA_DIR / "ig_brain.json"
+POSTED_HISTORY_FILE = IG_DATA_DIR / "posted_history.json"
+POLICY_LOGS_FILE = IG_DATA_DIR / "policy_logs.json"
+EDIT_PLAN_FILE = IG_DATA_DIR / "edit_plan.json"
+RENDERED_FILE = IG_DATA_DIR / "rendered_candidates.json"
+
+
+def _load_ist() -> timezone | ZoneInfo:
+    try:
+        return ZoneInfo("Asia/Kolkata")
+    except Exception:
+        return timezone(timedelta(hours=5, minutes=30), name="IST")
+
+
+IST = _load_ist()
+IG_GRAPH_BASE = "https://graph.facebook.com/v21.0"
+MAX_DAILY_POSTS = 2
+DEFAULT_IG_VOICE = "en-US-AndrewNeural"
+
+EDITING_SKILLS = [
+    "kinetic_broll_pulse",
+    "cinema_zoom_story",
+    "split_fact_focus",
+    "hype_pop_captions",
+    "clean_friend_chat",
+]
+
+SKILL_CONFIGS: dict[str, dict[str, Any]] = {
+    "kinetic_broll_pulse": {
+        "zoom_strength": 0.13,
+        "grade": "eq=contrast=1.08:saturation=1.15",
+        "caption_highlight": "alternate",
+        "description": "Fast 3-4s stock video cuts with pulse zooms on key points.",
+    },
+    "cinema_zoom_story": {
+        "zoom_strength": 0.10,
+        "grade": "eq=contrast=1.09:saturation=1.10",
+        "caption_highlight": "first",
+        "description": "Smooth cinematic Ken Burns + rich film contrast.",
+    },
+    "split_fact_focus": {
+        "zoom_strength": 0.12,
+        "grade": "eq=contrast=1.06:saturation=1.12",
+        "caption_highlight": "last",
+        "description": "Bold top fact card + crisp centered 9:16 visual focus.",
+    },
+    "hype_pop_captions": {
+        "zoom_strength": 0.16,
+        "grade": "eq=contrast=1.10:saturation=1.20",
+        "caption_highlight": "alternate",
+        "description": "High-energy color pop and snappy hook zoom punches.",
+    },
+    "clean_friend_chat": {
+        "zoom_strength": 0.08,
+        "grade": "eq=contrast=1.04:saturation=1.08",
+        "caption_highlight": "first",
+        "description": "Minimal distraction, clean subtitles like a friend storytime.",
+    },
+}
+
+DEFAULT_NICHES: dict[str, dict[str, Any]] = {
+    "ai_tech_explained": {
+        "display_name": "AI & Future Tech",
+        "banner_text": "TECH BREAKDOWN",
+        "accent_rgb": [56, 189, 248],
+        "news_queries": ["AI breakthrough technology viral", "new AI tool tech update"],
+        "reddit_subs": ["technology", "artificial", "singularity"],
+        "default_hashtags": ["#AITech", "#TechTok", "#FutureTech", "#TechExplained", "#Reels", "#TechFacts"],
+        "angle": "Break down wild AI or tech updates like telling your best friend why it matters today.",
+    },
+    "gst_money_tips": {
+        "display_name": "GST & Smart Money",
+        "banner_text": "MONEY & TAX TIPS",
+        "accent_rgb": [34, 197, 94],
+        "news_queries": ["GST tax rule India personal finance", "smart money saving tax tips"],
+        "reddit_subs": ["personalfinance", "IndiaInvestments", "frugal"],
+        "default_hashtags": ["#MoneyTips", "#FinanceReels", "#TaxTips", "#SmartMoney", "#Reels", "#PersonalFinance"],
+        "angle": "Explain practical GST, tax, or money habits simply like a smart friend saving you cash.",
+    },
+    "wild_real_facts": {
+        "display_name": "Wild Real Facts",
+        "banner_text": "MIND BLOWN",
+        "accent_rgb": [250, 204, 21],
+        "news_queries": ["weird science discovery study", "mind blowing space history fact"],
+        "reddit_subs": ["todayilearned", "Damnthatsinteresting", "science"],
+        "default_hashtags": ["#DidYouKnow", "#MindBlown", "#CrazyFacts", "#ScienceReels", "#Reels", "#LearnOnReels"],
+        "angle": "Share unbelievable verified science, space, or history facts with casual friend energy.",
+    },
+    "genz_psychology": {
+        "display_name": "Gen Z Psychology & Mindset",
+        "banner_text": "MINDSET CHECK",
+        "accent_rgb": [168, 85, 247],
+        "news_queries": ["psychology human behavior habit study", "gen z productivity mindset trick"],
+        "reddit_subs": ["psychology", "socialskills", "productivity"],
+        "default_hashtags": ["#PsychologyFacts", "#MindsetShift", "#GenZ", "#SelfGrowth", "#Reels", "#RealTalk"],
+        "angle": "Talk about relatable psychology tricks and mindset shifts like a midnight best-friend chat.",
+    },
+    "trending_breakdowns": {
+        "display_name": "Trending Internet Breakdowns",
+        "banner_text": "TRENDING NOW",
+        "accent_rgb": [239, 68, 68],
+        "news_queries": ["viral internet trend explained", "trending startup social media news"],
+        "reddit_subs": ["OutOfTheLoop", "technology", "news"],
+        "default_hashtags": ["#TrendingNow", "#InternetCulture", "#RealTalk", "#DailyBreakdown", "#Reels", "#ViralTopics"],
+        "angle": "Catch your friend up in 25 seconds on why everyone is talking about a viral topic today.",
+    },
+}
+
+# Hard safety blocklist: prevents external creator clipping or reupload references from ever slipping in.
+BANNED_CREATOR_TERMS: tuple[str, ...] = (
+    "carryminati",
+    "ishowspeed",
+    "mythpat",
+    "technogamerz",
+    "techno gamerz",
+    "ajey nagar",
+    "ujjwal gamer",
+    "mithilesh patankar",
+    "stream clip",
+    "creator clip",
+    "twitch clip",
+    "reupload",
+    "fan page",
+    "podcast clip",
+    "reaction edit to",
+    "yt-dlp",
+    "downloaded clip",
+)
+
+
+def now_ist_iso() -> str:
+    return datetime.now(IST).isoformat(timespec="seconds")
+
+
+def today_ist_str() -> str:
+    return datetime.now(IST).strftime("%Y-%m-%d")
+
+
+def read_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def write_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def ensure_ig_dirs() -> None:
+    IG_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    WORK_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    REVIEW_HOLD_DIR.mkdir(parents=True, exist_ok=True)
+    if not POSTED_HISTORY_FILE.exists():
+        write_json(POSTED_HISTORY_FILE, {"posts": []})
+    if not POLICY_LOGS_FILE.exists():
+        write_json(POLICY_LOGS_FILE, {"logs": []})
+
+
+def get_ffmpeg_bin() -> str:
+    sys_ff = shutil.which("ffmpeg")
+    if sys_ff:
+        return sys_ff
+    try:
+        import imageio_ffmpeg  # type: ignore
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception as exc:
+        raise RuntimeError("FFmpeg not found in PATH or imageio_ffmpeg.") from exc
+
+
+def probe_media_duration(path: Path, default: float = 4.0) -> float:
+    """Return media duration in seconds using WAV header or FFmpeg probe."""
+    if path.suffix.lower() == ".wav" and path.exists():
+        try:
+            import wave
+
+            with wave.open(str(path), "rb") as wf:
+                rate = wf.getframerate() or 1
+                return max(0.5, wf.getnframes() / rate)
+        except Exception:
+            pass
+    try:
+        ff = get_ffmpeg_bin()
+        proc = subprocess.run([ff, "-i", str(path)], capture_output=True, text=True, check=False)
+        m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
+        if m:
+            h, mn, s = m.groups()
+            return max(0.5, int(h) * 3600 + int(mn) * 60 + float(s))
+    except Exception:
+        pass
+    return default
+
+
+def has_banned_clip_reference(text: str) -> str | None:
+    low = re.sub(r"\s+", " ", str(text or "")).lower()
+    for term in BANNED_CREATOR_TERMS:
+        if re.search(rf"\b{re.escape(term)}\b", low):
+            return term
+    return None
+
+
+def clean_hashtags(tags: list[str] | None, fallback: list[str] | None = None) -> list[str]:
+    """Normalize and keep 5 to 8 unique hashtags."""
+    merged = list(tags or []) + list(fallback or []) + ["#Reels", "#Explore", "#DailyLearn", "#RealTalk", "#OriginalContent"]
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in merged:
+        cleaned = re.sub(r"[^A-Za-z0-9_]", "", str(raw).lstrip("#"))
+        if len(cleaned) < 2:
+            continue
+        tag = f"#{cleaned[:28]}"
+        if tag.lower() not in seen:
+            seen.add(tag.lower())
+            out.append(tag)
+        if len(out) >= 8:
+            break
+    return out[:8]
+
+
+def http_request(
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    params: dict[str, Any] | None = None,
+    json_body: Any = None,
+    data: bytes | None = None,
+    timeout: int = 20,
+) -> tuple[int, bytes]:
+    """Perform HTTP request using requests when available, falling back to urllib."""
+    if _requests is not None:
+        resp = _requests.request(
+            method=method,
+            url=url,
+            headers=headers,
+            params=params,
+            json=json_body,
+            data=data,
+            timeout=timeout,
+        )
+        return int(resp.status_code), resp.content
+
+    full_url = url
+    if params:
+        qs = urllib.parse.urlencode(params)
+        full_url = f"{url}{'&' if '?' in url else '?'}{qs}"
+    req_headers = dict(headers or {})
+    body = data
+    if json_body is not None:
+        body = json.dumps(json_body).encode("utf-8")
+        req_headers.setdefault("Content-Type", "application/json")
+    req = urllib.request.Request(full_url, data=body, headers=req_headers, method=method.upper())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return int(resp.status), resp.read()
+    except urllib.error.HTTPError as err:
+        return int(err.code), err.read()
+
+
+def _parse_json_object(raw_text: str) -> dict[str, Any] | None:
+    txt = raw_text.strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.S).strip()
+    try:
+        parsed = json.loads(txt)
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        m = re.search(r"\{.*\}", txt, flags=re.S)
+        if m:
+            try:
+                parsed = json.loads(m.group(0))
+                return parsed if isinstance(parsed, dict) else None
+            except Exception:
+                return None
+    return None
+
+
+def call_ig_llm(
+    sys_prompt: str,
+    user_prompt: str,
+    *,
+    temperature: float = 0.5,
+    max_tokens: int = 1500,
+) -> tuple[dict[str, Any] | None, str]:
+    """Standalone multi-provider JSON LLM client (OpenAI -> Groq -> Gemini), zero src/ imports."""
+    for provider, env_key, url, model in (
+        ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
+        ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+    ):
+        key = os.getenv(env_key, "").strip()
+        if not key or "your_" in key:
+            continue
+        try:
+            code, raw = http_request(
+                "POST",
+                url,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json_body={
+                    "model": model,
+                    "temperature": temperature,
+                    "max_tokens": max_tokens,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
+                },
+                timeout=35,
+            )
+            if code == 200:
+                payload = json.loads(raw.decode("utf-8"))
+                parsed = _parse_json_object(payload["choices"][0]["message"]["content"])
+                if parsed:
+                    return parsed, provider
+        except Exception:
+            continue
+
+    gem = os.getenv("GEMINI_API_KEY", "").strip()
+    if gem and "your_" not in gem:
+        try:
+            code, raw = http_request(
+                "POST",
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={gem}",
+                json_body={
+                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                    "contents": [{"parts": [{"text": user_prompt}]}],
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "temperature": temperature,
+                        "maxOutputTokens": max_tokens,
+                    },
+                },
+                timeout=35,
+            )
+            if code == 200:
+                payload = json.loads(raw.decode("utf-8"))
+                parsed = _parse_json_object(payload["candidates"][0]["content"]["parts"][0]["text"])
+                if parsed:
+                    return parsed, "gemini"
+        except Exception:
+            pass
+    return None, "offline-fallback"

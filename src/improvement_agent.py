@@ -92,17 +92,17 @@ def _sync_instagram_stats(video_records: list[dict[str, Any]]) -> None:
 
 
 def compute_smart_schedule_slots(cfg: dict[str, Any], perf_videos: list[dict[str, Any]]) -> list[str]:
-    """Compute smart posting times inside office hours (Asia/Kolkata)."""
-    count = int(cfg.get("videos_per_day", 4))
-    start_s = str(cfg.get("work_start", "08:00"))
-    end_s = str(cfg.get("work_end", "19:00"))
+    """Compute smart posting times across 24/7 hours (Asia/Kolkata)."""
+    count = int(cfg.get("max_posts_24h", cfg.get("videos_per_day", 4)))
+    start_s = str(cfg.get("work_start", "00:00"))
+    end_s = str(cfg.get("work_end", "23:59"))
     t_start = datetime.strptime(start_s, "%H:%M")
     t_end = datetime.strptime(end_s, "%H:%M")
 
-    # Week 1 sensible default spread inside 08:00-19:00 (~09:00, 12:00, 15:30, 18:30)
+    # 24/7 even spread across the full 24-hour clock
     real_vids = [v for v in perf_videos if (v.get("yt_views", 0) + v.get("ig_plays", 0)) > 0]
     if len(real_vids) < 6:
-        default_slots = ["09:00", "12:00", "15:30", "18:30"]
+        default_slots = ["00:30", "06:30", "12:30", "18:30"]
         if count <= len(default_slots):
             return default_slots[:count]
 

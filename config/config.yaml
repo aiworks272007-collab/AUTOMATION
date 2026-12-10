@@ -7,7 +7,8 @@ language: "Hindi"
 voice: "hi-IN-MadhurNeural"
 content_mix: "dynamic"
 
-# Daily upload counts (YouTube free quota ~6/day; 4 leaves safe retry room)
+# Rolling 24-hour upload limit (4 posts per 24h window across 24/7 runs)
+max_posts_24h: 4
 videos_per_day: 4
 instagram_reels_per_day: 4
 
@@ -19,10 +20,11 @@ platforms:
   youtube: true
   instagram: true
 
-# Fixed office hours in India Time (Asia/Kolkata = UTC+5:30)
+# Strictly 24/7 operations (no time-of-day restrictions)
+mode_24_7: true
 timezone: "Asia/Kolkata"
-work_start: "08:00"
-work_end: "19:00"
+work_start: "00:00"
+work_end: "23:59"
 
 # Quality & safety limits
 min_duration_seconds: 15

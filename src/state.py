@@ -28,6 +28,7 @@ SCHEDULE_FILE = DATA_DIR / "schedule.json"
 PERF_FILE = DATA_DIR / "performance.json"
 PLAYBOOK_FILE = DATA_DIR / "team_playbook.md"
 BRAIN_FILE = DATA_DIR / "brain.json"
+UPLOAD_COUNTER_FILE = DATA_DIR / "upload_counter.json"
 
 load_dotenv(ROOT_DIR / ".env")
 IST = ZoneInfo("Asia/Kolkata")
@@ -122,6 +123,9 @@ def ensure_data_files() -> None:
 
     if not BRAIN_FILE.exists():
         write_json(BRAIN_FILE, _default_brain())
+
+    if not UPLOAD_COUNTER_FILE.exists():
+        write_json(UPLOAD_COUNTER_FILE, {"uploads": []})
 
 
 def read_json(path: Path, default: Any = None) -> Any:
@@ -387,6 +391,78 @@ def record_brain_decision(agent_id: str, status: str, topic: str, reason: str, s
             rej.append(clean_t)
         brain["rejected_topics"] = rej[-40:]
     save_brain(brain)
+
+
+def load_upload_counter() -> dict[str, Any]:
+    ensure_data_files()
+    remote = _private_brain_sync("upload_counter.json")
+    if remote:
+        try:
+            data = json.loads(remote)
+            if isinstance(data, dict) and isinstance(data.get("uploads"), list):
+                return data
+        except Exception:
+            pass
+    data = read_json(UPLOAD_COUNTER_FILE, {"uploads": []})
+    if not isinstance(data, dict) or not isinstance(data.get("uploads"), list):
+        data = {"uploads": []}
+    return data
+
+
+def save_upload_counter(data: dict[str, Any]) -> None:
+    ensure_data_files()
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    if _private_brain_sync("upload_counter.json", text) is None:
+        UPLOAD_COUNTER_FILE.write_text(text, encoding="utf-8")
+
+
+def get_uploads_last_24h(hours: int = 24) -> list[dict[str, Any]]:
+    data = load_upload_counter()
+    cutoff = now_ist() - timedelta(hours=hours)
+    active: list[dict[str, Any]] = []
+    for row in data.get("uploads", []):
+        ts = str(row.get("timestamp", ""))
+        try:
+            dt = datetime.fromisoformat(ts)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=IST)
+            if dt >= cutoff:
+                active.append(row)
+        except Exception:
+            continue
+    return active
+
+
+def record_upload_event(
+    video_id: str,
+    youtube_id: str = "",
+    instagram_id: str = "",
+    summary: str = "",
+) -> list[dict[str, Any]]:
+    data = load_upload_counter()
+    cutoff_keep = now_ist() - timedelta(hours=48)
+    kept: list[dict[str, Any]] = []
+    for row in data.get("uploads", []):
+        try:
+            dt = datetime.fromisoformat(str(row.get("timestamp", "")))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=IST)
+            if dt >= cutoff_keep and row.get("video_id") != video_id:
+                kept.append(row)
+        except Exception:
+            continue
+    kept.append(
+        {
+            "video_id": video_id,
+            "timestamp": iso_ist(),
+            "youtube_id": youtube_id,
+            "instagram_id": instagram_id,
+            "summary": sanitize_public_text(summary)[:160],
+        }
+    )
+    data["uploads"] = kept
+    save_upload_counter(data)
+    return get_uploads_last_24h(24)
 
 
 def load_performance() -> dict[str, Any]:

@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .improvement_agent import compute_smart_schedule_slots, run_improvement_review
-from .publisher import publish_video
+from .publisher import count_total_uploads_24h, publish_video
 from .quality_checker import check_video_quality
 from .script_writer import write_video_script
 from .state import (
@@ -19,6 +19,7 @@ from .state import (
     STATE_FILE,
     ROOT_DIR,
     add_dashboard_alert,
+    get_uploads_last_24h,
     iso_ist,
     load_config,
     load_performance,
@@ -26,6 +27,7 @@ from .state import (
     post_board_message,
     read_board_messages,
     read_json,
+    record_upload_event,
     today_ist,
     update_agent_state,
     write_json,
@@ -34,9 +36,16 @@ from .trend_researcher import TREND_BRIEF_FILE, run_trend_research
 from .visual_voice_producer import produce_visuals_and_voice
 
 
-def _within_office_hours(cfg: dict[str, Any]) -> bool:
-    hhmm = now_ist().strftime("%H:%M")
-    return str(cfg.get("work_start", "08:00")) <= hhmm <= str(cfg.get("work_end", "19:00"))
+def _save_24h_counter_state(live_24h: int, max_24h: int) -> None:
+    state = read_json(STATE_FILE, {})
+    state["upload_counter_24h"] = {
+        "count": live_24h,
+        "limit": max_24h,
+        "window_hours": 24,
+        "mode": "24/7",
+        "updated_at": iso_ist(),
+    }
+    write_json(STATE_FILE, state)
 
 
 def _save_run_log(
@@ -174,19 +183,18 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     cfg = load_config()
     today = today_ist()
     now_hhmm = now_ist().strftime("%H:%M")
+    max_24h = int(cfg.get("max_posts_24h", cfg.get("videos_per_day", 4)))
+    live_24h = 0 if cfg["dry_run"] else count_total_uploads_24h()
+    _save_24h_counter_state(live_24h, max_24h)
 
-    ignore_hours = os.getenv("IGNORE_OFFICE_HOURS", "").strip().lower() in {"1", "true", "yes"}
-    if not force_all and not ignore_hours and not _within_office_hours(cfg):
-        update_agent_state(
-            "manager",
-            "idle",
-            "Sleeping outside office hours",
-            f"Current IST {now_hhmm} is outside {cfg['work_start']}-{cfg['work_end']}. Scheduled runs resume at {cfg['work_start']} IST.",
-        )
-        print(f"Outside office hours ({now_hhmm} IST; window {cfg['work_start']}-{cfg['work_end']}). Sleeping cleanly.")
-        return schedule if (schedule := read_json(SCHEDULE_FILE, {})) else {}
+    if not cfg["dry_run"] and live_24h >= max_24h:
+        stop_msg = f"[24H-LIMIT] {live_24h}/{max_24h} posts uploaded in rolling 24h window. Stopping execution automatically."
+        update_agent_state("manager", "done", f"24h cap reached ({live_24h}/{max_24h})", stop_msg, time_taken_sec=time.perf_counter() - start)
+        _record_last_real_run(0, live_24h, False, stop_msg)
+        print(stop_msg)
+        return read_json(SCHEDULE_FILE, {})
 
-    update_agent_state("manager", "working", f"Managing {today} office operations", "Checking daily plan & schedule...")
+    update_agent_state("manager", "working", f"24/7 Operations ({live_24h}/{max_24h} in 24h)", "Checking rolling 24h counter & schedule...")
     schedule = read_json(SCHEDULE_FILE, {})
 
     if schedule.get("date") != today:
@@ -226,6 +234,9 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     topic_map = {t["topic"]: t for t in brief.get("topics", [])}
 
     for slot in schedule.get("slots", []):
+        if not cfg["dry_run"] and live_24h >= max_24h:
+            print(f"[24H-LIMIT] Reached {live_24h}/{max_24h} posts in 24h window. Stopping remaining slots automatically.")
+            break
         yt_done = bool(slot.get("youtube_published", slot.get("published", False)))
         ig_done = bool(slot.get("instagram_published", slot.get("published", False))) or not bool(slot.get("allow_instagram", True))
         if yt_done and ig_done:
@@ -257,6 +268,15 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
 
             slot["published"] = bool(slot.get("youtube_published") or slot.get("instagram_published"))
             slot["publish_errors"] = pub.get("errors", [])
+            if not cfg["dry_run"] and (pub.get("youtube_id") or pub.get("instagram_id")):
+                active_24h = record_upload_event(
+                    slot["video_id"],
+                    youtube_id=str(slot.get("youtube_id", "")),
+                    instagram_id=str(slot.get("instagram_id", "")),
+                    summary=f"YT={bool(slot.get('youtube_id'))}, IG={bool(slot.get('instagram_id'))}",
+                )
+                live_24h = max(len(active_24h), count_total_uploads_24h())
+                _save_24h_counter_state(live_24h, max_24h)
             if slot.get("youtube_published") and (slot.get("instagram_published") or not slot.get("allow_instagram", True)):
                 slot.pop("script_data", None)
             write_json(SCHEDULE_FILE, schedule)
@@ -275,7 +295,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     live_published = 0 if cfg["dry_run"] else sum(1 for s in slots if s.get("published"))
 
     all_done = all(s.get("published") or (not s.get("qa_passed") and (force_all or now_hhmm >= s["slot_time"])) for s in slots)
-    if (all_done or force_all or now_hhmm >= "18:30") and not schedule.get("evening_done"):
+    if (all_done or force_all or now_hhmm >= "22:30" or (not cfg["dry_run"] and live_24h >= max_24h)) and not schedule.get("evening_done"):
         perf_rows = [
             {
                 "video_id": s["video_id"],
@@ -315,6 +335,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     )
 
     _record_last_real_run(videos_rendered, live_published, bool(cfg["dry_run"]), summary_line)
+    _save_24h_counter_state(len(get_uploads_last_24h(24)) if cfg["dry_run"] else live_24h, max_24h)
 
     if scripts_count == 0 or videos_rendered == 0 or not run_log.exists():
         update_agent_state("manager", "failed", "Empty run detected", summary_line, time_taken_sec=time.perf_counter() - start)

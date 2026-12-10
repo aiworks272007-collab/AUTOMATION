@@ -14,7 +14,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-from .state import add_dashboard_alert, post_board_message, read_board_messages, today_ist, update_agent_state
+from .state import add_dashboard_alert, get_uploads_last_24h, post_board_message, read_board_messages, update_agent_state
 
 YT_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -42,9 +42,12 @@ def _build_yt_service():
     return build("youtube", "v3", credentials=creds)
 
 
-def count_youtube_uploads_today() -> int:
-    """Hard channel-side check so YouTube NEVER receives more than videos_per_day even if schedule resets."""
+def count_youtube_uploads_24h() -> int:
+    """Hard channel-side rolling 24-hour check so YouTube NEVER exceeds max_posts_24h."""
     try:
+        from datetime import datetime, timedelta
+        from .state import IST
+
         yt = _build_yt_service()
         ch = yt.channels().list(part="contentDetails", mine=True).execute()
         items = ch.get("items") or []
@@ -52,27 +55,33 @@ def count_youtube_uploads_today() -> int:
             return 0
         uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
         pl = yt.playlistItems().list(part="snippet", playlistId=uploads_pl, maxResults=15).execute()
-        today_prefix = today_ist()
-        # YouTube publishedAt is UTC; convert roughly by matching today's IST date or last 16h? Check IST date prefix:
-        from datetime import datetime, timezone
-        from .state import IST
-
+        cutoff = datetime.now(IST) - timedelta(hours=24)
         cnt = 0
         for it in pl.get("items", []):
             pub_utc = it["snippet"].get("publishedAt", "")
             if pub_utc:
                 dt_ist = datetime.fromisoformat(pub_utc.replace("Z", "+00:00")).astimezone(IST)
-                if dt_ist.strftime("%Y-%m-%d") == today_prefix:
+                if dt_ist >= cutoff:
                     cnt += 1
         return cnt
     except Exception:
         return 0
 
 
+count_youtube_uploads_today = count_youtube_uploads_24h
+
+
+def count_total_uploads_24h() -> int:
+    """Combined rolling 24h counter across local upload_counter.json and live YouTube API."""
+    local_cnt = len(get_uploads_last_24h(24))
+    live_yt_cnt = count_youtube_uploads_24h()
+    return max(local_cnt, live_yt_cnt)
+
+
 def _upload_youtube(video_path: Path, script_data: dict[str, Any], daily_cap: int) -> tuple[str, str]:
-    already_live = count_youtube_uploads_today()
+    already_live = count_youtube_uploads_24h()
     if already_live >= daily_cap:
-        raise RuntimeError(f"Daily YouTube cap reached ({already_live}/{daily_cap} already live today).")
+        raise RuntimeError(f"24h YouTube cap reached ({already_live}/{daily_cap} in rolling 24h window).")
 
     yt = _build_yt_service()
     tags = [t.lstrip("#") for t in (script_data.get("hashtags") or [])]
@@ -270,7 +279,7 @@ def publish_video(
     platforms = cfg.get("platforms", {})
     want_yt = bool(platforms.get("youtube", True)) and do_youtube
     want_ig = bool(platforms.get("instagram", True)) and do_instagram
-    daily_cap = int(cfg.get("videos_per_day", 4))
+    daily_cap = int(cfg.get("max_posts_24h", cfg.get("videos_per_day", 4)))
 
     result: dict[str, Any] = {
         "dry_run": dry_run,
@@ -302,6 +311,14 @@ def publish_video(
             "Skipped live upload (dry_run=true).",
             time_taken_sec=time.perf_counter() - start,
         )
+        return result
+
+    live_24h = count_total_uploads_24h()
+    if live_24h >= daily_cap:
+        msg = f"24h post limit reached ({live_24h}/{daily_cap}). Stopping upload for {video_id}."
+        print(f"[PUBLISH] {msg}")
+        result["errors"].append(msg)
+        update_agent_state("publisher", "done", f"24h cap reached ({live_24h}/{daily_cap})", msg, time_taken_sec=time.perf_counter() - start)
         return result
 
     if want_yt:

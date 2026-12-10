@@ -46,6 +46,10 @@ async function loadAll() {
     document.getElementById("lrr-body").innerHTML =
       `Time: <strong>${esc(lrr.time)}</strong> &nbsp;|&nbsp; Videos made: <strong>${esc(lrr.videos_made)}</strong> &nbsp;|&nbsp; Published: <strong>${esc(lrr.published)}</strong> (${lrr.dry_run ? "dry_run on" : "live"})`;
 
+    const cnt24 = state.upload_counter_24h || { count: 0, limit: 4 };
+    const el24 = document.getElementById("stat-24h");
+    if (el24) el24.textContent = `${cnt24.count ?? 0} / ${cnt24.limit ?? 4} (24/7)`;
+
     const alerts = state.alerts || [];
     document.getElementById("alerts-box").innerHTML = alerts.map(al => `
       <div class="alert-${al.level === "red" ? "red" : "yellow"}">
