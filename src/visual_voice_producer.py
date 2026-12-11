@@ -82,6 +82,14 @@ def _create_fallback_frame(idx: int, out_path: Path) -> None:
     img.save(out_path, format="PNG")
 
 
+def _clean_stock_query(raw_query: str) -> str:
+    """Keep literal visual nouns for stock APIs so abstract words don't return random text graphics."""
+    import re
+    stop = {"3d", "animated", "animation", "pixar", "comedy", "dramatic", "cinematic", "ultra", "detailed", "no", "text", "vibrant", "lighting", "movie", "still", "scene", "shot", "9:16", "hd", "vertical"}
+    words = [w for w in re.findall(r"[A-Za-z]{3,}", str(raw_query or "")) if w.lower() not in stop]
+    return " ".join(words[:3]) or "modern city night"
+
+
 def _fetch_pexels_video(query: str, out_mp4: Path, page: int = 1) -> bool:
     """Download a REAL vertical moving HD video clip from Pexels Free Videos API."""
     key = os.getenv("PEXELS_API_KEY", "").strip()
@@ -327,8 +335,10 @@ def produce_visuals_and_voice(
                 raise RuntimeError(f"TTS failed on scene {idx}")
         scene_audios.append(str(sc_mp3))
 
-        # 1) Try REAL moving HD video clips first (Pexels Video -> Pixabay Video)
-        kw = str(keywords[idx % len(keywords)])[:45]
+        # 1) Try REAL moving HD video clips first using literal scene visual keywords (Pexels Video -> Pixabay Video)
+        raw_scene_q = str(sc.get("scene_visual", ""))
+        kw_src = raw_scene_q if raw_scene_q else str(keywords[idx % len(keywords)])
+        kw = _clean_stock_query(kw_src)
         clip_mp4 = job_dir / f"clip_{idx}.mp4"
         if _fetch_pexels_video(kw, clip_mp4, page=idx + 1):
             media_items.append({"type": "video", "path": str(clip_mp4), "source": "pexels-video"})

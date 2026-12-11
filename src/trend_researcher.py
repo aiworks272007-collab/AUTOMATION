@@ -113,11 +113,59 @@ def _clean(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
 
 
+def _fetch_recent_yt_channel_titles() -> list[str]:
+    """Fetch last 25 uploaded titles from the user's YouTube channel to guarantee zero repeats."""
+    cid = os.getenv("YT_CLIENT_ID", "").strip()
+    cs = os.getenv("YT_CLIENT_SECRET", "").strip()
+    rt = os.getenv("YT_REFRESH_TOKEN", "").strip()
+    if not (cid and cs and rt) or "your_" in rt:
+        return []
+    try:
+        creds = Credentials(
+            token=None,
+            refresh_token=rt,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=cid,
+            client_secret=cs,
+            scopes=["https://www.googleapis.com/auth/youtube.readonly"],
+        )
+        creds.refresh(Request())
+        yt = build("youtube", "v3", credentials=creds)
+        ch = yt.channels().list(part="contentDetails", mine=True).execute()
+        items = ch.get("items") or []
+        if not items:
+            return []
+        uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl = yt.playlistItems().list(part="snippet", playlistId=uploads_pl, maxResults=25).execute()
+        return [
+            re.sub(r"#\w+", "", str(it["snippet"].get("title", ""))).strip()
+            for it in pl.get("items", [])
+            if it.get("snippet", {}).get("title")
+        ]
+    except Exception:
+        return []
+
+
+def _is_similar_topic(candidate: str, avoid_list: list[str] | set[str]) -> bool:
+    cand_words = {w for w in re.findall(r"[a-z0-9]+", candidate.lower()) if len(w) > 2}
+    if not cand_words:
+        return False
+    for prev in avoid_list:
+        prev_words = {w for w in re.findall(r"[a-z0-9]+", str(prev).lower()) if len(w) > 2}
+        if not prev_words:
+            continue
+        overlap = len(cand_words & prev_words) / max(1, min(len(cand_words), len(prev_words)))
+        if overlap >= 0.55:
+            return True
+    return False
+
+
 def _recent_used_topics(brain: dict | None = None) -> list[str]:
     perf = load_performance()
     sched = read_json(SCHEDULE_FILE, {})
     seen = [str(v.get("topic", "")) for v in perf.get("videos", [])[-40:]]
     seen += [str(s.get("topic", "")) for s in sched.get("slots", [])]
+    seen += _fetch_recent_yt_channel_titles()
     if brain:
         seen += list(brain.get("rejected_topics") or [])
     return [t for t in dict.fromkeys(seen) if t]
@@ -163,8 +211,10 @@ def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
 def _fetch_rss(niche: str) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     urls = [
-        ("GoogleNewsRSS", f"https://news.google.com/rss/search?q={quote_plus(niche + ' viral')}&hl=en-IN&gl=IN&ceid=IN:en"),
-        ("ScienceNewsRSS", "https://news.google.com/rss/search?q=amazing+science+AI+discovery&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("GoogleNewsNiche", f"https://news.google.com/rss/search?q={quote_plus(niche + ' discovery')}&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("ScienceNewsRSS", "https://news.google.com/rss/search?q=amazing+science+space+AI+breakthrough&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("IndiaTechViral", "https://news.google.com/rss/search?q=India+technology+mystery+viral+fact&hl=en-IN&gl=IN&ceid=IN:en"),
+        ("PsychologyStudy", "https://news.google.com/rss/search?q=human+psychology+behavior+surprising+study&hl=en-IN&gl=IN&ceid=IN:en"),
     ]
     for src, url in urls:
         try:
@@ -172,7 +222,7 @@ def _fetch_rss(niche: str) -> list[dict[str, str]]:
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.text)
-            for elem in root.findall(".//item")[:8]:
+            for elem in root.findall(".//item")[:7]:
                 title = _clean(elem.findtext("title") or "").split(" - ")[0].strip()
                 desc = _clean(elem.findtext("description") or "")
                 if title:
@@ -182,9 +232,44 @@ def _fetch_rss(niche: str) -> list[dict[str, str]]:
     return items
 
 
+def _fetch_wikipedia_and_hackernews() -> list[dict[str, str]]:
+    """Fetch 100% free live knowledge & tech breakthroughs from Wikipedia Featured/MostRead & HackerNews."""
+    items: list[dict[str, str]] = []
+    try:
+        from datetime import datetime, timezone
+        now_utc = datetime.now(timezone.utc)
+        url = f"https://en.wikipedia.org/api/rest_v1/feed/featured/{now_utc:%Y/%m/%d}"
+        r = requests.get(url, headers={"User-Agent": "ai-shorts-office/1.0"}, timeout=(4, 6))
+        if r.status_code == 200:
+            data = r.json()
+            for art in (data.get("mostread") or {}).get("articles", [])[:6]:
+                title = _clean(art.get("normalizedtitle") or art.get("title", ""))
+                extract = _clean(art.get("extract") or "")
+                if title and "Main Page" not in title and len(extract) > 40:
+                    items.append({"title": f"Why Everyone Is Searching {title} Right Now", "context": extract[:260], "source": "WikipediaMostRead"})
+            for dyk in data.get("onthisday", [])[:4]:
+                txt = _clean(dyk.get("text") or "")
+                yr = dyk.get("year", "")
+                if len(txt) > 30:
+                    items.append({"title": f"Unbelievable Event From {yr}: {txt[:58]}", "context": txt[:260], "source": "WikipediaHistory"})
+    except Exception:
+        pass
+
+    try:
+        top_ids = requests.get("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=(4, 5)).json()[:8]
+        for tid in top_ids[:5]:
+            item = requests.get(f"https://hacker-news.firebaseio.com/v0/item/{tid}.json", timeout=(3, 4)).json() or {}
+            title = _clean(item.get("title", ""))
+            if len(title) > 22:
+                items.append({"title": title[:85], "context": f"Trending tech discussion ({item.get('score', 0)} upvotes): {title}", "source": "HackerNews"})
+    except Exception:
+        pass
+    return items
+
+
 def _fetch_reddit_public() -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    for sub in ("animation", "science", "todayilearned"):
+    for sub in ("todayilearned", "Damnthatsinteresting", "technology", "science"):
         try:
             r = requests.get(
                 f"https://www.reddit.com/r/{sub}/hot.json?limit=4",
@@ -214,11 +299,12 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
     feedback_notes = [m["text"] for m in messages[-5:]]
     content_mix = str(cfg.get("content_mix", "dynamic"))
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         f_yt = pool.submit(_fetch_youtube_viral_patterns)
         f_rss = pool.submit(_fetch_rss, cfg["niche"])
+        f_wiki = pool.submit(_fetch_wikipedia_and_hackernews)
         f_red = pool.submit(_fetch_reddit_public)
-        raw_candidates = f_yt.result() + f_rss.result() + f_red.result()
+        raw_candidates = f_yt.result() + f_rss.result() + f_wiki.result() + f_red.result()
 
     topics_out: list[dict] = []
     provider = "dynamic-genre-engine"
@@ -249,9 +335,12 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         cand = data.get("topics")
         if not isinstance(cand, list) or len(cand) < count:
             return False, f"Need at least {count} distinct topic objects in 'topics'."
-        fresh = [t for t in cand if isinstance(t, dict) and str(t.get("topic", "")).strip().lower() not in avoid_l]
+        fresh = [
+            t for t in cand
+            if isinstance(t, dict) and not _is_similar_topic(str(t.get("topic", "")), avoid_l)
+        ]
         if len(fresh) < count:
-            return False, "One or more topics repeated recently used/rejected topics. Provide completely fresh concepts."
+            return False, "One or more topics repeated recently used/rejected/live-channel topics. Provide completely fresh concepts."
         return True, "OK"
 
     agent = CrewAgent(
@@ -271,37 +360,28 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
     )
     parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)
     if parsed and isinstance(parsed.get("topics"), list):
-        fresh = [t for t in parsed["topics"] if str(t.get("topic", "")).lower() not in avoid_l]
+        fresh = [t for t in parsed["topics"] if not _is_similar_topic(str(t.get("topic", "")), avoid_l)]
         if len(fresh) >= count:
             topics_out = fresh[:count]
             genres_logged = list(parsed.get("genres_found") or [])
             provider = llm_used
 
     if len(topics_out) < count:
-        avoid_l = {t.lower() for t in avoid_topics}
-        day_offset = int(time.strftime("%j")) % len(DYNAMIC_GENRE_POOL)
-        rotated = DYNAMIC_GENRE_POOL[day_offset:] + DYNAMIC_GENRE_POOL[:day_offset]
-        # Prefer unseen evergreen/scraped news items so 4 videos never share a topic
-        for item in rotated:
-            if len(topics_out) >= count:
-                break
-            if item["topic"].lower() not in avoid_l:
-                topics_out.append(item)
-                avoid_l.add(item["topic"].lower())
+        # Prefer fresh live scraped trends/news BEFORE static fallback pool so channel never repeats
         for raw in raw_candidates:
             if len(topics_out) >= count:
                 break
             t_clean = raw["title"][:85]
-            if t_clean.lower() in avoid_l or len(t_clean) < 18:
+            if len(t_clean) < 18 or _is_similar_topic(t_clean, avoid_l):
                 continue
             avoid_l.add(t_clean.lower())
             topics_out.append(
                 {
-                    "genre": "Trending Story & Discovery",
-                    "visual_style": "Cinematic vibrant 9:16 scene illustrating " + t_clean[:40],
+                    "genre": "Trending Fact & Discovery",
+                    "visual_style": "Cinematic clean 9:16 scene illustrating " + t_clean[:40],
                     "tone": "Engaging, curious, energetic",
                     "pacing": "3-4s dynamic scene cuts",
-                    "hashtag_pattern": "#Shorts #Reels #Trending #Facts",
+                    "hashtag_pattern": "#Shorts #Trending #Facts #India",
                     "topic": t_clean,
                     "hook_style": "Curiosity opener under 8 words",
                     "target_length_sec": 34,
@@ -309,9 +389,24 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
                     "fact_context": raw.get("context", t_clean)[:260],
                 }
             )
+        day_offset = int(time.strftime("%j")) % len(DYNAMIC_GENRE_POOL)
+        rotated = DYNAMIC_GENRE_POOL[day_offset:] + DYNAMIC_GENRE_POOL[:day_offset]
+        for item in rotated:
+            if len(topics_out) >= count:
+                break
+            if not _is_similar_topic(item["topic"], avoid_l):
+                topics_out.append(item)
+                avoid_l.add(item["topic"].lower())
         while len(topics_out) < count:
             topics_out.append(rotated[len(topics_out) % len(rotated)])
         genres_logged = [t.get("genre", "Dynamic") for t in topics_out]
+
+    source_counts: dict[str, int] = {}
+    for rc in raw_candidates:
+        s_name = str(rc.get("source", "Other"))
+        source_counts[s_name] = source_counts.get(s_name, 0) + 1
+
+    rejected_dups = [rc["title"][:80] for rc in raw_candidates if _is_similar_topic(rc.get("title", ""), avoid_l)][:12]
 
     brief = {
         "date": today_ist(),
@@ -320,6 +415,17 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         "genres_found": genres_logged or [t.get("genre", "Dynamic") for t in topics_out],
         "provider": provider,
         "acted_on_feedback": bool(feedback_notes),
+        "research_telemetry": {
+            "total_signals_scanned": len(raw_candidates),
+            "sources_breakdown": source_counts,
+            "rejected_duplicates": rejected_dups,
+            "winning_genres": brain.get("central", {}).get("winning_genres", []),
+            "probation_genres": brain.get("central", {}).get("probation_genres", []),
+            "sample_signals": [
+                {"title": rc.get("title", "")[:85], "source": rc.get("source", "")}
+                for rc in raw_candidates[:12]
+            ],
+        },
         "topics": topics_out[:count],
     }
     write_json(TREND_BRIEF_FILE, brief)

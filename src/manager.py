@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .improvement_agent import compute_smart_schedule_slots, run_improvement_review
+from .improvement_agent import compute_smart_schedule_slots, run_improvement_review, run_pre_run_brain_sync
 from .publisher import count_total_uploads_24h, publish_video
 from .quality_checker import check_video_quality
 from .script_writer import write_video_script
@@ -34,6 +34,26 @@ from .state import (
 )
 from .trend_researcher import TREND_BRIEF_FILE, run_trend_research
 from .visual_voice_producer import produce_visuals_and_voice
+
+
+def _minutes_since_last_upload() -> float:
+    recent = get_uploads_last_24h(24)
+    if not recent:
+        return 9999.0
+    from datetime import datetime
+    latest_dt = None
+    for row in recent:
+        try:
+            dt = datetime.fromisoformat(str(row.get("timestamp", "")))
+            if latest_dt is None or dt > latest_dt:
+                latest_dt = dt
+        except Exception:
+            continue
+    if latest_dt is None:
+        return 9999.0
+    if latest_dt.tzinfo is None:
+        latest_dt = latest_dt.replace(tzinfo=now_ist().tzinfo)
+    return max(0.0, (now_ist() - latest_dt).total_seconds() / 60.0)
 
 
 def _save_24h_counter_state(live_24h: int, max_24h: int) -> None:
@@ -131,9 +151,13 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
 
     for attempt in range(1, max_retries + 2):
         try:
+            slot["stage"] = f"scripting (attempt {attempt})"
             script_data = write_video_script(cfg, topic_info, video_id, qa_feedback=qa_feedback)
+            slot["stage"] = "producing_assets"
             assets = produce_visuals_and_voice(cfg, script_data, video_id)
+            slot["stage"] = "rendering"
             video_path = edit_short_video_safe(cfg, script_data, assets, video_id)
+            slot["stage"] = "qa_checking"
             qa = check_video_quality(
                 cfg,
                 script_data,
@@ -147,6 +171,11 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             slot["genre"] = script_data.get("genre", topic_info.get("genre", ""))
             slot["hook"] = script_data["hook"]
             slot["duration_sec"] = qa["duration_sec"]
+            slot["visual_sources"] = assets.get("visual_sources", [])
+            slot["scenes_preview"] = [
+                {"caption": sc.get("caption", ""), "visual": sc.get("scene_visual", "")[:65]}
+                for sc in (script_data.get("scenes") or [])[:5]
+            ]
             slot["script_data"] = script_data
             try:
                 slot["video_file"] = str(Path(video_path).relative_to(ROOT_DIR)).replace("\\", "/")
@@ -156,7 +185,9 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             slot["qa_reasons"] = qa["reasons"]
 
             if qa["passed"]:
+                slot["stage"] = "qa_passed"
                 return
+            slot["stage"] = "qa_failed"
             qa_feedback = " ".join(qa["reasons"])
         except Exception as exc:
             qa_feedback = str(exc)
@@ -194,7 +225,9 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
         print(stop_msg)
         return read_json(SCHEDULE_FILE, {})
 
-    update_agent_state("manager", "working", f"24/7 Operations ({live_24h}/{max_24h} in 24h)", "Checking rolling 24h counter & schedule...")
+    update_agent_state("manager", "working", f"24/7 Operations ({live_24h}/{max_24h} in 24h)", "Syncing Brain views & checking rolling 24h counter...")
+    if not cfg["dry_run"]:
+        run_pre_run_brain_sync(cfg)
     schedule = read_json(SCHEDULE_FILE, {})
 
     if schedule.get("date") != today:
@@ -233,12 +266,16 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     brief = read_json(TREND_BRIEF_FILE, {"topics": []})
     topic_map = {t["topic"]: t for t in brief.get("topics", [])}
 
+    published_this_tick = 0
+    min_gap_mins = float(cfg.get("min_gap_hours", 3.5)) * 60.0
+    ig_enabled = bool((cfg.get("platforms") or {}).get("instagram", False))
+
     for slot in schedule.get("slots", []):
         if not cfg["dry_run"] and live_24h >= max_24h:
             print(f"[24H-LIMIT] Reached {live_24h}/{max_24h} posts in 24h window. Stopping remaining slots automatically.")
             break
         yt_done = bool(slot.get("youtube_published", slot.get("published", False)))
-        ig_done = bool(slot.get("instagram_published", slot.get("published", False))) or not bool(slot.get("allow_instagram", True))
+        ig_done = (not ig_enabled) or bool(slot.get("instagram_published", slot.get("published", False))) or not bool(slot.get("allow_instagram", True))
         if yt_done and ig_done:
             continue
         t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
@@ -248,6 +285,15 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
             write_json(SCHEDULE_FILE, schedule)
 
         due_now = force_all or (now_hhmm >= slot["slot_time"])
+        if not force_all and not cfg["dry_run"]:
+            if published_this_tick >= 1:
+                print(f"[SPACING] Published 1 video this run; leaving {slot['video_id']} for next scheduled window.")
+                continue
+            mins_since = _minutes_since_last_upload()
+            if mins_since < min_gap_mins:
+                print(f"[SPACING] Only {mins_since:.0f}m since last upload (min {min_gap_mins:.0f}m); waiting before {slot['video_id']}.")
+                continue
+
         if due_now and slot.get("qa_passed"):
             pub = publish_video(
                 cfg,
@@ -267,8 +313,11 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 slot["instagram_url"] = pub["instagram_url"]
 
             slot["published"] = bool(slot.get("youtube_published") or slot.get("instagram_published"))
+            if slot["published"]:
+                slot["stage"] = "published"
             slot["publish_errors"] = pub.get("errors", [])
             if not cfg["dry_run"] and (pub.get("youtube_id") or pub.get("instagram_id")):
+                published_this_tick += 1
                 active_24h = record_upload_event(
                     slot["video_id"],
                     youtube_id=str(slot.get("youtube_id", "")),
@@ -277,7 +326,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 )
                 live_24h = max(len(active_24h), count_total_uploads_24h())
                 _save_24h_counter_state(live_24h, max_24h)
-            if slot.get("youtube_published") and (slot.get("instagram_published") or not slot.get("allow_instagram", True)):
+            if slot.get("youtube_published") and (slot.get("instagram_published") or not ig_enabled or not slot.get("allow_instagram", True)):
                 slot.pop("script_data", None)
             write_json(SCHEDULE_FILE, schedule)
         elif due_now and not slot.get("qa_passed"):

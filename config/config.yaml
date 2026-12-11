@@ -7,18 +7,20 @@ language: "Hindi"
 voice: "hi-IN-MadhurNeural"
 content_mix: "dynamic"
 
-# Rolling 24-hour upload limit (4 posts per 24h window across 24/7 runs)
+# Rolling 24-hour YouTube limit (4 posts per 24h window, spaced >= 3.5h apart -> ~10.5-15h span)
+# Instagram is handled separately by daily_ig_reels.yml (2 Original Gen Z Reels/day)
 max_posts_24h: 4
+min_gap_hours: 3.5
 videos_per_day: 4
-instagram_reels_per_day: 4
+instagram_reels_per_day: 0
 
 # Live publishing enabled (set true to test without uploading)
 dry_run: false
 
-# Platforms enabled
+# Platforms enabled (YouTube-only here; IG runs in isolated daily_ig_reels.yml)
 platforms:
   youtube: true
-  instagram: true
+  instagram: false
 
 # Strictly 24/7 operations (no time-of-day restrictions)
 mode_24_7: true

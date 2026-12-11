@@ -292,7 +292,17 @@ def _default_brain() -> dict[str, Any]:
                 "Space & Science Discoveries",
                 "Untold History Mysteries",
             ],
+            "winning_genres": [],
+            "probation_genres": [],
         },
+        "thinking_log": [
+            {
+                "timestamp": iso_ist(),
+                "trigger": "init",
+                "diagnosis": "Initialized multi-agent Office Brain with 24/7 rolling 4-post tracking and live YT analytics.",
+                "action_taken": "Deep research + 3-agent Crew pipeline active.",
+            }
+        ],
         "agent_brains": {
             "trend_researcher": {
                 "focus": "Virality + RPM filter (approve/reject topics before production)",
@@ -390,6 +400,22 @@ def record_brain_decision(agent_id: str, status: str, topic: str, reason: str, s
         if clean_t not in rej:
             rej.append(clean_t)
         brain["rejected_topics"] = rej[-40:]
+    save_brain(brain)
+
+
+def append_brain_thought(trigger: str, diagnosis: str, action_taken: str) -> None:
+    brain = load_brain()
+    logs = brain.setdefault("thinking_log", [])
+    logs.insert(
+        0,
+        {
+            "timestamp": iso_ist(),
+            "trigger": sanitize_public_text(trigger)[:40],
+            "diagnosis": sanitize_public_text(diagnosis)[:240],
+            "action_taken": sanitize_public_text(action_taken)[:200],
+        },
+    )
+    brain["thinking_log"] = logs[:40]
     save_brain(brain)
 
 
@@ -516,8 +542,11 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
                     timeout=35,
                 )
                 if r.status_code == 200:
+                    print(f"[LLM] Using openai:{model}")
                     return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"openai:{model}"
-            except Exception:
+                print(f"[LLM] openai:{model} HTTP {r.status_code}: {r.text[:140]}")
+            except Exception as exc:
+                print(f"[LLM] openai:{model} error: {exc}")
                 continue
 
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
@@ -539,8 +568,11 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
                     timeout=35,
                 )
                 if r.status_code == 200:
+                    print(f"[LLM] Using groq:{model}")
                     return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"groq:{model}"
-            except Exception:
+                print(f"[LLM] groq:{model} HTTP {r.status_code}: {r.text[:140]}")
+            except Exception as exc:
+                print(f"[LLM] groq:{model} error: {exc}")
                 continue
 
     gh_token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -562,8 +594,11 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
                     timeout=35,
                 )
                 if r.status_code == 200:
+                    print(f"[LLM] Using github:{model}")
                     return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"github:{model}"
-            except Exception:
+                print(f"[LLM] github:{model} HTTP {r.status_code}: {r.text[:120]}")
+            except Exception as exc:
+                print(f"[LLM] github:{model} error: {exc}")
                 continue
 
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -582,8 +617,12 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
                 )
                 if r.status_code == 200:
                     text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    print(f"[LLM] Using gemini:{model}")
                     return _extract_json_block(text), f"gemini:{model}"
-            except Exception:
+                print(f"[LLM] gemini:{model} HTTP {r.status_code}: {r.text[:140]}")
+            except Exception as exc:
+                print(f"[LLM] gemini:{model} error: {exc}")
                 continue
 
+    print("[LLM] All providers unavailable/failed -> falling back to offline-fallback")
     return None, "offline-fallback"

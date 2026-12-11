@@ -9,6 +9,7 @@ from typing import Any
 from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
 from .state import (
     get_agent_brain,
+    load_performance,
     post_board_message,
     read_board_messages,
     read_playbook,
@@ -47,22 +48,24 @@ def _build_unique_offline_script(topic_info: dict[str, Any], language: str, vide
     is_hindi = "hindi" in language.lower() or "hinglish" in language.lower()
     slot_num = int(video_id.split("_v")[-1]) if "_v" in video_id else 1
 
-    # Vary opening hook & story structure by slot_num so two offline videos never read alike
+    # Vary opening hook & story structure cleanly without inserting raw English headlines mid-Hindi
     if is_hindi:
         hooks = [
-            f"Kya aap jaante hain {topic[:46]} ke peeche ka asli raaz?",
-            f"99% log {topic[:42]} ke baare mein yeh sach nahi jaante!",
-            f"Bas 30 second mein samjho {topic[:44]} kyun itna viral hai.",
-            f"Ek aisi baat jo {topic[:44]} ko sabse alag banati hai!",
+            "Ek aisi sachai jo 99% log aaj bhi ignore karte hain!",
+            "Sirf 30 second ruko, yeh baat aapki soch badal degi.",
+            "Aaj jo naya update aaya hai, usne sabko chaunka diya hai!",
+            "Yeh chhoti si trick har smart insaan chupke se use karta hai.",
         ]
         hook = hooks[(slot_num - 1) % len(hooks)]
+        kw_clean = re.sub(r"[^A-Za-z0-9 ]+", " ", topic).strip()[:36] or "modern technology city"
         scenes = [
-            {"speaker": "narrator", "line": hook, "scene_visual": f"{vis_style}, {char_look}, dramatic opening, no text", "caption": _clean_caption(topic, 4)},
-            {"speaker": "narrator", "line": f"Kahani shuru hoti hai {char_name} ke saath: {fact[:130]}", "scene_visual": f"{char_look}, curious discovery in {genre}, vibrant cinematic light, no text", "caption": "ASLI KAHANI SHURU"},
-            {"speaker": "narrator", "line": f"Sabse hairaan karne wali baat yeh hai ki {topic[:60]} har kisi ki soch badal deta hai.", "scene_visual": f"{vis_style}, dramatic closeup transformation, glowing contrast, no text", "caption": "SOCH BADAL DEGI"},
-            {"speaker": "narrator", "line": "Chhoti si samajh aur sahi waqt par uthaya kadam bada farq la sakta hai.", "scene_visual": f"{char_look}, triumphant bright horizon, cinematic 9:16, no text", "caption": "SAHI WAQT KA KADAM"},
-            {"speaker": "narrator", "line": f"Aapka kya khayal hai {topic[:30]} ke baare mein? Comment mein zaroor likho!", "scene_visual": f"{vis_style}, inspiring final shot, golden light, no text", "caption": "COMMENT MEIN LIKHO!"},
+            {"speaker": "narrator", "line": hook, "scene_visual": f"cinematic {kw_clean}, dramatic lighting, 9:16, no text", "caption": _clean_caption(topic, 4)},
+            {"speaker": "narrator", "line": f"Asli kahani yeh hai: {fact[:130]}", "scene_visual": f"realistic {kw_clean} close up scene, sharp focus, no text", "caption": "DEKHO ASLI SACH"},
+            {"speaker": "narrator", "line": "Zyadatar log sirf upar-upar se dekhte hain, par asli farq chhoti details se padta hai.", "scene_visual": f"{char_look}, focused discovery moment, glowing contrast, no text", "caption": "CHHOTI DETAIL BADA FARQ"},
+            {"speaker": "narrator", "line": "Agar aap sahi waqt par isko samajh lo, toh bheed se aage nikalna aasan ho jaata hai.", "scene_visual": f"{char_look}, bright sunrise horizon, confident mood, no text", "caption": "BHEED SE AAGE"},
+            {"speaker": "narrator", "line": "Aap is baat se agree karte ho ya nahi? Neeche apna opinion zaroor likhna!", "scene_visual": f"cinematic {kw_clean} finale shot, golden light, no text", "caption": "APNA OPINION LIKHO"},
         ]
+        vis_keywords = [kw_clean, "futuristic technology", "focused person thinking"]
     else:
         hooks = [
             f"Wait—have you heard the real story behind {topic[:44]}?",
@@ -87,7 +90,7 @@ def _build_unique_offline_script(topic_info: dict[str, Any], language: str, vide
         "spoken_script": " ".join(s["line"] for s in scenes),
         "caption": f"{topic} — {char_name} ({genre}). {topic_info.get('hashtag_pattern', '#Shorts #Reels')}",
         "hashtags": ["#Shorts", "#Reels", "#Story", "#Mindset", "#Trending"],
-        "visual_keywords": [topic[:35], genre, vis_style[:35]],
+        "visual_keywords": vis_keywords if is_hindi else [re.sub(r"[^A-Za-z0-9 ]+", " ", topic)[:35].strip(), "cinematic nature", "person thinking"],
         "captions_segments": [s["caption"] for s in scenes],
         "scenes": scenes,
     }
@@ -106,19 +109,44 @@ def write_video_script(
     messages = read_board_messages("script_writer", days=7)
     playbook = read_playbook()
     brain = get_agent_brain("script_writer")
+    perf_videos = load_performance().get("videos", [])[-12:]
     guardrails = brain.get("agent", {}).get("guardrails", []) + brain.get("agent", {}).get("learned_rules", [])
     board_context = "\n".join(f"- {m['sender']}: {m['text']}" for m in messages[-6:]) or "No warnings."
 
-    sys_prompt = (
-        "You are an expert viral YouTube Shorts & Instagram Reels Script Writer optimizing for retention & monetization. "
+    # 3-Agent Sequential Crew: Strategist -> Hinglish Writer -> Critic Guardrail
+    strategist_agent = CrewAgent(
+        agent_id="script_writer",
+        role="Hook & Retention Strategist",
+        goal="Design the sharpest 2-second curiosity hook and story twist using live channel view history.",
+        backstory="Studies which past Shorts got 100+ views vs <10 views and designs high-retention angles.",
+    )
+    strategist_task = CrewTask(
+        description=f"Analyze past channel performance & design a hook strategy for: {topic_info['topic']}",
+        expected_output="JSON with keys: hook_angle, emotional_trigger, retention_twist, pacing_notes.",
+        agent=strategist_agent,
+        system_prompt="Return ONLY valid JSON: {\"hook_angle\": str, \"emotional_trigger\": str, \"retention_twist\": str, \"pacing_notes\": str}.",
+        user_payload=(
+            f"Topic: {topic_info['topic']}\nContext: {topic_info.get('fact_context', '')}\n"
+            f"Channel Brain Winning Genres: {brain.get('central', {}).get('winning_genres', [])}\n"
+            f"Probation Genres: {brain.get('central', {}).get('probation_genres', [])}\n"
+            f"Recent channel performance: {[{'title': v.get('title','')[:45], 'views': v.get('yt_views',0)} for v in perf_videos[-6:]]}"
+        ),
+        guardrail_fn=lambda d: (bool(str(d.get("hook_angle", "")).strip()), "Need non-empty hook_angle."),
+        max_retries=1,
+    )
+
+    writer_prompt = (
+        "You are an expert viral YouTube Shorts Script Writer optimizing for retention & monetization. "
         "Write a COMPLETELY UNIQUE, vivid 30-42 second script (5 scenes, 75-105 spoken words total) specifically about the given topic—never reuse boilerplate lines. "
-        "Invent an original character name & visual look matching the assigned genre, and repeat that visual description in every scene_visual. "
+        "If Language is Hindi, write natural spoken Hinglish/Hindi WITHOUT reading long English titles verbatim mid-sentence. "
+        "Make visual_keywords concrete 2-3 word literal stock footage queries matching the story (no abstract phrases). "
+        "NEVER use generic captions like 'ASLI KAHANI SHURU', 'SAHI WAQT KA KADAM', or 'COMMENT MEIN LIKHO!'. "
         "Return ONLY valid JSON: character_name, title, hook, spoken_script, caption, hashtags (5 strings), "
-        "visual_keywords (3 crisp photo/video search queries for Pexels/Pixabay), captions_segments (5 short 2-4 whole-word subtitle phrases), "
+        "visual_keywords (3 concrete literal stock video queries), captions_segments (5 short 2-4 whole-word subtitle phrases), "
         "scenes (5 objects each with: speaker ['narrator'], line, scene_visual, caption)."
     )
     fix_note = f"\nMUST FIX FROM QA REJECTION: {qa_feedback}" if qa_feedback else ""
-    user_prompt = (
+    writer_payload = (
         f"Language: {cfg['language']} (write crisp spoken Hindi/Hinglish if Hindi, or natural English)\n"
         f"Assigned Genre: {genre}\n"
         f"Topic (MUST be the core focus of all 5 scenes): {topic_info['topic']}\n"
@@ -129,8 +157,9 @@ def write_video_script(
     )
 
     required = {"title", "hook", "spoken_script", "caption", "hashtags", "scenes"}
+    banned_caps = {"ASLI KAHANI SHURU", "SAHI WAQT KA KADAM", "COMMENT MEIN LIKHO!"}
 
-    def _script_guardrail(data: dict) -> tuple[bool, str]:
+    def _retention_critic_guardrail(data: dict) -> tuple[bool, str]:
         if not required.issubset(data.keys()):
             return False, f"Missing required keys: {sorted(required - set(data.keys()))}."
         sc_list = data.get("scenes")
@@ -140,24 +169,29 @@ def write_video_script(
             return False, "Each scene must contain 'line', 'scene_visual', and 'caption'."
         if len(str(data.get("hook", "")).split()) > 14:
             return False, "Opening 'hook' must stay punchy (<= 14 words)."
+        for sc in sc_list:
+            if str(sc.get("caption", "")).strip().upper() in banned_caps:
+                return False, "Detected repetitive boilerplate caption; write fresh topic-specific captions."
         return True, "OK"
 
-    agent = CrewAgent(
+    writer_agent = CrewAgent(
         agent_id="script_writer",
         role="Viral Short-Form Story & Hook Writer",
-        goal="Write vivid, non-boilerplate 30-42s scripts tailored to the assigned topic and character.",
+        goal="Write vivid, non-boilerplate 30-42s scripts using the Strategist's hook_angle.",
         backstory="Optimizes opening 2-second retention hooks and clean short subtitle beats.",
     )
-    task = CrewTask(
-        description=f"Write unique 5-scene script for '{topic_info['topic']}'.",
+    writer_task = CrewTask(
+        description=f"Write unique 5-scene script for '{topic_info['topic']}' incorporating PREVIOUS_CREW_OUTPUT.",
         expected_output="Valid JSON matching required Shorts/Reels schema.",
-        agent=agent,
-        system_prompt=sys_prompt,
-        user_payload=user_prompt,
-        guardrail_fn=_script_guardrail,
+        agent=writer_agent,
+        system_prompt=writer_prompt,
+        user_payload=writer_payload,
+        guardrail_fn=_retention_critic_guardrail,
         max_retries=1,
     )
-    script_data, provider, _ = CrewRunner([agent], [task]).run_task(task)
+    crew_out = CrewRunner([strategist_agent, writer_agent], [strategist_task, writer_task]).kickoff()
+    script_data = crew_out[-1]["output"]
+    provider = crew_out[-1]["provider"]
     valid_scenes = (
         isinstance(script_data, dict)
         and isinstance(script_data.get("scenes"), list)

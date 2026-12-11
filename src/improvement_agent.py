@@ -15,6 +15,7 @@ from googleapiclient.discovery import build
 
 from .state import (
     add_dashboard_alert,
+    append_brain_thought,
     call_free_llm,
     load_brain,
     load_performance,
@@ -125,6 +126,49 @@ def compute_smart_schedule_slots(cfg: dict[str, Any], perf_videos: list[dict[str
             base_dt = t_end - timedelta(minutes=15)
         slots.append(base_dt.strftime("%H:%M"))
     return slots
+
+
+def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Run before video planning on every tick: syncs live YT views and triggers low-view pivots immediately."""
+    start = time.perf_counter()
+    update_agent_state("improvement_agent", "working", "Pre-run live YT views & Brain sync", "Checking channel analytics...")
+    perf = load_performance()
+    videos = perf.get("videos", [])
+    _sync_youtube_stats(videos)
+    save_performance(perf)
+
+    brain = load_brain()
+    cs = brain.setdefault("central_brain", {})
+    by_genre: dict[str, list[int]] = defaultdict(list)
+    for v in videos[-25:]:
+        g = str(v.get("genre", "")).strip()
+        if g and v.get("youtube_id") and not str(v["youtube_id"]).startswith("dryrun_"):
+            by_genre[g].append(int(v.get("yt_views", 0)))
+
+    winners = [g for g, vs in by_genre.items() if (sum(vs) / max(1, len(vs))) >= 70]
+    probation = [g for g, vs in by_genre.items() if len(vs) >= 2 and (sum(vs) / len(vs)) < 25 and g not in winners]
+    cs["winning_genres"] = winners[:6]
+    cs["probation_genres"] = probation[:6]
+    save_brain(brain)
+
+    measured = [int(v.get("yt_views", 0)) for v in videos[-10:] if v.get("youtube_id") and not str(v["youtube_id"]).startswith("dryrun_")]
+    low_views = len(measured) >= 3 and (sum(measured[-3:]) / 3.0) < 50.0
+    if low_views:
+        diag = f"Last 3 live Shorts averaged {sum(measured[-3:]) // 3} views (<50). Triggering content pivot."
+        action = f"Promoting {winners or ['Science/Mystery']}, putting {probation or ['repetitive hooks']} on probation."
+        append_brain_thought("low_views_pivot", diag, action)
+        post_board_message("improvement_agent", "ALL", "feedback", f"[BRAIN PIVOT] {diag} {action}")
+    elif measured:
+        append_brain_thought("pre_run_sync", f"Synced {len(measured)} live Shorts (latest={measured[-1]} views).", f"Winners={winners or ['discovering']}.")
+
+    update_agent_state(
+        "improvement_agent",
+        "done",
+        "Pre-run Brain synced",
+        f"Synced {len(measured)} live YT Shorts; low_views_pivot={low_views}.",
+        time_taken_sec=time.perf_counter() - start,
+    )
+    return {"synced": len(measured), "low_views_pivot": low_views, "winners": winners, "probation": probation}
 
 
 def run_improvement_review(cfg: dict[str, Any], todays_videos: list[dict[str, Any]]) -> dict[str, Any]:

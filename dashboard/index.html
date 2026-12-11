@@ -3,59 +3,214 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Shorts & Reels Office — Owner Dashboard</title>
+  <title>Owner Control Center — AI Shorts &amp; Reels Office</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div>
-        <h1>AI Shorts &amp; Reels Office</h1>
-        <p id="meta-line" class="muted">Loading office state...</p>
+  <div id="pin-modal" class="pin-modal hidden">
+    <div class="pin-card">
+      <h2>Owner Access Lock</h2>
+      <p class="muted">Enter your Owner PIN to open the live control center.</p>
+      <input id="pin-input" type="password" placeholder="Enter PIN" autocomplete="off">
+      <div class="pin-actions">
+        <button class="btn btn-primary" onclick="unlockOwnerPin()">Unlock</button>
       </div>
-      <button class="btn" onclick="loadAll()">Refresh</button>
-    </header>
-
-    <section id="alerts-box" class="alerts"></section>
-
-    <section id="last-run-box" class="card last-run-box">
-      <div class="agent-head">
-        <strong>Last Real Run</strong>
-        <span id="lrr-badge" class="badge">-</span>
-      </div>
-      <div id="lrr-body" class="muted" style="margin-top:6px;">Loading last real run...</div>
-    </section>
-
-    <section class="stats-grid">
-      <div class="stat-card"><span class="muted">Today's Videos</span><strong id="stat-today">-</strong></div>
-      <div class="stat-card"><span class="muted">14-Day Success Rate</span><strong id="stat-rate">-</strong></div>
-      <div class="stat-card"><span class="muted">24/7 Upload Counter (24h Window)</span><strong id="stat-24h">0 / 4</strong></div>
-    </section>
-
-    <h2>Manager (Office Boss)</h2>
-    <div id="manager-slot"></div>
-
-    <h2>Employees (Live Status)</h2>
-    <div id="employees-grid" class="office-grid"></div>
-
-    <h2>Office Brain &amp; Agent Guardrails</h2>
-    <div id="brain-panel" class="card"></div>
-
-    <h2>Today's Scheduled Videos</h2>
-    <div id="videos-list" class="stack"></div>
-
-    <h2>Team Message Board (Live Office Chat)</h2>
-    <div id="board-feed" class="card chat-feed"></div>
-
-    <h2>Last 14 Days History</h2>
-    <div class="card table-wrap">
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Planned</th><th>QA Passed</th><th>Published</th><th>Mode</th><th>Manager Summary</th></tr>
-        </thead>
-        <tbody id="history-body"></tbody>
-      </table>
+      <div id="pin-err" class="err-text"></div>
     </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-title">Owner Office</div>
+          <div class="brand-sub">24/7 Autonomous Ops</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="overview" onclick="switchTab('overview', this)">Overview</button>
+        <button class="nav-item" data-tab="brainmap" onclick="switchTab('brainmap', this)">Brain Map &amp; Routing</button>
+        <button class="nav-item" data-tab="agents" onclick="switchTab('agents', this)">Live Agents &amp; Chat</button>
+        <button class="nav-item" data-tab="research" onclick="switchTab('research', this)">Research Inspector</button>
+        <button class="nav-item" data-tab="edits" onclick="switchTab('edits', this)">Edits &amp; Live Views</button>
+        <button class="nav-item" data-tab="history" onclick="switchTab('history', this)">History &amp; Thoughts</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pill-live"><span class="live-dot"></span> <span id="poll-label">Live 15s</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="configureOwnerPin()">Owner PIN Lock</button>
+        <div class="privacy-tip">Keep GitHub repo <strong>Private</strong> or view locally for strict owner-only privacy.</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="meta-line" class="muted">Connecting to office telemetry...</p>
+        </div>
+        <div class="top-actions">
+          <button id="auto-btn" class="btn btn-ghost" onclick="toggleAutoRefresh()">Pause Auto (15s)</button>
+          <button class="btn btn-primary" onclick="loadAll()">Refresh Now</button>
+        </div>
+      </header>
+
+      <section id="alerts-box" class="alerts"></section>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">24/7 Rolling Uploads (YT)</span>
+            <strong id="kpi-24h" class="kpi-val">0 / 4</strong>
+            <span class="muted">Min 3.5h spacing · auto-stops at 4</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Today's Pipeline</span>
+            <strong id="kpi-today" class="kpi-val">-</strong>
+            <span class="muted">YouTube-only queue</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tracked Channel Views</span>
+            <strong id="kpi-views" class="kpi-val">0</strong>
+            <span class="muted" id="kpi-ig-sub">IG Original: 0 reels</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active IG Skill</span>
+            <strong id="kpi-ig-skill" class="kpi-val" style="font-size:17px;">-</strong>
+            <span class="muted" id="kpi-ig-niche">Niche: -</span>
+          </div>
+        </div>
+
+        <section id="last-run-box" class="card last-run-box">
+          <div class="card-head">
+            <strong>Last Real Run</strong>
+            <span id="lrr-badge" class="badge">-</span>
+          </div>
+          <div id="lrr-body" class="muted" style="margin-top:6px;">Loading...</div>
+        </section>
+
+        <div class="split-2">
+          <section class="card">
+            <div class="card-head">
+              <strong>Latest Brain Thoughts (YT &amp; IG)</strong>
+              <span class="badge">Live Memory</span>
+            </div>
+            <div id="overview-thoughts" class="stack-sm" style="margin-top:10px;"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <strong>Active Pipeline Stages</strong>
+              <span class="badge">YouTube Office</span>
+            </div>
+            <div id="overview-stages" class="stack-sm" style="margin-top:10px;"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: BRAIN MAP & ROUTING -->
+      <div id="tab-brainmap" class="tab-panel">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head">
+            <strong>Brain Architecture Topology (Click any Brain node to inspect rules &amp; memory)</strong>
+            <span class="badge badge-pass">Dual Isolated Pipelines</span>
+          </div>
+          <div class="brain-map-wrap">
+            <div class="brain-cluster">
+              <div class="cluster-title">Pipeline A: YouTube Shorts Office (24/7, 4 Posts / 24h)</div>
+              <div class="center-node">
+                <button class="brain-node node-central active-node" onclick="inspectBrain('yt','central', this)">
+                  <span class="node-tag">CENTRAL BRAIN</span>
+                  <strong>YT Office Strategy Brain</strong>
+                  <small id="node-yt-meta">Winners / Probation</small>
+                </button>
+              </div>
+              <div class="connector-line"></div>
+              <div class="agent-nodes-row" id="yt-brain-nodes"></div>
+            </div>
+
+            <div class="brain-cluster">
+              <div class="cluster-title">Pipeline B: Original IG Reels Engine (2 Original Gen Z Reels / Day)</div>
+              <div class="center-node">
+                <button class="brain-node node-ig" onclick="inspectBrain('ig','central', this)">
+                  <span class="node-tag">ISOLATED IG BRAIN</span>
+                  <strong>Original IG Strategy Brain</strong>
+                  <small id="node-ig-meta">Gen Z English · Skill Rotation</small>
+                </button>
+              </div>
+              <div class="connector-line"></div>
+              <div class="agent-nodes-row" id="ig-brain-nodes"></div>
+            </div>
+          </div>
+        </div>
+
+        <section id="brain-inspector" class="card">
+          <div class="card-head">
+            <strong id="bi-title">Brain Inspector</strong>
+            <span id="bi-tag" class="badge">central</span>
+          </div>
+          <div id="bi-body" style="margin-top:10px;">Select any Brain node above.</div>
+        </section>
+      </div>
+
+      <!-- TAB 3: LIVE AGENTS & CHAT -->
+      <div id="tab-agents" class="tab-panel">
+        <div class="section-label">Manager Agent</div>
+        <div id="manager-slot" style="margin-bottom:14px;"></div>
+        <div class="section-label">Specialist Crew &amp; Pipeline Employees</div>
+        <div id="employees-grid" class="office-grid"></div>
+        <div class="section-label" style="margin-top:18px;">Inter-Agent Message Board</div>
+        <div id="board-feed" class="card chat-feed"></div>
+      </div>
+
+      <!-- TAB 4: RESEARCH INSPECTOR -->
+      <div id="tab-research" class="tab-panel">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head">
+            <strong>Deep Internet Research Signals (Latest Brief)</strong>
+            <span id="res-provider" class="badge">-</span>
+          </div>
+          <div id="res-sources" class="pill-row" style="margin-top:10px;"></div>
+          <div id="res-rejected" class="muted" style="margin-top:10px;"></div>
+        </div>
+        <div class="split-2">
+          <div class="card">
+            <strong>Selected Non-Repeating Topics</strong>
+            <div id="res-selected" class="stack-sm" style="margin-top:10px;"></div>
+          </div>
+          <div class="card">
+            <strong>Raw Internet Signals Scanned</strong>
+            <div id="res-signals" class="stack-sm" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: EDITS & LIVE VIEWS -->
+      <div id="tab-edits" class="tab-panel">
+        <div class="section-label">YouTube Shorts Pipeline — Live Edits, Scenes &amp; Channel Views</div>
+        <div id="videos-list" class="stack"></div>
+        <div class="section-label" style="margin-top:18px;">Instagram Original Reels — Live History &amp; Policy Guard</div>
+        <div id="ig-list" class="stack"></div>
+      </div>
+
+      <!-- TAB 6: HISTORY & THOUGHTS -->
+      <div id="tab-history" class="tab-panel">
+        <div class="section-label">Brain Thinking Log (Low-View Pivots &amp; Experiments)</div>
+        <div id="thoughts-full" class="card stack-sm" style="margin-bottom:16px;"></div>
+        <div class="section-label">14-Day Office Run Log</div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Planned</th><th>QA Passed</th><th>Published</th><th>Mode</th><th>Manager Summary</th></tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </div>
   <script src="app.js"></script>
 </body>
