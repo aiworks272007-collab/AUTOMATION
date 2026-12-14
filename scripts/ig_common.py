@@ -333,7 +333,7 @@ def call_ig_llm(
     """Standalone multi-provider JSON LLM client (OpenAI -> Groq -> Gemini), zero src/ imports."""
     for provider, env_key, url, model in (
         ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
-        ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+        ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
     ):
         key = os.getenv(env_key, "").strip()
         if not key or "your_" in key:
@@ -365,7 +365,7 @@ def call_ig_llm(
         try:
             code, raw = http_request(
                 "POST",
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={gem}",
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={gem}",
                 json_body={
                     "systemInstruction": {"parts": [{"text": sys_prompt}]},
                     "contents": [{"parts": [{"text": user_prompt}]}],

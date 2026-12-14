@@ -551,7 +551,7 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
 
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key and "your_" not in groq_key:
-        for model in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
             try:
                 r = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
@@ -603,7 +603,7 @@ def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] 
 
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gemini_key and "your_" not in gemini_key:
-        for model in ("gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.5-flash"):
+        for model in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
                 r = requests.post(
