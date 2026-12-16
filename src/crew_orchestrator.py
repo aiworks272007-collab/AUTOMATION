@@ -30,14 +30,16 @@ class CrewTask:
     expected_output: str
     agent: CrewAgent
     guardrail_fn: GuardrailFn | None = None
-    max_retries: int = 2
+    max_retries: int = 1
     system_prompt: str = ""
     user_payload: str = ""
+    task_role: str = "creative"
+    temperature: float | None = None
     context: dict[str, Any] = field(default_factory=dict)
 
 
 class CrewRunner:
-    """Executes sequential guarded tasks over the multi-provider LLM router (zero 280MB package bloat)."""
+    """Executes sequential guarded tasks over the quota-safe multi-provider LLM router."""
 
     def __init__(self, agents: list[CrewAgent], tasks: list[CrewTask]) -> None:
         self.agents = agents
@@ -61,7 +63,12 @@ class CrewRunner:
                     + "\n- ".join(feedback_history[-2:])
                 )
             prompt = f"{task.description}\n\n{task.user_payload}{critique}".strip()
-            parsed, provider = call_free_llm(base_sys, prompt)
+            parsed, provider = call_free_llm(
+                base_sys,
+                prompt,
+                task_role=task.task_role,
+                temperature=task.temperature,
+            )
             if not isinstance(parsed, dict):
                 feedback_history.append(f"Attempt {attempt}: Response was not valid JSON ({provider}).")
                 continue
@@ -83,7 +90,9 @@ class CrewRunner:
         prior_summary: dict[str, Any] = {}
         for task in self.tasks:
             if prior_summary and "PREVIOUS_CREW_OUTPUT" not in task.user_payload:
-                task.user_payload = f"{task.user_payload}\nPREVIOUS_CREW_OUTPUT={json.dumps(prior_summary, ensure_ascii=False)[:1200]}"
+                task.user_payload = (
+                    f"{task.user_payload}\nPREVIOUS_CREW_OUTPUT={json.dumps(prior_summary, ensure_ascii=False)[:1800]}"
+                )
             out, provider, notes = self.run_task(task)
             if out:
                 prior_summary[task.agent.agent_id] = out

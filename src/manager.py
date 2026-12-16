@@ -1,23 +1,27 @@
-"""Manager Agent — Boss of the Office. Coordinates schedule, retries, QA gate, and daily reports."""
+"""Manager Agent — Boss of the Office. Coordinates schedule, quota-safe production, QA gate & Brain sync."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
-from .improvement_agent import compute_smart_schedule_slots, run_improvement_review, run_pre_run_brain_sync
+from .improvement_agent import (
+    compute_smart_schedule_slots,
+    record_published_video_perf,
+    run_improvement_review,
+    run_pre_run_brain_sync,
+)
 from .publisher import count_total_uploads_24h, publish_video
 from .quality_checker import check_video_quality
 from .script_writer import write_video_script
 from .state import (
+    ROOT_DIR,
     RUNS_DIR,
     SCHEDULE_FILE,
     STATE_FILE,
-    ROOT_DIR,
     add_dashboard_alert,
     get_uploads_last_24h,
     iso_ist,
@@ -95,12 +99,14 @@ def _save_run_log(
                 "character_name": s.get("character_name", ""),
                 "topic": s["topic"],
                 "title": s.get("title", ""),
+                "critic_score": s.get("critic_score", 0),
                 "qa_passed": s.get("qa_passed", False),
                 "qa_reasons": s.get("qa_reasons", []),
                 "published": s.get("published", False),
                 "youtube_url": s.get("youtube_url", ""),
                 "instagram_url": s.get("instagram_url", ""),
                 "video_file": s.get("video_file", ""),
+                "thumb_file": s.get("thumb_file", ""),
             }
             for s in slots
         ],
@@ -145,7 +151,7 @@ def _record_last_real_run(
 
 
 def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_info: dict[str, Any]) -> None:
-    max_retries = int(cfg.get("max_retries", 2))
+    max_retries = int(cfg.get("max_retries", 1))
     video_id = slot["video_id"]
     qa_feedback = ""
 
@@ -157,6 +163,7 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             assets = produce_visuals_and_voice(cfg, script_data, video_id)
             slot["stage"] = "rendering"
             video_path = edit_short_video_safe(cfg, script_data, assets, video_id)
+            thumb_path = Path(assets["thumb_path"]) if assets.get("thumb_path") else None
             slot["stage"] = "qa_checking"
             qa = check_video_quality(
                 cfg,
@@ -164,23 +171,30 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
                 video_path,
                 video_id,
                 visual_sources=assets.get("visual_sources", []),
+                thumb_path=thumb_path,
             )
 
             slot["title"] = script_data["title"]
             slot["character_name"] = script_data.get("character_name", "")
             slot["genre"] = script_data.get("genre", topic_info.get("genre", ""))
             slot["hook"] = script_data["hook"]
+            slot["critic_score"] = script_data.get("critic_score", 0)
             slot["duration_sec"] = qa["duration_sec"]
             slot["visual_sources"] = assets.get("visual_sources", [])
             slot["scenes_preview"] = [
                 {"caption": sc.get("caption", ""), "visual": sc.get("scene_visual", "")[:65]}
-                for sc in (script_data.get("scenes") or [])[:5]
+                for sc in (script_data.get("scenes") or [])[:8]
             ]
             slot["script_data"] = script_data
             try:
                 slot["video_file"] = str(Path(video_path).relative_to(ROOT_DIR)).replace("\\", "/")
             except ValueError:
                 slot["video_file"] = str(video_path)
+            if thumb_path and thumb_path.exists():
+                try:
+                    slot["thumb_file"] = str(thumb_path.relative_to(ROOT_DIR)).replace("\\", "/")
+                except ValueError:
+                    slot["thumb_file"] = str(thumb_path)
             slot["qa_passed"] = qa["passed"]
             slot["qa_reasons"] = qa["reasons"]
 
@@ -218,16 +232,17 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     live_24h = 0 if cfg["dry_run"] else count_total_uploads_24h()
     _save_24h_counter_state(live_24h, max_24h)
 
+    update_agent_state("manager", "working", f"24/7 Operations ({live_24h}/{max_24h} in 24h)", "Syncing live YT views & Brain v2...")
+    if not cfg["dry_run"]:
+        run_pre_run_brain_sync(cfg)
+
     if not cfg["dry_run"] and live_24h >= max_24h:
-        stop_msg = f"[24H-LIMIT] {live_24h}/{max_24h} posts uploaded in rolling 24h window. Stopping execution automatically."
+        stop_msg = f"[24H-LIMIT] {live_24h}/{max_24h} posts uploaded in rolling 24h window. Brain synced; stopping upload tick."
         update_agent_state("manager", "done", f"24h cap reached ({live_24h}/{max_24h})", stop_msg, time_taken_sec=time.perf_counter() - start)
         _record_last_real_run(0, live_24h, False, stop_msg)
         print(stop_msg)
         return read_json(SCHEDULE_FILE, {})
 
-    update_agent_state("manager", "working", f"24/7 Operations ({live_24h}/{max_24h} in 24h)", "Syncing Brain views & checking rolling 24h counter...")
-    if not cfg["dry_run"]:
-        run_pre_run_brain_sync(cfg)
     schedule = read_json(SCHEDULE_FILE, {})
 
     if schedule.get("date") != today:
@@ -246,7 +261,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                     "video_id": f"{today}_v{idx + 1}",
                     "slot_index": idx + 1,
                     "slot_time": slot_times[idx % len(slot_times)],
-                    "genre": t_info.get("genre", "Dynamic"),
+                    "genre": t_info.get("genre", "AI & Future Tech"),
                     "topic": t_info["topic"],
                     "hook_style": t_info.get("hook_style", ""),
                     "allow_instagram": idx < ig_count,
@@ -260,7 +275,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
             "manager",
             "ALL",
             "info",
-            f"Good morning team! Today's plan: {len(slots)} videos at {[s['slot_time'] for s in slots]} IST.",
+            f"Today's focused plan ({today}): {len(slots)} videos at {[s['slot_time'] for s in slots]} IST.",
         )
 
     brief = read_json(TREND_BRIEF_FILE, {"topics": []})
@@ -272,29 +287,32 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
 
     for slot in schedule.get("slots", []):
         if not cfg["dry_run"] and live_24h >= max_24h:
-            print(f"[24H-LIMIT] Reached {live_24h}/{max_24h} posts in 24h window. Stopping remaining slots automatically.")
+            print(f"[24H-LIMIT] Reached {live_24h}/{max_24h} posts in 24h window. Stopping remaining slots.")
             break
         yt_done = bool(slot.get("youtube_published", slot.get("published", False)))
-        ig_done = (not ig_enabled) or bool(slot.get("instagram_published", slot.get("published", False))) or not bool(slot.get("allow_instagram", True))
+        ig_done = (not ig_enabled) or bool(slot.get("instagram_published", False)) or not bool(slot.get("allow_instagram", True))
         if yt_done and ig_done:
             continue
-        t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
 
+        due_now = force_all or (now_hhmm >= slot["slot_time"])
+        if not force_all and not cfg["dry_run"]:
+            if not due_now:
+                continue
+            if published_this_tick >= 4:
+                print(f"[SPACING] Tick cap (4) reached this run; leaving {slot['video_id']} for next scheduled window.")
+                continue
+            mins_since = _minutes_since_last_upload()
+            if mins_since < min_gap_mins:
+                print(f"[SPACING] Only {mins_since:.0f}m since last upload (min {min_gap_mins:.0f}m); waiting before producing {slot['video_id']}.")
+                continue
+
+        t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
         if not slot.get("qa_passed") or not (slot.get("video_file") and Path(slot["video_file"]).exists()):
             _produce_slot_with_retries(cfg, slot, t_info)
             write_json(SCHEDULE_FILE, schedule)
 
-        due_now = force_all or (now_hhmm >= slot["slot_time"])
-        if not force_all and not cfg["dry_run"]:
-            if published_this_tick >= 1:
-                print(f"[SPACING] Published 1 video this run; leaving {slot['video_id']} for next scheduled window.")
-                continue
-            mins_since = _minutes_since_last_upload()
-            if mins_since < min_gap_mins:
-                print(f"[SPACING] Only {mins_since:.0f}m since last upload (min {min_gap_mins:.0f}m); waiting before {slot['video_id']}.")
-                continue
-
         if due_now and slot.get("qa_passed"):
+            thumb_p = Path(slot["thumb_file"]) if slot.get("thumb_file") else None
             pub = publish_video(
                 cfg,
                 slot.get("script_data") or {"title": slot.get("title", slot["topic"]), "caption": slot["topic"], "hashtags": ["#Shorts"]},
@@ -302,6 +320,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 slot["video_id"],
                 do_youtube=not yt_done,
                 do_instagram=not ig_done,
+                thumb_path=thumb_p,
             )
             if pub.get("youtube_id"):
                 slot["youtube_published"] = True
@@ -318,6 +337,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
             slot["publish_errors"] = pub.get("errors", [])
             if not cfg["dry_run"] and (pub.get("youtube_id") or pub.get("instagram_id")):
                 published_this_tick += 1
+                record_published_video_perf(slot)
                 active_24h = record_upload_event(
                     slot["video_id"],
                     youtube_id=str(slot.get("youtube_id", "")),
@@ -344,7 +364,7 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     live_published = 0 if cfg["dry_run"] else sum(1 for s in slots if s.get("published"))
 
     all_done = all(s.get("published") or (not s.get("qa_passed") and (force_all or now_hhmm >= s["slot_time"])) for s in slots)
-    if (all_done or force_all or now_hhmm >= "22:30" or (not cfg["dry_run"] and live_24h >= max_24h)) and not schedule.get("evening_done"):
+    if (all_done or force_all or now_hhmm >= "18:30" or (not cfg["dry_run"] and live_24h >= max_24h)) and not schedule.get("evening_done"):
         perf_rows = [
             {
                 "video_id": s["video_id"],
@@ -353,8 +373,9 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 "character_name": s.get("character_name", ""),
                 "topic": s["topic"],
                 "title": s.get("title", s["topic"]),
+                "hook": s.get("hook", ""),
                 "hook_style": s.get("hook_style", ""),
-                "length_sec": s.get("duration_sec", 35),
+                "length_sec": s.get("duration_sec", 32),
                 "scheduled_time": s["slot_time"],
                 "youtube_id": s.get("youtube_id", ""),
                 "instagram_id": s.get("instagram_id", ""),
@@ -386,10 +407,14 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
     _record_last_real_run(videos_rendered, live_published, bool(cfg["dry_run"]), summary_line)
     _save_24h_counter_state(len(get_uploads_last_24h(24)) if cfg["dry_run"] else live_24h, max_24h)
 
-    if scripts_count == 0 or videos_rendered == 0 or not run_log.exists():
-        update_agent_state("manager", "failed", "Empty run detected", summary_line, time_taken_sec=time.perf_counter() - start)
+    if not run_log.exists():
+        update_agent_state("manager", "failed", "Missing run log", summary_line, time_taken_sec=time.perf_counter() - start)
+        raise SystemExit(1)
+
+    if force_all and (scripts_count == 0 or videos_rendered == 0):
+        update_agent_state("manager", "failed", "Empty force-all run", summary_line, time_taken_sec=time.perf_counter() - start)
         print(summary_line)
-        print("ERROR: Run produced zero scripts, zero videos, or zero log files.", file=sys.stderr)
+        print("ERROR: Force-all run produced zero scripts or zero videos.", file=sys.stderr)
         raise SystemExit(1)
 
     update_agent_state(

@@ -1,4 +1,4 @@
-"""Employee 6: Publisher — strict daily YouTube cap + dual YouTube Shorts & Instagram Reels upload."""
+"""Employee 6: Publisher — strict 24h cap + YouTube Shorts (dynamic category & custom thumbnail) + IG Reels."""
 
 from __future__ import annotations
 
@@ -21,6 +21,27 @@ YT_SCOPES = [
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
 IG_GRAPH_BASE = "https://graph.facebook.com/v21.0"
+
+CATEGORY_MAP = {
+    "tech": "28",
+    "science": "28",
+    "education": "27",
+    "psychology": "27",
+    "entertainment": "24",
+    "comedy": "24",
+    "mystery": "24",
+}
+
+
+def _resolve_yt_category_id(script_data: dict[str, Any]) -> str:
+    key = str(script_data.get("category_key", "")).strip().lower()
+    if key in CATEGORY_MAP:
+        return CATEGORY_MAP[key]
+    genre = str(script_data.get("genre", "")).lower()
+    for k, cid in CATEGORY_MAP.items():
+        if k in genre:
+            return cid
+    return "28"
 
 
 def _build_yt_service():
@@ -78,19 +99,24 @@ def count_total_uploads_24h() -> int:
     return max(local_cnt, live_yt_cnt)
 
 
-def _upload_youtube(video_path: Path, script_data: dict[str, Any], daily_cap: int) -> tuple[str, str]:
+def _upload_youtube(
+    video_path: Path,
+    script_data: dict[str, Any],
+    daily_cap: int,
+    thumb_path: Path | None = None,
+) -> tuple[str, str]:
     already_live = count_youtube_uploads_24h()
     if already_live >= daily_cap:
         raise RuntimeError(f"24h YouTube cap reached ({already_live}/{daily_cap} in rolling 24h window).")
 
     yt = _build_yt_service()
-    tags = [t.lstrip("#") for t in (script_data.get("hashtags") or [])]
+    tags = [t.lstrip("#").strip() for t in (script_data.get("hashtags") or []) if str(t).strip()]
     body = {
         "snippet": {
             "title": str(script_data["title"])[:95],
             "description": str(script_data["caption"])[:4800],
-            "tags": tags[:12],
-            "categoryId": "28",
+            "tags": tags[:15],
+            "categoryId": _resolve_yt_category_id(script_data),
         },
         "status": {
             "privacyStatus": "public",
@@ -104,6 +130,15 @@ def _upload_youtube(video_path: Path, script_data: dict[str, Any], daily_cap: in
         _, resp = req.next_chunk()
 
     vid_id = str(resp["id"])
+    if thumb_path is not None and thumb_path.exists() and thumb_path.stat().st_size >= 3_000:
+        try:
+            yt.thumbnails().set(
+                videoId=vid_id,
+                media_body=MediaFileUpload(str(thumb_path), mimetype="image/jpeg"),
+            ).execute()
+            print(f"[PUBLISH] Custom thumbnail attached to {vid_id}")
+        except Exception as thumb_exc:
+            print(f"[PUBLISH] Thumbnail API skipped for {vid_id} ({thumb_exc}); video cover frame remains active.")
     return vid_id, f"https://youtube.com/shorts/{vid_id}"
 
 
@@ -155,7 +190,6 @@ def _upload_to_github_release_temp(video_path: Path, video_id: str) -> tuple[str
 
     upload_url = rel["upload_url"].split("{")[0]
     asset_name = f"{video_id}_{video_path.name}"
-    # Delete existing asset with same name if present
     for existing in rel.get("assets", []):
         if existing.get("name") == asset_name:
             requests.delete(existing["url"], headers=headers, timeout=10)
@@ -270,6 +304,7 @@ def publish_video(
     video_id: str,
     do_youtube: bool = True,
     do_instagram: bool = True,
+    thumb_path: Path | None = None,
 ) -> dict[str, Any]:
     start = time.perf_counter()
     update_agent_state("publisher", "working", f"Publishing {video_id}", "Uploading to YouTube & Instagram...")
@@ -301,7 +336,7 @@ def publish_video(
             "publisher",
             "manager",
             "info",
-            f"Dry-run completed for {video_id} (video verified locally, nothing uploaded publicly).",
+            f"Dry-run completed for {video_id} (video + thumbnail verified locally, nothing uploaded publicly).",
             video_id=video_id,
         )
         update_agent_state(
@@ -323,7 +358,7 @@ def publish_video(
 
     if want_yt:
         try:
-            yt_id, yt_url = _upload_youtube(video_path, script_data, daily_cap)
+            yt_id, yt_url = _upload_youtube(video_path, script_data, daily_cap, thumb_path=thumb_path)
             result["youtube_id"] = yt_id
             result["youtube_url"] = yt_url
             print(f"[PUBLISH] YouTube OK for {video_id}: {yt_url}")

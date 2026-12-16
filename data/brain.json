@@ -1,89 +1,91 @@
 {
-  "updated_at": "2026-12-12T01:10:27+05:30",
+  "updated_at": "2026-12-16T18:56:00+05:30",
   "central_brain": {
-    "mission": "High-retention, advertiser-safe Shorts & Reels engineered for daily monetization growth.",
+    "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
-      "Target 28-42s runtime for high completion + replay rate.",
-      "Never repeat a topic or story angle within 14 days.",
-      "Require real moving stock video or AI scene art—reject purple/blank fallback frames.",
-      "Enforce clean mobile-safe captions with whole words only (never clipped mid-word).",
-      "Respect exact daily YouTube & Instagram quota caps with zero duplicate runs."
+      "Keep channel focused on cohesive AI/Future Tech & Mind-Blowing Real Facts pillars.",
+      "Target 26-38s runtime across 8 fast micro-beats with zero dead air.",
+      "Never repeat a topic or story angle within 14 days (Unicode Hindi + English check).",
+      "Require real crisp 1080p AI art or matched vertical clips—reject fallback boilerplate in live mode.",
+      "Enforce 2-3 word WordBoundary synced captions in mobile safe zone + custom thumbnail."
     ],
     "high_rpm_themes": [
-      "AI & Future Tech",
-      "Smart Psychology & Mindset",
-      "Business & Underdog Strategy",
-      "Space & Science Discoveries",
-      "Untold History Mysteries"
+      "Everyday AI Life Hacks & Tools",
+      "Future AI Scenarios",
+      "Hidden Tech & Science Truths",
+      "Tech & Digital Psychology"
     ],
     "winning_genres": [],
-    "probation_genres": []
+    "probation_genres": [],
+    "winning_hooks": [],
+    "avoid_patterns": [],
+    "best_scripts": [],
+    "channel_baseline_views": 0
   },
   "thinking_log": [
     {
-      "timestamp": "2026-12-12T01:10:27+05:30",
-      "trigger": "init",
-      "diagnosis": "Initialized multi-agent Office Brain with 24/7 rolling 4-post tracking and live YT analytics.",
-      "action_taken": "Deep research + 3-agent Crew pipeline active."
+      "timestamp": "2026-12-16T18:56:00+05:30",
+      "trigger": "upgrade_v3",
+      "diagnosis": "Upgraded Brain v2 with live channel history auto-sync, relative winner scoring, and quota-safe LLM routing.",
+      "action_taken": "3-agent Hinglish editorial room, FLUX art + custom thumbnail, 1080p30 Lanczos motion, and WordBoundary sync active."
     }
   ],
   "agent_brains": {
     "trend_researcher": {
-      "focus": "Virality + RPM filter (approve/reject topics before production)",
+      "focus": "India viral trends + visualizable story-worthy topics within focused channel niche",
       "guardrails": [
-        "Must pass non-repeat check",
-        "Must carry curiosity gap or high-save takeaway",
-        "Mix genres across all 4 daily slots"
+        "Must pass Unicode Hindi + English non-repeat check",
+        "Must have clear stakes, conflict, or concrete curiosity gap",
+        "Reject vague abstract concepts without visual payoff"
       ],
       "learned_rules": []
     },
     "script_writer": {
-      "focus": "First-2-second retention hook + unique story per slot + save/comment CTA",
+      "focus": "8 micro-beat Hinglish/Hindi storytelling + LLM Retention Critic (>=8/10) + custom thumbnail hook",
       "guardrails": [
-        "Hook <= 10 words",
-        "Unique character/angle per slot",
-        "Whole-word 3-5 word captions only"
+        "Hook <= 8 words in first 1.5 seconds",
+        "Conversational Hinglish/Hindi (no robotic translation or preachy filler)",
+        "Concrete visual prompts + 2-4 word thumbnail hook"
       ],
       "learned_rules": []
     },
     "visual_producer": {
-      "focus": "Visual diversity & expressive voice cadence",
+      "focus": "Sharp FLUX AI art / matched stock video + WordBoundary timing + Pillow custom thumbnail",
       "guardrails": [
-        "Prefer real vertical stock clips or generated scene frames",
-        "Never ship pure procedural circles alone"
+        "Consistent style seed across all 8 scenes",
+        "Never pass gradient fallback as real visuals in live mode"
       ],
       "learned_rules": []
     },
     "video_editor": {
-      "focus": "Dynamic 3-4s pacing + clean readable subtitles above platform UI",
+      "focus": "True 1080x1920 30FPS Lanczos motion + top hook banner + WordBoundary pop captions + SFX",
       "guardrails": [
-        "Captions in safe zone (y <= HEIGHT - 720)",
-        "Normalized -16 LUFS voice over 0.08 BGM"
+        "No 540p bilinear downscale blur",
+        "Normalized -16 LUFS voice over warm BGM + hook/twist SFX"
       ],
       "learned_rules": []
     },
     "quality_checker": {
-      "focus": "Strict monetization, copyright, safety & visual gatekeeper",
+      "focus": "Strict monetization, originality, visual sharpness & script critic gatekeeper",
       "guardrails": [
-        "Reject placeholder visuals",
-        "Reject truncated captions or risky claims",
-        "Require 25s+ unless short punchy format"
+        "Reject offline topic-template fallback in live mode",
+        "Require >= 6 scenes, valid thumbnail, and zero boilerplate phrases"
       ],
       "learned_rules": []
     },
     "publisher": {
-      "focus": "Dual-platform delivery (YouTube Shorts + Instagram Reels) within strict daily cap",
+      "focus": "Dual-platform delivery + custom YouTube thumbnail upload within strict 24h cap",
       "guardrails": [
-        "Check live YouTube uploads today before posting",
-        "Track YT and IG status independently per slot"
+        "Check live YouTube uploads in 24h before posting",
+        "Dynamic YouTube categoryId + set custom thumbnail safely"
       ],
       "learned_rules": []
     },
     "improvement_agent": {
-      "focus": "Daily performance loop updating central & agent brains from real views/likes",
+      "focus": "Auto-bootstrap live channel stats + relative winner/hook learning + few-shot script memory",
       "guardrails": [
-        "Never weaken QA safety",
-        "Log rejected & top-performing patterns into brain.json"
+        "Sync live uploads immediately and auto-pull channel history when performance.json is empty",
+        "Update best_scripts and winning_hooks even on early-stage channels (<70 views)"
       ],
       "learned_rules": []
     }

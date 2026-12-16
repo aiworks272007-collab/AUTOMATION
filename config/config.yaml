@@ -2,10 +2,10 @@
 # Note: To keep your niche private in a public repo, you can override these
 # via GitHub Repository Variables (OFFICE_NICHE, OFFICE_LANGUAGE) without editing this file.
 
-niche: "Viral AI Short Stories, Mindset & Surprising Facts"
+niche: "AI, Future Tech & Mind-Blowing Real Facts"
 language: "Hindi"
 voice: "hi-IN-MadhurNeural"
-content_mix: "dynamic"
+content_mix: "focused"
 
 # Rolling 24-hour YouTube limit (4 posts per 24h window, spaced >= 3.5h apart -> ~10.5-15h span)
 # Instagram is handled separately by daily_ig_reels.yml (2 Original Gen Z Reels/day)
@@ -28,8 +28,8 @@ timezone: "Asia/Kolkata"
 work_start: "00:00"
 work_end: "23:59"
 
-# Quality & safety limits
+# Quality & safety limits (max_retries: 1 protects free Groq/Gemini daily quotas)
 min_duration_seconds: 15
 max_duration_seconds: 90
-target_duration_seconds: 35
-max_retries: 2
+target_duration_seconds: 32
+max_retries: 1

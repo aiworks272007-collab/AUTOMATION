@@ -1,4 +1,4 @@
-"""Shared state, message board, playbook, IST clock, and free LLM helper."""
+"""Shared state, message board, playbook, IST clock, brain memory, and quota-safe free LLM router."""
 
 from __future__ import annotations
 
@@ -6,7 +6,8 @@ import base64
 import json
 import os
 import re
-from datetime import datetime, timedelta
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -21,6 +22,7 @@ DATA_DIR = ROOT_DIR / "data"
 RUNS_DIR = DATA_DIR / "runs"
 WORK_DIR = DATA_DIR / "work"
 MUSIC_DIR = ROOT_DIR / "assets" / "music"
+SFX_DIR = ROOT_DIR / "assets" / "sfx"
 
 STATE_FILE = DATA_DIR / "state.json"
 BOARD_FILE = DATA_DIR / "board.json"
@@ -29,19 +31,23 @@ PERF_FILE = DATA_DIR / "performance.json"
 PLAYBOOK_FILE = DATA_DIR / "team_playbook.md"
 BRAIN_FILE = DATA_DIR / "brain.json"
 UPLOAD_COUNTER_FILE = DATA_DIR / "upload_counter.json"
+LLM_USAGE_FILE = DATA_DIR / "llm_usage.json"
 
 load_dotenv(ROOT_DIR / ".env")
-IST = ZoneInfo("Asia/Kolkata")
+try:
+    IST = ZoneInfo("Asia/Kolkata")
+except Exception:
+    IST = timezone(timedelta(hours=5, minutes=30), name="IST")
 
 AGENT_DIRECTORY = [
     ("manager", "Manager Agent", "Boss of the office"),
-    ("trend_researcher", "Employee 1: Trend Researcher", "Finds viral formats & topics"),
-    ("script_writer", "Employee 2: Script Writer", "Writes 30-45s hook-first scripts"),
-    ("visual_producer", "Employee 3: Visual & Voice Producer", "Voiceover & stock/AI visuals"),
-    ("video_editor", "Employee 4: Video Editor", "FFmpeg 1080x1920 Ken Burns & captions"),
-    ("quality_checker", "Employee 5: Quality Checker", "Safety, claims & spec gatekeeper"),
-    ("publisher", "Employee 6: Publisher", "YouTube Shorts & Instagram Reels"),
-    ("improvement_agent", "Employee 7: Improvement Agent", "Analytics & playbook coach"),
+    ("trend_researcher", "Employee 1: Trend Researcher", "Finds focused India viral topics & angles"),
+    ("script_writer", "Employee 2: Script Writer", "3-agent Hinglish hook & micro-beat room"),
+    ("visual_producer", "Employee 3: Visual & Voice Producer", "FLUX art, thumbnails & WordBoundary TTS"),
+    ("video_editor", "Employee 4: Video Editor", "1080p30 FFmpeg motion, synced captions & SFX"),
+    ("quality_checker", "Employee 5: Quality Checker", "Strict hook, visual, sync & safety gatekeeper"),
+    ("publisher", "Employee 6: Publisher", "YouTube Shorts + thumbnail & IG Reels upload"),
+    ("improvement_agent", "Employee 7: Improvement Agent", "Auto-syncs channel views & teaches brain"),
 ]
 
 SECRET_PATTERNS = [
@@ -53,6 +59,24 @@ SECRET_PATTERNS = [
     r"EAAG[0-9A-Za-z]{20,}",
     r"1//[0-9A-Za-z\-_]{20,}",
 ]
+
+# Conservative daily soft caps well inside free-tier limits so quotas never exhaust
+PROVIDER_DAILY_CAPS = {
+    "gemini": 85,
+    "groq": 40,
+    "github": 45,
+    "openai": 80,
+}
+
+PROVIDER_MIN_INTERVAL_SEC = {
+    "gemini": 1.5,
+    "groq": 4.5,
+    "github": 2.0,
+    "openai": 1.0,
+}
+
+_PROVIDER_COOLDOWN_UNTIL: dict[str, float] = {}
+_PROVIDER_LAST_CALL: dict[str, float] = {}
 
 
 def now_ist() -> datetime:
@@ -81,6 +105,7 @@ def ensure_data_files() -> None:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+    SFX_DIR.mkdir(parents=True, exist_ok=True)
 
     if not STATE_FILE.exists():
         agents = {
@@ -111,13 +136,13 @@ def ensure_data_files() -> None:
         PLAYBOOK_FILE.write_text(
             "# Team Playbook\n\n"
             "## Current Best Rules\n"
-            "- **Hook:** Start in the first 3 seconds with a curiosity question or shocking number (under 10 words).\n"
-            "- **Length:** Aim for 30 to 42 seconds spoken at natural energy.\n"
-            "- **Visuals:** Cut every 3 to 5 seconds with smooth zoom motion.\n"
-            "- **Captions:** Bold high-contrast yellow/white captions centered in mobile safe zone.\n"
-            "- **Avoid:** Medical/financial promises, copyrighted clips, slow intros.\n\n"
+            "- **Hook:** Start in the first 1.5 seconds with a concrete pattern-interrupt question or twist (under 8 words).\n"
+            "- **Structure:** 8 micro-beats (~28-36s total) -> Hook, Stakes, Escalation, Twist Payoff, Loop CTA.\n"
+            "- **Visuals:** Sharp 1080x1920 AI art / matched clips with zero 540p blur.\n"
+            "- **Captions:** 2-3 word WordBoundary synced pop captions in mobile safe zone.\n"
+            "- **Avoid:** Boilerplate lines, dry English news headlines, random unrelated genres.\n\n"
             "## Changelog\n"
-            f"- {today_ist()}: Initialized default playbook.\n",
+            f"- {today_ist()}: Initialized growth-focused playbook.\n",
             encoding="utf-8",
         )
 
@@ -213,7 +238,6 @@ def post_board_message(
             "timestamp": iso_ist(),
         }
     )
-    # Keep last 14 days / max 150 messages so public repo stays fast
     cutoff = (now_ist() - timedelta(days=14)).isoformat()
     msgs = [m for m in msgs if m.get("timestamp", "") >= cutoff][-150:]
     board["messages"] = msgs
@@ -277,72 +301,116 @@ def _default_brain() -> dict[str, Any]:
     return {
         "updated_at": iso_ist(),
         "central_brain": {
-            "mission": "High-retention, advertiser-safe Shorts & Reels engineered for daily monetization growth.",
+            "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
             "monetization_guardrails": [
-                "Target 28-42s runtime for high completion + replay rate.",
-                "Never repeat a topic or story angle within 14 days.",
-                "Require real moving stock video or AI scene art—reject purple/blank fallback frames.",
-                "Enforce clean mobile-safe captions with whole words only (never clipped mid-word).",
-                "Respect exact daily YouTube & Instagram quota caps with zero duplicate runs.",
+                "Keep channel focused on cohesive AI/Future Tech & Mind-Blowing Real Facts pillars.",
+                "Target 26-38s runtime across 8 fast micro-beats with zero dead air.",
+                "Never repeat a topic or story angle within 14 days (Unicode Hindi + English check).",
+                "Require real crisp 1080p AI art or matched vertical clips—reject fallback boilerplate in live mode.",
+                "Enforce 2-3 word WordBoundary synced captions in mobile safe zone + custom thumbnail.",
             ],
             "high_rpm_themes": [
-                "AI & Future Tech",
-                "Smart Psychology & Mindset",
-                "Business & Underdog Strategy",
-                "Space & Science Discoveries",
-                "Untold History Mysteries",
+                "Everyday AI Life Hacks & Tools",
+                "Mind-Blowing Future Tech Scenarios",
+                "Hidden Tech & Science Truths",
+                "Smart Tech & Digital Psychology",
             ],
             "winning_genres": [],
             "probation_genres": [],
+            "winning_hooks": [],
+            "avoid_patterns": [],
+            "best_scripts": [],
+            "channel_baseline_views": 0,
         },
         "thinking_log": [
             {
                 "timestamp": iso_ist(),
                 "trigger": "init",
-                "diagnosis": "Initialized multi-agent Office Brain with 24/7 rolling 4-post tracking and live YT analytics.",
-                "action_taken": "Deep research + 3-agent Crew pipeline active.",
+                "diagnosis": "Upgraded Brain v2 with channel auto-sync, relative winner scoring, and quota-safe LLM routing.",
+                "action_taken": "3-step Hinglish editorial room, FLUX art + thumbnail pipeline, and WordBoundary sync active.",
             }
         ],
         "agent_brains": {
             "trend_researcher": {
-                "focus": "Virality + RPM filter (approve/reject topics before production)",
-                "guardrails": ["Must pass non-repeat check", "Must carry curiosity gap or high-save takeaway", "Mix genres across all 4 daily slots"],
+                "focus": "India viral trends + visualizable story-worthy topics within focused channel niche",
+                "guardrails": [
+                    "Must pass Unicode Hindi + English non-repeat check",
+                    "Must have clear stakes, conflict, or concrete curiosity gap",
+                    "Reject vague abstract concepts without visual payoff",
+                ],
                 "learned_rules": [],
             },
             "script_writer": {
-                "focus": "First-2-second retention hook + unique story per slot + save/comment CTA",
-                "guardrails": ["Hook <= 10 words", "Unique character/angle per slot", "Whole-word 3-5 word captions only"],
+                "focus": "8 micro-beat Hinglish/Hindi storytelling + LLM Retention Critic (>=8/10) + custom thumbnail hook",
+                "guardrails": [
+                    "Hook <= 8 words in first 1.5 seconds",
+                    "Conversational Hinglish/Hindi (no robotic translation or preachy filler)",
+                    "Concrete visual prompts + 2-4 word thumbnail hook",
+                ],
                 "learned_rules": [],
             },
             "visual_producer": {
-                "focus": "Visual diversity & expressive voice cadence",
-                "guardrails": ["Prefer real vertical stock clips or generated scene frames", "Never ship pure procedural circles alone"],
+                "focus": "Sharp FLUX AI art / matched stock video + WordBoundary timing + Pillow custom thumbnail",
+                "guardrails": [
+                    "Consistent style seed across all 8 scenes",
+                    "Never pass gradient fallback as real visuals in live mode",
+                ],
                 "learned_rules": [],
             },
             "video_editor": {
-                "focus": "Dynamic 3-4s pacing + clean readable subtitles above platform UI",
-                "guardrails": ["Captions in safe zone (y <= HEIGHT - 720)", "Normalized -16 LUFS voice over 0.08 BGM"],
+                "focus": "True 1080x1920 30FPS Lanczos motion + top hook banner + WordBoundary pop captions + SFX",
+                "guardrails": [
+                    "No 540p bilinear downscale blur",
+                    "Normalized -16 LUFS voice over warm BGM + hook/twist SFX",
+                ],
                 "learned_rules": [],
             },
             "quality_checker": {
-                "focus": "Strict monetization, copyright, safety & visual gatekeeper",
-                "guardrails": ["Reject placeholder visuals", "Reject truncated captions or risky claims", "Require 25s+ unless short punchy format"],
+                "focus": "Strict monetization, originality, visual sharpness & script critic gatekeeper",
+                "guardrails": [
+                    "Reject offline topic-template fallback in live mode",
+                    "Require >= 6 scenes, valid thumbnail, and zero boilerplate phrases",
+                ],
                 "learned_rules": [],
             },
             "publisher": {
-                "focus": "Dual-platform delivery (YouTube Shorts + Instagram Reels) within strict daily cap",
-                "guardrails": ["Check live YouTube uploads today before posting", "Track YT and IG status independently per slot"],
+                "focus": "Dual-platform delivery + custom YouTube thumbnail upload within strict 24h cap",
+                "guardrails": [
+                    "Check live YouTube uploads in 24h before posting",
+                    "Dynamic YouTube categoryId + set custom thumbnail safely",
+                ],
                 "learned_rules": [],
             },
             "improvement_agent": {
-                "focus": "Daily performance loop updating central & agent brains from real views/likes",
-                "guardrails": ["Never weaken QA safety", "Log rejected & top-performing patterns into brain.json"],
+                "focus": "Auto-bootstrap live channel stats + relative winner/hook learning + few-shot script memory",
+                "guardrails": [
+                    "Sync live uploads immediately and auto-pull channel history when performance.json is empty",
+                    "Update best_scripts and winning_hooks even on early-stage channels (<70 views)",
+                ],
                 "learned_rules": [],
             },
         },
         "recent_decisions": [],
         "rejected_topics": [],
     }
+
+
+def _merge_brain_defaults(data: dict[str, Any]) -> dict[str, Any]:
+    defaults = _default_brain()
+    cb_def = defaults["central_brain"]
+    cb = data.setdefault("central_brain", {})
+    for k, v in cb_def.items():
+        if k not in cb:
+            cb[k] = v
+    ab_def = defaults["agent_brains"]
+    ab = data.setdefault("agent_brains", {})
+    for k, v in ab_def.items():
+        if k not in ab:
+            ab[k] = v
+    data.setdefault("thinking_log", defaults["thinking_log"])
+    data.setdefault("recent_decisions", [])
+    data.setdefault("rejected_topics", [])
+    return data
 
 
 def load_brain() -> dict[str, Any]:
@@ -352,14 +420,14 @@ def load_brain() -> dict[str, Any]:
         try:
             data = json.loads(remote)
             if isinstance(data, dict) and "agent_brains" in data:
-                return data
+                return _merge_brain_defaults(data)
         except Exception:
             pass
     data = read_json(BRAIN_FILE, None)
     if not isinstance(data, dict) or "agent_brains" not in data:
         data = _default_brain()
         write_json(BRAIN_FILE, data)
-    return data
+    return _merge_brain_defaults(data)
 
 
 def save_brain(brain: dict[str, Any]) -> None:
@@ -518,111 +586,232 @@ def _extract_json_block(raw: str) -> dict[str, Any]:
         brace = re.search(r"(\{.*\})", raw, re.DOTALL)
         if brace:
             raw = brace.group(1)
-    return json.loads(raw)
+    return json.loads(raw, strict=False)
 
 
-def call_free_llm(system_prompt: str, user_prompt: str) -> tuple[dict[str, Any] | None, str]:
-    """Call ChatGPT (if OPENAI_API_KEY set) or free LLMs (Groq -> GitHub Models -> Gemini)."""
-    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if openai_key and "your_" not in openai_key:
-        for model in ("gpt-4o-mini", "gpt-4.1-mini"):
-            try:
-                r = requests.post(
-                    "https://api.openai.com/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {openai_key}"},
-                    json={
-                        "model": model,
-                        "temperature": 0.75,
-                        "response_format": {"type": "json_object"},
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                    },
-                    timeout=35,
-                )
-                if r.status_code == 200:
-                    print(f"[LLM] Using openai:{model}")
-                    return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"openai:{model}"
-                print(f"[LLM] openai:{model} HTTP {r.status_code}: {r.text[:140]}")
-            except Exception as exc:
-                print(f"[LLM] openai:{model} error: {exc}")
-                continue
+def _load_llm_usage() -> dict[str, Any]:
+    today = today_ist()
+    data = read_json(LLM_USAGE_FILE, {}) if LLM_USAGE_FILE.exists() else {}
+    if not isinstance(data, dict) or data.get("date") != today:
+        data = {"date": today, "counts": {p: 0 for p in PROVIDER_DAILY_CAPS}}
+    counts = data.setdefault("counts", {})
+    for p in PROVIDER_DAILY_CAPS:
+        counts.setdefault(p, 0)
+    return data
 
-    groq_key = os.getenv("GROQ_API_KEY", "").strip()
-    if groq_key and "your_" not in groq_key:
-        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
-            try:
-                r = requests.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {groq_key}"},
-                    json={
-                        "model": model,
-                        "temperature": 0.6,
-                        "response_format": {"type": "json_object"},
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                    },
-                    timeout=35,
-                )
-                if r.status_code == 200:
-                    print(f"[LLM] Using groq:{model}")
-                    return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"groq:{model}"
-                print(f"[LLM] groq:{model} HTTP {r.status_code}: {r.text[:140]}")
-            except Exception as exc:
-                print(f"[LLM] groq:{model} error: {exc}")
-                continue
 
-    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
-    if gh_token:
-        for model in ("gpt-4o-mini", "Meta-Llama-3.3-70B-Instruct"):
-            try:
-                r = requests.post(
-                    "https://models.inference.ai.azure.com/chat/completions",
-                    headers={"Authorization": f"Bearer {gh_token}"},
-                    json={
-                        "model": model,
-                        "temperature": 0.6,
-                        "response_format": {"type": "json_object"},
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                    },
-                    timeout=35,
-                )
-                if r.status_code == 200:
-                    print(f"[LLM] Using github:{model}")
-                    return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"github:{model}"
-                print(f"[LLM] github:{model} HTTP {r.status_code}: {r.text[:120]}")
-            except Exception as exc:
-                print(f"[LLM] github:{model} error: {exc}")
-                continue
+def _bump_llm_usage(provider_name: str) -> None:
+    data = _load_llm_usage()
+    counts = data.setdefault("counts", {})
+    counts[provider_name] = int(counts.get(provider_name, 0)) + 1
+    write_json(LLM_USAGE_FILE, data)
 
-    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if gemini_key and "your_" not in gemini_key:
-        for model in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"):
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                r = requests.post(
-                    url,
-                    json={
-                        "systemInstruction": {"parts": [{"text": system_prompt}]},
-                        "contents": [{"parts": [{"text": user_prompt}]}],
-                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6},
-                    },
-                    timeout=35,
-                )
-                if r.status_code == 200:
-                    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                    print(f"[LLM] Using gemini:{model}")
-                    return _extract_json_block(text), f"gemini:{model}"
-                print(f"[LLM] gemini:{model} HTTP {r.status_code}: {r.text[:140]}")
-            except Exception as exc:
-                print(f"[LLM] gemini:{model} error: {exc}")
-                continue
 
-    print("[LLM] All providers unavailable/failed -> falling back to offline-fallback")
+def _provider_available(provider_name: str, prompt_chars: int = 0) -> bool:
+    if time.monotonic() < _PROVIDER_COOLDOWN_UNTIL.get(provider_name, 0.0):
+        return False
+    usage = _load_llm_usage()
+    used = int(usage.get("counts", {}).get(provider_name, 0))
+    if used >= PROVIDER_DAILY_CAPS.get(provider_name, 50):
+        return False
+    if provider_name == "groq" and prompt_chars > 14_000:
+        # Respect Groq free-tier 8k TPM ceiling by routing oversized payloads elsewhere
+        return False
+    return True
+
+
+def _pace_provider(provider_name: str) -> None:
+    min_gap = PROVIDER_MIN_INTERVAL_SEC.get(provider_name, 1.0)
+    last = _PROVIDER_LAST_CALL.get(provider_name, 0.0)
+    elapsed = time.monotonic() - last
+    if last > 0 and elapsed < min_gap:
+        time.sleep(min_gap - elapsed)
+    _PROVIDER_LAST_CALL[provider_name] = time.monotonic()
+
+
+def _cooldown_provider(provider_name: str, status_code: int) -> None:
+    if status_code in {402, 413, 429, 503}:
+        _PROVIDER_COOLDOWN_UNTIL[provider_name] = time.monotonic() + (180.0 if status_code == 429 else 90.0)
+
+
+def _pick_provider_order(task_role: str) -> list[str]:
+    """Spread load cleanly across Gemini, Groq, GitHub Models, and optional OpenAI."""
+    usage = _load_llm_usage().get("counts", {})
+    if task_role == "creative":
+        pool = ["gemini", "groq", "github"]
+        # Alternate first choice between gemini and groq based on remaining headroom ratio
+        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
+    elif task_role == "critic":
+        pool = ["groq", "github", "gemini"]
+        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
+    else:
+        pool = ["gemini", "github", "groq"]
+        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
+
+    if os.getenv("OPENAI_API_KEY", "").strip() and "your_" not in os.getenv("OPENAI_API_KEY", ""):
+        pool.insert(0, "openai")
+    return pool
+
+
+def _call_openai(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    for model in ("gpt-4o-mini", "gpt-4.1-mini"):
+        try:
+            _pace_provider("openai")
+            r = requests.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key}"},
+                json={
+                    "model": model,
+                    "temperature": temp,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=35,
+            )
+            if r.status_code == 200:
+                _bump_llm_usage("openai")
+                print(f"[LLM] Using openai:{model}")
+                return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"openai:{model}"
+            _cooldown_provider("openai", r.status_code)
+            print(f"[LLM] openai:{model} HTTP {r.status_code}: {r.text[:140]}")
+        except Exception as exc:
+            print(f"[LLM] openai:{model} error: {exc}")
+    return None, ""
+
+
+def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+        try:
+            _pace_provider("groq")
+            r = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key}"},
+                json={
+                    "model": model,
+                    "temperature": temp,
+                    "max_tokens": 2200,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=35,
+            )
+            if r.status_code == 200:
+                _bump_llm_usage("groq")
+                print(f"[LLM] Using groq:{model}")
+                return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"groq:{model}"
+            _cooldown_provider("groq", r.status_code)
+            print(f"[LLM] groq:{model} HTTP {r.status_code}: {r.text[:140]}")
+            if r.status_code in {413, 429}:
+                break
+        except Exception as exc:
+            print(f"[LLM] groq:{model} error: {exc}")
+    return None, ""
+
+
+def _call_github_models(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if not token:
+        return None, ""
+    for model in ("gpt-4o-mini", "Meta-Llama-3.3-70B-Instruct"):
+        try:
+            _pace_provider("github")
+            r = requests.post(
+                "https://models.inference.ai.azure.com/chat/completions",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "model": model,
+                    "temperature": temp,
+                    "max_tokens": 2200,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=35,
+            )
+            if r.status_code == 200:
+                _bump_llm_usage("github")
+                print(f"[LLM] Using github:{model}")
+                return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"github:{model}"
+            _cooldown_provider("github", r.status_code)
+            print(f"[LLM] github:{model} HTTP {r.status_code}: {r.text[:120]}")
+        except Exception as exc:
+            print(f"[LLM] github:{model} error: {exc}")
+    return None, ""
+
+
+def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: bool = False) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    models = (
+        ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash")
+        if fast_only
+        else ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+    )
+    for model in models:
+        try:
+            _pace_provider("gemini")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            r = requests.post(
+                url,
+                json={
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [{"parts": [{"text": user_prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": temp},
+                },
+                timeout=35,
+            )
+            if r.status_code == 200:
+                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                _bump_llm_usage("gemini")
+                print(f"[LLM] Using gemini:{model}")
+                return _extract_json_block(text), f"gemini:{model}"
+            _cooldown_provider("gemini", r.status_code)
+            print(f"[LLM] gemini:{model} HTTP {r.status_code}: {r.text[:140]}")
+            if r.status_code == 429:
+                break
+        except Exception as exc:
+            print(f"[LLM] gemini:{model} error: {exc}")
+    return None, ""
+
+
+def call_free_llm(
+    system_prompt: str,
+    user_prompt: str,
+    task_role: str = "creative",
+    temperature: float | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Load-balanced, quota-safe multi-provider LLM router (Gemini / Groq / GitHub Models / OpenAI)."""
+    temp = temperature if temperature is not None else (0.78 if task_role == "creative" else 0.42)
+    total_chars = len(system_prompt) + len(user_prompt)
+
+    for prov in _pick_provider_order(task_role):
+        if not _provider_available(prov, total_chars):
+            continue
+        if prov == "openai":
+            parsed, name = _call_openai(system_prompt, user_prompt, temp)
+        elif prov == "groq":
+            parsed, name = _call_groq(system_prompt, user_prompt, temp)
+        elif prov == "github":
+            parsed, name = _call_github_models(system_prompt, user_prompt, temp)
+        else:
+            parsed, name = _call_gemini(system_prompt, user_prompt, temp, fast_only=(task_role == "fast"))
+        if isinstance(parsed, dict):
+            return parsed, name
+
+    print("[LLM] All providers unavailable/capped -> falling back to offline-fallback")
     return None, "offline-fallback"
