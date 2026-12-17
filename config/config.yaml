@@ -8,19 +8,19 @@ voice: "hi-IN-MadhurNeural"
 content_mix: "focused"
 
 # Rolling 24-hour YouTube limit (4 posts per 24h window, spaced >= 3.5h apart -> ~10.5-15h span)
-# Instagram is handled separately by daily_ig_reels.yml (2 Original Gen Z Reels/day)
+# Instagram posts from this same workflow (same 4 videos as YouTube)
 max_posts_24h: 4
 min_gap_hours: 3.5
 videos_per_day: 4
-instagram_reels_per_day: 0
+instagram_reels_per_day: 4
 
 # Live publishing enabled (set true to test without uploading)
 dry_run: false
 
-# Platforms enabled (YouTube-only here; IG runs in isolated daily_ig_reels.yml)
+# Platforms enabled (YouTube + Instagram, both from this workflow)
 platforms:
   youtube: true
-  instagram: false
+  instagram: true
 
 # Strictly 24/7 operations (no time-of-day restrictions)
 mode_24_7: true
@@ -33,3 +33,15 @@ min_duration_seconds: 15
 max_duration_seconds: 90
 target_duration_seconds: 32
 max_retries: 1
+
+# Which AI each agent tries first (left -> right). Providers: gemini, groq, openrouter
+# Any provider you leave out is still used as the last fallback.
+llm_routing:
+  research: [gemini, groq, openrouter]   # trend researcher
+  creative: [gemini, groq, openrouter]   # script writer
+  critic: [groq, gemini, openrouter]     # script checker
+  fast: [gemini, groq, openrouter]       # improvement agent
+  default: [gemini, groq, openrouter]    # any other agent
+
+# OpenRouter free router (needs OPENROUTER_API_KEY secret; skipped if the secret is empty)
+openrouter_model: "openrouter/free"

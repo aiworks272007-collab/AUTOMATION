@@ -330,9 +330,8 @@ def call_ig_llm(
     temperature: float = 0.5,
     max_tokens: int = 1500,
 ) -> tuple[dict[str, Any] | None, str]:
-    """Standalone multi-provider JSON LLM client (OpenAI -> Groq -> Gemini), zero src/ imports."""
+    """Standalone multi-provider JSON LLM client (Groq -> Gemini), zero src/ imports."""
     for provider, env_key, url, model in (
-        ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
         ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
     ):
         key = os.getenv(env_key, "").strip()

@@ -64,15 +64,13 @@ SECRET_PATTERNS = [
 PROVIDER_DAILY_CAPS = {
     "gemini": 85,
     "groq": 40,
-    "github": 45,
-    "openai": 80,
+    "openrouter": 40,  # OpenRouter :free allows 50 requests/day (failed attempts count too)
 }
 
 PROVIDER_MIN_INTERVAL_SEC = {
     "gemini": 1.5,
     "groq": 4.5,
-    "github": 2.0,
-    "openai": 1.0,
+    "openrouter": 3.5,  # 20 requests/minute ceiling
 }
 
 _PROVIDER_COOLDOWN_UNTIL: dict[str, float] = {}
@@ -634,55 +632,38 @@ def _cooldown_provider(provider_name: str, status_code: int) -> None:
         _PROVIDER_COOLDOWN_UNTIL[provider_name] = time.monotonic() + (180.0 if status_code == 429 else 90.0)
 
 
+_KNOWN_PROVIDERS = ("gemini", "groq", "openrouter")
+
+# Used only when config.yaml has no llm_routing block (same first choices as before)
+_DEFAULT_ROUTING = {
+    "creative": ["gemini", "groq", "openrouter"],
+    "critic": ["groq", "gemini", "openrouter"],
+    "research": ["gemini", "groq", "openrouter"],
+    "fast": ["gemini", "groq", "openrouter"],
+    "default": ["gemini", "groq", "openrouter"],
+}
+
+
 def _pick_provider_order(task_role: str) -> list[str]:
-    """Spread load cleanly across Gemini, Groq, GitHub Models, and optional OpenAI."""
-    usage = _load_llm_usage().get("counts", {})
-    if task_role == "creative":
-        pool = ["gemini", "groq", "github"]
-        # Alternate first choice between gemini and groq based on remaining headroom ratio
-        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
-    elif task_role == "critic":
-        pool = ["groq", "github", "gemini"]
-        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
-    else:
-        pool = ["gemini", "github", "groq"]
-        pool.sort(key=lambda p: (usage.get(p, 0) / max(1, PROVIDER_DAILY_CAPS[p])))
+    """Provider order for one agent role, read from config.yaml -> llm_routing.
 
-    if os.getenv("OPENAI_API_KEY", "").strip() and "your_" not in os.getenv("OPENAI_API_KEY", ""):
-        pool.insert(0, "openai")
-    return pool
-
-
-def _call_openai(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key or "your_" in key:
-        return None, ""
-    for model in ("gpt-4o-mini", "gpt-4.1-mini"):
-        try:
-            _pace_provider("openai")
-            r = requests.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {key}"},
-                json={
-                    "model": model,
-                    "temperature": temp,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                },
-                timeout=35,
-            )
-            if r.status_code == 200:
-                _bump_llm_usage("openai")
-                print(f"[LLM] Using openai:{model}")
-                return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"openai:{model}"
-            _cooldown_provider("openai", r.status_code)
-            print(f"[LLM] openai:{model} HTTP {r.status_code}: {r.text[:140]}")
-        except Exception as exc:
-            print(f"[LLM] openai:{model} error: {exc}")
-    return None, ""
+    Providers listed for the role are tried left to right. Any provider not listed is
+    appended at the end as a last-resort fallback, so a role never runs out of options.
+    """
+    try:
+        routing = load_config().get("llm_routing") or {}
+    except Exception:
+        routing = {}
+    wanted = routing.get(task_role) or routing.get("default") or _DEFAULT_ROUTING.get(task_role) or _DEFAULT_ROUTING["default"]
+    order: list[str] = []
+    for prov in wanted:
+        prov = str(prov).strip().lower()
+        if prov in _KNOWN_PROVIDERS and prov not in order:
+            order.append(prov)
+    for prov in _KNOWN_PROVIDERS:
+        if prov not in order:
+            order.append(prov)
+    return order
 
 
 def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
@@ -720,36 +701,40 @@ def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[
     return None, ""
 
 
-def _call_github_models(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
-    token = os.getenv("GITHUB_TOKEN", "").strip()
-    if not token:
+def _call_openrouter(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not key or "your_" in key:
         return None, ""
-    for model in ("gpt-4o-mini", "Meta-Llama-3.3-70B-Instruct"):
-        try:
-            _pace_provider("github")
-            r = requests.post(
-                "https://models.inference.ai.azure.com/chat/completions",
-                headers={"Authorization": f"Bearer {token}"},
-                json={
-                    "model": model,
-                    "temperature": temp,
-                    "max_tokens": 2200,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                },
-                timeout=35,
-            )
-            if r.status_code == 200:
-                _bump_llm_usage("github")
-                print(f"[LLM] Using github:{model}")
-                return _extract_json_block(r.json()["choices"][0]["message"]["content"]), f"github:{model}"
-            _cooldown_provider("github", r.status_code)
-            print(f"[LLM] github:{model} HTTP {r.status_code}: {r.text[:120]}")
-        except Exception as exc:
-            print(f"[LLM] github:{model} error: {exc}")
+    try:
+        model = str((load_config().get("openrouter_model") or "openrouter/free")).strip()
+    except Exception:
+        model = "openrouter/free"
+    try:
+        _pace_provider("openrouter")
+        r = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "X-Title": "AI Shorts Office"},
+            json={
+                "model": model,
+                "temperature": temp,
+                "max_tokens": 2200,
+                "messages": [
+                    {"role": "system", "content": system_prompt + "\n\nReply with a single valid JSON object only."},
+                    {"role": "user", "content": user_prompt},
+                ],
+            },
+            timeout=60,
+        )
+        if r.status_code == 200:
+            text = r.json()["choices"][0]["message"]["content"]
+            parsed = _extract_json_block(text)
+            _bump_llm_usage("openrouter")
+            print(f"[LLM] Using openrouter:{model}")
+            return parsed, f"openrouter:{model}"
+        _cooldown_provider("openrouter", r.status_code)
+        print(f"[LLM] openrouter:{model} HTTP {r.status_code}: {r.text[:140]}")
+    except Exception as exc:
+        print(f"[LLM] openrouter error: {exc}")
     return None, ""
 
 
@@ -795,19 +780,17 @@ def call_free_llm(
     task_role: str = "creative",
     temperature: float | None = None,
 ) -> tuple[dict[str, Any] | None, str]:
-    """Load-balanced, quota-safe multi-provider LLM router (Gemini / Groq / GitHub Models / OpenAI)."""
+    """Quota-safe multi-provider LLM router (Gemini / Groq / OpenRouter), order set per agent in config.yaml."""
     temp = temperature if temperature is not None else (0.78 if task_role == "creative" else 0.42)
     total_chars = len(system_prompt) + len(user_prompt)
 
     for prov in _pick_provider_order(task_role):
         if not _provider_available(prov, total_chars):
             continue
-        if prov == "openai":
-            parsed, name = _call_openai(system_prompt, user_prompt, temp)
-        elif prov == "groq":
+        if prov == "groq":
             parsed, name = _call_groq(system_prompt, user_prompt, temp)
-        elif prov == "github":
-            parsed, name = _call_github_models(system_prompt, user_prompt, temp)
+        elif prov == "openrouter":
+            parsed, name = _call_openrouter(system_prompt, user_prompt, temp)
         else:
             parsed, name = _call_gemini(system_prompt, user_prompt, temp, fast_only=(task_role == "fast"))
         if isinstance(parsed, dict):

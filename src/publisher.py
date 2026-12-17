@@ -131,6 +131,7 @@ def _upload_youtube(
 
     vid_id = str(resp["id"])
     if thumb_path is not None and thumb_path.exists() and thumb_path.stat().st_size >= 3_000:
+        time.sleep(60)  # Shorts need processing before a custom thumbnail sticks
         try:
             yt.thumbnails().set(
                 videoId=vid_id,
