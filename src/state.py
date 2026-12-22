@@ -549,4 +549,262 @@ def record_upload_event(
             "timestamp": iso_ist(),
             "youtube_id": youtube_id,
             "instagram_id": instagram_id,
+            "summary": sanitize_public_text(summary)[:160],
+        }
+    )
+    data["uploads"] = kept
+    save_upload_counter(data)
+    return get_uploads_last_24h(24)
+
+
+def load_performance() -> dict[str, Any]:
+    ensure_data_files()
+    remote = _private_brain_sync("performance.json")
+    if remote:
+        try:
+            return json.loads(remote)
+        except Exception:
+            pass
+    return read_json(PERF_FILE, {"videos": [], "weekly_summary": {}})
+
+
+def save_performance(data: dict[str, Any]) -> None:
+    ensure_data_files()
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    if _private_brain_sync("performance.json", text) is None:
+        PERF_FILE.write_text(text, encoding="utf-8")
+
+
+def _extract_json_block(raw: str) -> dict[str, Any]:
+    raw = raw.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", raw, re.DOTALL)
+    if fence:
+        raw = fence.group(1)
+    else:
+        brace = re.search(r"(\{.*\})", raw, re.DOTALL)
+        if brace:
+            raw = brace.group(1)
+    return json.loads(raw, strict=False)
+
+
+def _load_llm_usage() -> dict[str, Any]:
+    today = today_ist()
+    data = read_json(LLM_USAGE_FILE, {}) if LLM_USAGE_FILE.exists() else {}
+    if not isinstance(data, dict) or data.get("date") != today:
+        data = {"date": today, "counts": {p: 0 for p in PROVIDER_DAILY_CAPS}}
+    counts = data.setdefault("counts", {})
+    for p in PROVIDER_DAILY_CAPS:
+        counts.setdefault(p, 0)
+    return data
+
+
+def _bump_llm_usage(provider_name: str) -> None:
+    data = _load_llm_usage()
+    counts = data.setdefault("counts", {})
+    counts[provider_name] = int(counts.get(provider_name, 0)) + 1
+    write_json(LLM_USAGE_FILE, data)
+
+
+def _provider_available(provider_name: str, prompt_chars: int = 0) -> bool:
+    if time.monotonic() < _PROVIDER_COOLDOWN_UNTIL.get(provider_name, 0.0):
+        return False
+    usage = _load_llm_usage()
+    used = int(usage.get("counts", {}).get(provider_name, 0))
+    if used >= PROVIDER_DAILY_CAPS.get(provider_name, 50):
+        return False
+    if provider_name == "groq" and prompt_chars > 14_000:
+        return False
+    return True
+
+
+def _pace_provider(provider_name: str) -> None:
+    min_gap = PROVIDER_MIN_INTERVAL_SEC.get(provider_name, 1.0)
+    last = _PROVIDER_LAST_CALL.get(provider_name, 0.0)
+    elapsed = time.monotonic() - last
+    if last > 0 and elapsed < min_gap:
+        time.sleep(min_gap - elapsed)
+    _PROVIDER_LAST_CALL[provider_name] = time.monotonic()
+
+
+def _cooldown_provider(provider_name: str, status_code: int) -> None:
+    if status_code in {402, 413, 429, 503}:
+        _PROVIDER_COOLDOWN_UNTIL[provider_name] = time.monotonic() + (180.0 if status_code == 429 else 90.0)
+
+
+_KNOWN_PROVIDERS = ("gemini", "groq", "openrouter")
+
+_DEFAULT_ROUTING = {
+    "creative": ["gemini", "groq", "openrouter"],
+    "critic": ["groq", "gemini", "openrouter"],
+    "research": ["gemini", "groq", "openrouter"],
+    "fast": ["gemini", "groq", "openrouter"],
+    "default": ["gemini", "groq", "openrouter"],
+}
+
+
+def _pick_provider_order(task_role: str) -> list[str]:
+    try:
+        routing = load_config().get("llm_routing") or {}
+    except Exception:
+        routing = {}
+    wanted = routing.get(task_role) or routing.get("default") or _DEFAULT_ROUTING.get(task_role) or _DEFAULT_ROUTING["default"]
+    order: list[str] = []
+    for prov in wanted:
+        prov = str(prov).strip().lower()
+        if prov in _KNOWN_PROVIDERS and prov not in order:
+            order.append(prov)
+    for prov in _KNOWN_PROVIDERS:
+        if prov not in order:
+            order.append(prov)
+    return order
+
+
+def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+        for json_mode in (True, False):
+            try:
+                _pace_provider("groq")
+                body: dict[str, Any] = {
+                    "model": model,
+                    "temperature": temp,
+                    "max_completion_tokens": 3200,
+                    "reasoning_effort": "low",
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": system_prompt if json_mode else system_prompt + "\n\nReply with a single valid JSON object only.",
+                        },
+                        {"role": "user", "content": user_prompt},
+                    ],
+                }
+                if json_mode:
+                    body["response_format"] = {"type": "json_object"}
+                r = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {key}"},
+                    json=body,
+                    timeout=45,
+                )
+                if r.status_code == 200:
+                    try:
+                        parsed = _extract_json_block(r.json()["choices"][0]["message"]["content"] or "")
+                    except Exception as exc:
+                        print(f"[LLM] groq:{model} reply was not valid JSON ({type(exc).__name__})")
+                        continue
+                    _bump_llm_usage("groq")
+                    print(f"[LLM] Using groq:{model}")
+                    return parsed, f"groq:{model}"
+                _cooldown_provider("groq", r.status_code)
+                print(f"[LLM] groq:{model} HTTP {r.status_code}: {r.text[:140]}")
+                if r.status_code in {413, 429}:
+                    return None, ""
+                if r.status_code == 400 and json_mode:
+                    continue
+                break
+            except Exception as exc:
+                print(f"[LLM] groq:{model} error: {exc}")
+                break
+    return None, ""
+
+
+def _call_openrouter(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    try:
+        model = str((load_config().get("openrouter_model") or "openrouter/free")).strip()
+    except Exception:
+        model = "openrouter/free"
+    try:
+        _pace_provider("openrouter")
+        r = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "X-Title": "AI Shorts Office"},
+            json={
+                "model": model,
+                "temperature": temp,
+                "max_tokens": 2200,
+                "messages": [
+                    {"role": "system", "content": system_prompt + "\n\nReply with a single valid JSON object only."},
+                    {"role": "user", "content": user_prompt},
+                ],
+            },
+            timeout=60,
+        )
+        if r.status_code == 200:
+            text = r.json()["choices"][0]["message"]["content"]
+            parsed = _extract_json_block(text)
+            _bump_llm_usage("openrouter")
+            print(f"[LLM] Using openrouter:{model}")
+            return parsed, f"openrouter:{model}"
+        _cooldown_provider("openrouter", r.status_code)
+        print(f"[LLM] openrouter:{model} HTTP {r.status_code}: {r.text[:140]}")
+    except Exception as exc:
+        print(f"[LLM] openrouter error: {exc}")
+    return None, ""
+
+
+def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: bool = False) -> tuple[dict[str, Any] | None, str]:
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key or "your_" in key:
+        return None, ""
+    models = (
+        ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash")
+        if fast_only
+        else ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+    )
+    for model in models:
+        try:
+            _pace_provider("gemini")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            r = requests.post(
+                url,
+                json={
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [{"parts": [{"text": user_prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": temp},
+                },
+                timeout=35,
+            )
+            if r.status_code == 200:
+                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                _bump_llm_usage("gemini")
+                print(f"[LLM] Using gemini:{model}")
+                return _extract_json_block(text), f"gemini:{model}"
+            _cooldown_provider("gemini", r.status_code)
+            print(f"[LLM] gemini:{model} HTTP {r.status_code}: {r.text[:140]}")
+            if r.status_code == 429:
+                break
+        except Exception as exc:
+            print(f"[LLM] gemini:{model} error: {exc}")
+    return None, ""
+
+
+def call_free_llm(
+    system_prompt: str,
+    user_prompt: str,
+    task_role: str = "creative",
+    temperature: float | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Quota-safe multi-provider LLM router (Gemini / Groq / OpenRouter), order set per agent in config.yaml."""
+    temp = temperature if temperature is not None else (0.78 if task_role == "creative" else 0.42)
+    total_chars = len(system_prompt) + len(user_prompt)
+
+    for prov in _pick_provider_order(task_role):
+        if not _provider_available(prov, total_chars):
+            continue
+        if prov == "groq":
+            parsed, name = _call_groq(system_prompt, user_prompt, temp)
+        elif prov == "openrouter":
+            parsed, name = _call_openrouter(system_prompt, user_prompt, temp)
+        else:
+            parsed, name = _call_gemini(system_prompt, user_prompt, temp, fast_only=(task_role == "fast"))
+        if isinstance(parsed, dict):
+            return parsed, name
+
+    print("[LLM] All providers unavailable/capped -> falling back to offline-fallback")
+    return None, "offline-fallback"
             
