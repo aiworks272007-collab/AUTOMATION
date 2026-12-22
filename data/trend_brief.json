@@ -1,63 +1,139 @@
 {
-  "date": "2026-12-05",
-  "niche": "Viral AI Short Stories, Mindset & Surprising Facts",
-  "content_mix": "dynamic",
+  "date": "2026-12-23",
+  "niche": "AI, Future Tech & Mind-Blowing Real Facts",
+  "content_mix": "focused",
   "genres_found": [
-    "Dark Mystery & Untold History",
-    "3D Luxury Animal Comedy",
-    "Talking Object Moral Parable",
-    "Futuristic AI & Space Discovery"
+    "Everyday AI Life Hacks & Tools",
+    "Future AI Scenarios",
+    "Tech & Digital Psychology",
+    "Hidden Tech & Science Truths"
   ],
-  "provider": "dynamic-genre-engine",
+  "provider": "focused-pillar-engine",
   "acted_on_feedback": true,
+  "research_telemetry": {
+    "total_signals_scanned": 56,
+    "sources_breakdown": {
+      "GoogleTrendsIndia": 10,
+      "YouTubeTechIN": 8,
+      "YouTubeIndiaTrendingShorts": 16,
+      "GoogleNewsHindiTech": 6,
+      "GoogleNewsNiche": 5,
+      "IndiaTechDiscovery": 6,
+      "HackerNews": 5
+    },
+    "rejected_duplicates": [
+      "meta ai",
+      "jumanji open world"
+    ],
+    "winning_genres": [],
+    "probation_genres": [],
+    "sample_signals": [
+      {
+        "title": "fabrizio romano",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "meta ai",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "cap",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "ಕ್ರಿಸ್ಮಸ್",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "క్రిస్మస్",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "kiss",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "jumanji open world",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "dawood ibrahim karachi",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "timothee chalamet",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "inter vs lazio",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
+        "source": "YouTubeTechIN"
+      },
+      {
+        "title": "I made Cheapest iPhone!",
+        "source": "YouTubeTechIN"
+      }
+    ]
+  },
   "topics": [
     {
-      "genre": "Dark Mystery & Untold History",
-      "visual_style": "Moody cinematic ancient library and glowing artifact discovery, dramatic chiaroscuro lighting",
-      "tone": "Intriguing, dramatic storytelling",
-      "pacing": "Suspenseful 4s reveals leading to final answer",
-      "hashtag_pattern": "#Shorts #Reels #Mystery #UntoldHistory",
-      "topic": "The Strange Real Mystery Scientists Still Debate Today",
-      "hook_style": "Wait-for-the-answer mystery question",
-      "target_length_sec": 36,
-      "reason": "Mystery-loop scripts encourage viewers to watch through the ending.",
-      "fact_context": "An intriguing historical anomaly presented as an original mini-narrative."
+      "genre": "Everyday AI Life Hacks & Tools",
+      "visual_mode": "ai_art",
+      "category_key": "tech",
+      "visual_style": "Vibrant futuristic Indian tech creator desk, glowing holographic phone screen, moody cyan & gold rim light, 9:16",
+      "tone": "Fast, practical, exciting",
+      "pacing": "8 tight 3s cuts with real-life demo payoff",
+      "hashtag_pattern": "#Shorts #AITools #HindiTech #FutureTech #TechHacks",
+      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
+      "hook_style": "Instant time-saver promise under 8 words",
+      "target_length_sec": 32,
+      "reason": "Actionable AI tricks drive high saves, shares, and repeat viewers.",
+      "fact_context": "Voice-to-notes, instant photo cleanup, and smart PDF summary tools save real daily time."
     },
     {
-      "genre": "3D Luxury Animal Comedy",
-      "visual_style": "3D animated anthropomorphic animal character in luxury mansion or sports car setting, bright expressive lighting",
-      "tone": "Confident, witty, aspirational comedy",
-      "pacing": "Fast 3-4s visual cuts with punchy twist ending",
-      "hashtag_pattern": "#Shorts #Reels #3DAnimation #AnimatedComedy",
-      "topic": "When the Humble Underdog Outsmarts the Arrogant Rich Rival",
-      "hook_style": "Status-reversal opener under 8 words",
+      "genre": "Future AI Scenarios",
+      "visual_mode": "ai_art",
+      "category_key": "tech",
+      "visual_style": "Cinematic sci-fi dramatic close-up, glowing neural hologram, intense high-contrast neon shadows, 9:16",
+      "tone": "Suspenseful, thought-provoking storytelling",
+      "pacing": "Immediate conflict hook + escalating twists every 3.5s",
+      "hashtag_pattern": "#Shorts #AI #FutureAI #HindiFacts #TechStory",
+      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
+      "hook_style": "Personal threat curiosity hook",
       "target_length_sec": 34,
-      "reason": "Aspirational animated comedy twists score strong replay rates.",
-      "fact_context": "An original animal character turns an awkward setback into a clever comeback."
+      "reason": "Relatable AI scam/risk scenarios hold high completion and comment debates.",
+      "fact_context": "3-second voice cloning scams fool families on phone calls; a secret family safety word stops them."
     },
     {
-      "genre": "Talking Object Moral Parable",
-      "visual_style": "3D stylized talking everyday object hero with big expressive eyes in dramatic outdoor adventure",
-      "tone": "Warm, suspenseful, heartfelt",
-      "pacing": "Cliffhanger start with 4-5s story beats",
-      "hashtag_pattern": "#Shorts #Reels #3DStory #MoralStory",
-      "topic": "Why Small Acts of Kindness Return When You Need Them Most",
-      "hook_style": "Cliffhanger rescue hook",
-      "target_length_sec": 35,
-      "reason": "Talking object moral cliffhangers perform strongly with broad audiences.",
-      "fact_context": "An original tiny hero chooses kindness over greed during a sudden test."
+      "genre": "Tech & Digital Psychology",
+      "visual_mode": "ai_art",
+      "category_key": "education",
+      "visual_style": "Stylized dark neon smartphone glow reflecting on stunned person face at night, cinematic, 9:16",
+      "tone": "Sharp, eye-opening, relatable",
+      "pacing": "Punchy pattern-interrupt opener + 3 fast rules",
+      "hashtag_pattern": "#Shorts #Psychology #DigitalMindset #HindiTech #Algorithm",
+      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
+      "hook_style": "Exposed dark-pattern hook",
+      "target_length_sec": 30,
+      "reason": "Everyday dark-pattern breakdowns earn strong saves and comments.",
+      "fact_context": "Fake urgency timers trigger FOMO dopamine so buyers skip checking real prices; waiting 10 minutes breaks the trap."
     },
     {
-      "genre": "Futuristic AI & Space Discovery",
-      "visual_style": "Cinematic sci-fi digital explorer inside glowing neon observatory and deep cosmos",
-      "tone": "Curious, energetic, awe-inspiring",
-      "pacing": "Rapid 3s fact escalation with bold numbers",
-      "hashtag_pattern": "#Shorts #Reels #FutureTech #ScienceFacts",
-      "topic": "3 Real Tech Breakthroughs That Sound Like Science Fiction",
-      "hook_style": "Shocking number curiosity gap",
-      "target_length_sec": 33,
-      "reason": "High-curiosity future tech Shorts trigger high saves and shares.",
-      "fact_context": "Real advances in robotics, quantum chips, and space telescopes explained simply."
+      "genre": "Hidden Tech & Science Truths",
+      "visual_mode": "ai_art",
+      "category_key": "tech",
+      "visual_style": "Cinematic 9:16 futuristic illustration of jumanji open world, dramatic lighting",
+      "tone": "Curious, sharp, engaging",
+      "pacing": "8 fast 3s cuts",
+      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
+      "topic": "jumanji open world",
+      "hook_style": "Curiosity opener under 8 words",
+      "target_length_sec": 32,
+      "reason": "Live signal from GoogleTrendsIndia",
+      "fact_context": "Trending in India today: jumanji open world"
     }
   ]
 }

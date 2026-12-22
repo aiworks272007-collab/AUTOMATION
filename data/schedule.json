@@ -1,4 +1,102 @@
 {
-  "date": "",
-  "slots": []
+  "date": "2026-12-23",
+  "dry_run": false,
+  "slots": [
+    {
+      "video_id": "2026-12-23_v1",
+      "slot_index": 1,
+      "slot_time": "00:45",
+      "genre": "Everyday AI Life Hacks & Tools",
+      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
+      "hook_style": "Instant time-saver promise under 8 words",
+      "allow_instagram": false,
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "title": "Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Bachaatein #Shorts",
+      "character_name": "Aisha",
+      "hook": "5 Minute Mein 2 Ghante Kaam? Check!",
+      "critic_score": 6,
+      "duration_sec": 44.5,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "HOOK",
+          "visual": "close‑up of smartphone screen with countdown timer, neon overlay"
+        },
+        {
+          "caption": "RELATABLE",
+          "visual": "person holding phone, voice recording icon, sunrise background"
+        },
+        {
+          "caption": "PHOTO HACK",
+          "visual": "blurred photo on phone, AI icon, brightening effect"
+        },
+        {
+          "caption": "PDF HACK",
+          "visual": "open PDF on phone, AI summary overlay"
+        },
+        {
+          "caption": "PROOF",
+          "visual": "screenshot of summary list, text highlights"
+        },
+        {
+          "caption": "PROOF",
+          "visual": "hands typing voice note, waveform animation"
+        },
+        {
+          "caption": "TWIST",
+          "visual": "phone battery icon glowing, power saving mode screen"
+        },
+        {
+          "caption": "LOOP",
+          "visual": "creator pointing at comments, animated question mark"
+        }
+      ],
+      "video_file": "data/work/2026-12-23_v1/2026-12-23_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-23_v1/2026-12-23_v1_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "2uPXzuKMNmg",
+      "youtube_url": "https://youtube.com/shorts/2uPXzuKMNmg",
+      "publish_errors": []
+    },
+    {
+      "video_id": "2026-12-23_v2",
+      "slot_index": 2,
+      "slot_time": "06:29",
+      "genre": "Future AI Scenarios",
+      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
+      "hook_style": "Personal threat curiosity hook",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    },
+    {
+      "video_id": "2026-12-23_v3",
+      "slot_index": 3,
+      "slot_time": "12:13",
+      "genre": "Tech & Digital Psychology",
+      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
+      "hook_style": "Exposed dark-pattern hook",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    },
+    {
+      "video_id": "2026-12-23_v4",
+      "slot_index": 4,
+      "slot_time": "17:57",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "jumanji open world",
+      "hook_style": "Curiosity opener under 8 words",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    }
+  ],
+  "evening_done": false
 }

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T18:56:00+05:30",
+  "updated_at": "2026-12-23T02:03:42+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -17,12 +17,27 @@
     ],
     "winning_genres": [],
     "probation_genres": [],
-    "winning_hooks": [],
-    "avoid_patterns": [],
+    "winning_hooks": [
+      "Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts",
+      "Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts",
+      "Sirf Ek Free AI Tool Jo Aapki Purani Blurry Photos Ko 4K Me Badal De! #Shorts",
+      "Lambi PDF Padhna Band, AI Banayega Real Hindi Podcast! #Shorts"
+    ],
+    "avoid_patterns": [
+      "Rental Agreement Ka Sach AI Batayega! #Shorts",
+      "Sirf Ek Free AI Website Jo Bina App Ke Tumhari Voice Ko Celebrity Jais",
+      "Sirf Ek Click Aur Aawaz Gayab #Shorts"
+    ],
     "best_scripts": [],
-    "channel_baseline_views": 0
+    "channel_baseline_views": 25.3
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-23T01:55:18+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 15 live YT videos (imported 15 channel uploads). Avg views=25.3.",
+      "action_taken": "Winners=['discovering'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-16T18:56:00+05:30",
       "trigger": "upgrade_v3",
@@ -90,6 +105,71 @@
       "learned_rules": []
     }
   },
-  "recent_decisions": [],
+  "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Bachaatein #Shorts",
+      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
+      "score": 92,
+      "timestamp": "2026-12-23T02:03:42+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
+      "reason": "Critic score=6/10: Hook is catchy but the script stops at 2 scenes, lacks visual detail and the Hinglish feels stiff. N",
+      "score": 60,
+      "timestamp": "2026-12-23T01:56:25+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "jumanji open world",
+      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
+      "score": 78,
+      "timestamp": "2026-12-23T01:56:02+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
+      "reason": "Pillar=Tech & Digital Psychology (focused-pillar-engine)",
+      "score": 82,
+      "timestamp": "2026-12-23T01:56:02+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
+      "reason": "Pillar=Future AI Scenarios (focused-pillar-engine)",
+      "score": 98,
+      "timestamp": "2026-12-23T01:56:02+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
+      "reason": "Pillar=Everyday AI Life Hacks & Tools (focused-pillar-engine)",
+      "score": 90,
+      "timestamp": "2026-12-23T01:56:02+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "retry",
+      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
+      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
+      "score": 40,
+      "timestamp": "2026-12-23T01:56:02+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "retry",
+      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
+      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
+      "score": 40,
+      "timestamp": "2026-12-23T01:56:00+05:30"
+    }
+  ],
   "rejected_topics": []
 }
