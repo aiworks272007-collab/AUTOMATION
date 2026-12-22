@@ -745,7 +745,7 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
     models = (
         ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash")
         if fast_only
-        else ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+        else ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
     )
     for model in models:
         try:

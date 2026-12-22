@@ -76,6 +76,7 @@ def _bootstrap_channel_history(video_records: list[dict[str, Any]]) -> int:
     try:
         yt = _build_yt_readonly()
         if yt is None:
+            print("[BRAIN] YouTube read access not configured (YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN missing).")
             return 0
         ch = yt.channels().list(part="contentDetails", mine=True).execute()
         items = ch.get("items") or []
@@ -122,7 +123,8 @@ def _bootstrap_channel_history(video_records: list[dict[str, Any]]) -> int:
             known_yt_ids.add(vid)
             added += 1
         return added
-    except Exception:
+    except Exception as exc:
+        print(f"[BRAIN] YouTube history import failed: {type(exc).__name__}: {str(exc)[:200]}")
         return 0
 
 
@@ -138,6 +140,7 @@ def _sync_youtube_stats(video_records: list[dict[str, Any]]) -> int:
     try:
         yt = _build_yt_readonly()
         if yt is None:
+            print("[BRAIN] YouTube read access not configured, views not refreshed.")
             return 0
         resp = yt.videos().list(part="statistics", id=",".join(ids[-25:])).execute()
         by_id = {item["id"]: item.get("statistics", {}) for item in resp.get("items", [])}
@@ -150,7 +153,8 @@ def _sync_youtube_stats(video_records: list[dict[str, Any]]) -> int:
                 v["yt_comments"] = int(st.get("commentCount", 0))
                 updated += 1
         return updated
-    except Exception:
+    except Exception as exc:
+        print(f"[BRAIN] YouTube views sync failed: {type(exc).__name__}: {str(exc)[:200]}")
         return 0
 
 
@@ -162,22 +166,31 @@ def _sync_instagram_stats(video_records: list[dict[str, Any]]) -> None:
         ig_id = str(v.get("instagram_id", ""))
         if not ig_id or ig_id.startswith("dryrun_"):
             continue
-        try:
-            r = requests.get(
-                f"{IG_GRAPH_BASE}/{ig_id}/insights",
-                params={"metric": "plays,reach,likes,comments", "access_token": token},
-                timeout=15,
-            )
+        got = False
+        last_err = ""
+        for metrics in ("views,reach,likes,comments", "plays,reach,likes,comments"):
+            try:
+                r = requests.get(
+                    f"{IG_GRAPH_BASE}/{ig_id}/insights",
+                    params={"metric": metrics, "access_token": token},
+                    timeout=15,
+                )
+            except Exception as exc:
+                last_err = type(exc).__name__
+                continue
             if r.status_code == 200:
                 for item in r.json().get("data", []):
                     name = item.get("name")
                     val = (item.get("values") or [{}])[0].get("value", 0)
-                    if name == "plays":
+                    if name in ("plays", "views"):
                         v["ig_plays"] = int(val)
                     elif name == "reach":
                         v["ig_reach"] = int(val)
-        except Exception:
-            continue
+                got = True
+                break
+            last_err = f"HTTP {r.status_code}: {r.text[:140]}"
+        if not got and last_err:
+            print(f"[BRAIN] Instagram insights failed for {ig_id}: {last_err}")
 
 
 def record_published_video_perf(slot: dict[str, Any]) -> None:
@@ -280,6 +293,10 @@ def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
     measured = [int(v.get("yt_views", 0)) for v in live_videos[-15:]]
     avg_views = (sum(measured) / len(measured)) if measured else 0.0
 
+    print(
+        f"[BRAIN] Tracked {len(live_videos)} live videos (imported {bootstrapped}, views refreshed for {synced_count}); "
+        f"avg views {avg_views:.1f}."
+    )
     brain = load_brain()
     cs = brain.setdefault("central_brain", {})
     cs["channel_baseline_views"] = round(avg_views, 1)
