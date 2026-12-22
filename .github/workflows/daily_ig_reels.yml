@@ -1,0 +1,129 @@
+name: Daily Instagram Reels Pipeline (Original AI)
+
+on:
+  schedule:
+    # 2 Reels per day on Instagram (YouTube keeps its 4/day schedule in daily_office.yml)
+    # 09:00 AM IST = 03:30 UTC | 06:30 PM IST = 13:00 UTC
+    - cron: "30 3 * * *"
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    inputs:
+      niche:
+        description: "Niche to run (auto lets IG Brain choose & test)"
+        type: choice
+        required: true
+        default: "auto"
+        options:
+          - auto
+          - ai_tech_explained
+          - gst_money_tips
+          - wild_real_facts
+          - genz_psychology
+          - trending_breakdowns
+      dry_run:
+        description: "Test pipeline & policy guard without publishing to Instagram"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ig-reels
+  cancel-in-progress: false
+
+jobs:
+  ig-reels-job:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, Fonts & Original IG Reels dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install edge-tts Pillow requests imageio-ffmpeg boto3
+
+      - name: Run Autonomous IG Brain Pre-Run Sync & Strategy
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/ig_brain_improver.py --pre-run
+
+      - name: Produce Original Gen Z English Reel Plan, Voice & Stock Visuals
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          python scripts/ig_original_producer.py --niche "${{ github.event.inputs.niche || 'auto' }}" --max-candidates 2
+
+      - name: Render High-Graphics 9:16 Original Reels
+        run: |
+          python scripts/ig_reel_renderer.py
+
+      - name: Policy Guard & Publish Approved Reel to Instagram (Max 2/day)
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python scripts/publish_instagram.py --dry-run
+          else
+            python scripts/publish_instagram.py
+          fi
+
+      - name: Run IG Brain Post-Run Reflection
+        if: always()
+        run: |
+          python scripts/ig_brain_improver.py --post-run
+
+      - name: Upload IG Reels, Review Hold & Logs (7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-reels-run-${{ github.run_number }}
+          path: |
+            output_ig_reels/
+            review_hold/
+            ig_data/*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Commit Isolated IG Brain, Logs & History
+        if: always()
+        run: |
+          git config user.name "IG-Reels-Bot"
+          git config user.email "actions@users.noreply.github.com"
+          # Add each file only if it exists (one missing path would make `git add` stage nothing).
+          for f in ig_data/ig_brain.json ig_data/posted_history.json ig_data/policy_logs.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if [ -d review_hold ]; then find review_hold -name '*.json' -print0 | xargs -0 -r git add; fi
+          git commit -m "Update isolated original IG Reels brain & history [skip ci]" || { echo "Nothing new to save."; exit 0; }
+          for attempt in 1 2 3 4; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            if git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then exit 0; fi
+            echo "push attempt $attempt failed, retrying..."; sleep $((attempt * 5))
+          done
+          echo "ERROR: could not push IG state after 4 attempts"; exit 1
