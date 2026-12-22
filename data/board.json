@@ -63,6 +63,14 @@
       "text": "YouTube=https://youtube.com/shorts/2uPXzuKMNmg, Instagram=skipped",
       "video_id": "2026-12-23_v1",
       "timestamp": "2026-12-23T02:04:45+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 16 live YT videos (imported 0 channel uploads). Avg views=24.3. Winners=['discovering'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-23T02:42:00+05:30"
     }
   ]
 }
