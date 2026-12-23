@@ -72,8 +72,59 @@
       "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
       "hook_style": "Personal threat curiosity hook",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "title": "AI Voice Scam Se Kaise Bachein? Secret Safety Code #Shorts",
+      "character_name": "Tech Detective",
+      "hook": "Sirf 3 second mein tumhari aawaz chori!",
+      "critic_score": 5,
+      "duration_sec": 43.7,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "VOICE CLONING IS REAL",
+          "visual": "Extreme close-up of a person looking shocked at a glowing smartph"
+        },
+        {
+          "caption": "AI VOICE THEFT",
+          "visual": "A silhouette of a person talking on a phone with digital binary c"
+        },
+        {
+          "caption": "IMPOSSIBLE TO",
+          "visual": "Distorted audio wave patterns on a dark screen."
+        },
+        {
+          "caption": "SIMPLE AI PROCESS",
+          "visual": "AI neural network processing a voice clip visualized as light pul"
+        },
+        {
+          "caption": "THE ONLY SOLUTION",
+          "visual": "Two people whispering, glowing key icon appearing in the air."
+        },
+        {
+          "caption": "VERIFY WITH CODE",
+          "visual": "Person holding phone with an intense, serious expression."
+        },
+        {
+          "caption": "CATCH THE SCAMMER",
+          "visual": "Red digital 'SCAM DETECTED' warning flickering on screen."
+        },
+        {
+          "caption": "SHARE TO PROTECT",
+          "visual": "A smartphone showing a share button with glowing arrows."
+        }
+      ],
+      "video_file": "data/work/2026-12-23_v2/2026-12-23_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-23_v2/2026-12-23_v2_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "k8j521PYdik",
+      "youtube_url": "https://youtube.com/shorts/k8j521PYdik",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-23_v3",

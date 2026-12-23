@@ -1,12 +1,12 @@
 {
   "date": "2026-12-23",
-  "updated_at": "2026-12-23T02:42:00+05:30",
+  "updated_at": "2026-12-23T14:16:23+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 0,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 02:41 IST.",
+  "videos_rendered": 1,
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "In progress at 14:05 IST.",
   "videos": [
     {
       "video_id": "2026-12-23_v1",
@@ -28,17 +28,17 @@
       "video_id": "2026-12-23_v2",
       "slot_time": "06:29",
       "genre": "Future AI Scenarios",
-      "character_name": "",
+      "character_name": "Tech Detective",
       "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-      "title": "",
-      "critic_score": 0,
-      "qa_passed": false,
+      "title": "AI Voice Scam Se Kaise Bachein? Secret Safety Code #Shorts",
+      "critic_score": 5,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/k8j521PYdik",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2026-12-23_v2/2026-12-23_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-23_v2/2026-12-23_v2_thumb.jpg"
     },
     {
       "video_id": "2026-12-23_v3",

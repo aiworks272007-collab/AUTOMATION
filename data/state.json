@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T02:42:00+05:30",
+  "updated_at": "2026-12-23T14:16:23+05:30",
   "alerts": [],
   "agents": {
     "manager": {
@@ -8,9 +8,9 @@
       "role": "Boss of the office",
       "status": "done",
       "last_task": "Coordinated 2026-12-23 office",
-      "time_taken_sec": 0.6,
-      "message": "Run summary: topics 4, scripts 1, videos rendered 0, QA passed 1, published 1 (dry_run off)",
-      "updated_at": "2026-12-23T02:42:00+05:30"
+      "time_taken_sec": 679.1,
+      "message": "Run summary: topics 4, scripts 2, videos rendered 1, QA passed 2, published 2 (dry_run off)",
+      "updated_at": "2026-12-23T14:16:23+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -27,10 +27,10 @@
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-23_v1 (groq:openai/gpt-oss-20b)",
-      "time_taken_sec": 22.3,
-      "message": "8 micro-beats · Critic 6/10 · Hook: 5 Minute Mein 2 Ghante Kaam? Check!",
-      "updated_at": "2026-12-23T01:56:25+05:30"
+      "last_task": "Scripted 2026-12-23_v2 (gemini:gemini-3.1-flash-lite)",
+      "time_taken_sec": 62.2,
+      "message": "8 micro-beats · Critic 5/10 · Hook: Sirf 3 second mein tumhari aawaz chori!",
+      "updated_at": "2026-12-23T14:06:07+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -38,39 +38,39 @@
       "role": "FLUX art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 407.7,
+      "time_taken_sec": 524.0,
       "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-23T02:03:12+05:30"
+      "updated_at": "2026-12-23T14:14:51+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-23_v1",
-      "time_taken_sec": 29.7,
-      "message": "Rendered crisp 1080x1920 30FPS (44.4s) with synced captions & SFX.",
-      "updated_at": "2026-12-23T02:03:42+05:30"
+      "last_task": "Edited 2026-12-23_v2",
+      "time_taken_sec": 28.8,
+      "message": "Rendered crisp 1080x1920 30FPS (43.6s) with synced captions & SFX.",
+      "updated_at": "2026-12-23T14:15:19+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-23_v1",
+      "last_task": "QA passed 2026-12-23_v2",
       "time_taken_sec": 0.0,
-      "message": "Approved (44.5s, 1080x1920, 8 beats).",
-      "updated_at": "2026-12-23T02:03:42+05:30"
+      "message": "Approved (43.7s, 1080x1920, 8 beats).",
+      "updated_at": "2026-12-23T14:15:19+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
       "status": "done",
-      "last_task": "Published 2026-12-23_v1",
-      "time_taken_sec": 62.5,
-      "message": "YouTube=https://youtube.com/shorts/2uPXzuKMNmg, Instagram=skipped",
-      "updated_at": "2026-12-23T02:04:45+05:30"
+      "last_task": "Published 2026-12-23_v2",
+      "time_taken_sec": 63.0,
+      "message": "YouTube=https://youtube.com/shorts/k8j521PYdik, Instagram=skipped",
+      "updated_at": "2026-12-23T14:16:23+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
@@ -80,7 +80,7 @@
       "last_task": "Pre-run Brain synced",
       "time_taken_sec": 0.2,
       "message": "Tracked 16 live Shorts (imported 0, avg 24 views).",
-      "updated_at": "2026-12-23T02:42:00+05:30"
+      "updated_at": "2026-12-23T14:05:04+05:30"
     }
   },
   "upload_counter_24h": {
@@ -88,13 +88,13 @@
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-23T02:42:00+05:30"
+    "updated_at": "2026-12-23T14:16:23+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-23T02:42:00+05:30",
-    "videos_made": 0,
-    "published": 1,
+    "time": "2026-12-23T14:16:23+05:30",
+    "videos_made": 1,
+    "published": 2,
     "dry_run": false,
-    "summary": "Run summary: topics 4, scripts 1, videos rendered 0, QA passed 1, published 1 (dry_run off)"
+    "summary": "Run summary: topics 4, scripts 2, videos rendered 1, QA passed 2, published 2 (dry_run off)"
   }
 }
