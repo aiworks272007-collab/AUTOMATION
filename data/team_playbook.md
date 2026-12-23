@@ -11,3 +11,4 @@
 ## Changelog
 - 2026-12-02: Initialized default playbook.
 - 2026-12-16: Upgraded to focused niche, 3-agent critic room, 1080p30 Lanczos + WordBoundary sync, custom thumbnails, and Brain v2 auto-sync.
+- 2026-12-23: Test concise, benefit-driven hooks focusing purely on immediate utility under 7 words to lift average views past the 50-view threshold. (Hook: Start in the first 1.5 seconds with a concrete utility-focused pattern-interrupt question or twist under 8 words.; Length: 32s)

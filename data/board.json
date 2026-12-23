@@ -119,6 +119,78 @@
       "text": "YouTube=https://youtube.com/shorts/k8j521PYdik, Instagram=skipped",
       "video_id": "2026-12-23_v2",
       "timestamp": "2026-12-23T14:16:23+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 17 live YT videos (imported 0 channel uploads). Avg views=25.4. Winners=['discovering'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-23T21:56:30+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-23_v3 (gemini:gemini-3.1-flash-lite, critic=5/10, scenes=8): 'Shopping apps ka ye countdown scam hai!'.",
+      "video_id": "2026-12-23_v3",
+      "timestamp": "2026-12-23T21:56:42+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-23_v3: visuals=['ai-art', 'pixabay-video', 'procedural', 'stock-photo'], WordBoundary cues=84, thumb=2026-12-23_v3_thumb.jpg.",
+      "video_id": "2026-12-23_v3",
+      "timestamp": "2026-12-23T22:08:30+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-23_v3 (42.8s, WordBoundary captions + SFX; Assets ready for 2026-12-23_v3: visuals=['ai-art', 'pixabay-video', 'p). Verify quality.",
+      "video_id": "2026-12-23_v3",
+      "timestamp": "2026-12-23T22:08:47+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-23_v3 (42.9s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-23_v3",
+      "timestamp": "2026-12-23T22:08:47+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/dhZc9Lo60Jc, Instagram=skipped",
+      "video_id": "2026-12-23_v3",
+      "timestamp": "2026-12-23T22:09:51+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 4 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-23T22:09:51+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Test concise, benefit-driven hooks focusing purely on immediate utility under 7 words to lift average views past the 50-view threshold.",
+      "video_id": "",
+      "timestamp": "2026-12-23T22:09:53+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-23): 1/4 videos rendered, 3 QA passed, 3 published (dry_run=False). Board notes: 9. Growth note: [gemini:gemini-3.5-flash-lite] Analyses of recent live shorts indicate strong performance in practical, highly actionable smartphone and battery tips ('Sirf Ek Setting Badlo...', 72 views) compared to abstract or low-engagement titles. Maintaining strict adherence to quality assurance and YouTube guidelines remains top priority.",
+      "video_id": "",
+      "timestamp": "2026-12-23T22:09:53+05:30"
     }
   ]
 }

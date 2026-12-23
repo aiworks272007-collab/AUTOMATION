@@ -134,8 +134,61 @@
       "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
       "hook_style": "Exposed dark-pattern hook",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "title": "Shopping Apps Ka 11 Baje Wala Countdown Scam! #Shorts",
+      "character_name": "Aman",
+      "hook": "Shopping apps ka ye countdown scam hai!",
+      "critic_score": 5,
+      "duration_sec": 42.9,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video",
+        "procedural",
+        "stock-photo"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "COUNTDOWN SCAM EXPOSED",
+          "visual": "Extreme close-up of a smartphone screen showing a red countdown t"
+        },
+        {
+          "caption": "LATE NIGHT SCROLLING",
+          "visual": "Person lying in bed at night, scrolling phone with a confused loo"
+        },
+        {
+          "caption": "PSYCHOLOGICAL TRICK",
+          "visual": "Text overlay on screen saying '5 MINUTES LEFT' in glowing red fon"
+        },
+        {
+          "caption": "STOP COMPARING PRICES",
+          "visual": "Abstract visualization of a brain being covered by a digital shop"
+        },
+        {
+          "caption": "IMPULSIVE BUYING",
+          "visual": "Fast motion blur of credit card being swiped on a screen."
+        },
+        {
+          "caption": "WAIT 10 MINUTES",
+          "visual": "A clock ticking forward slowly, cinematic lighting."
+        },
+        {
+          "caption": "SAVE YOUR MONEY",
+          "visual": "Person smiling, putting phone down, looking relaxed."
+        },
+        {
+          "caption": "WHAT DO YOU THINK?",
+          "visual": "Split screen showing various shopping app logos with question mar"
+        }
+      ],
+      "video_file": "data/work/2026-12-23_v3/2026-12-23_v3_final.mp4",
+      "thumb_file": "data/work/2026-12-23_v3/2026-12-23_v3_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "dhZc9Lo60Jc",
+      "youtube_url": "https://youtube.com/shorts/dhZc9Lo60Jc",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-23_v4",
@@ -149,5 +202,5 @@
       "published": false
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }
