@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T00:01:43+05:30",
+  "updated_at": "2026-12-23T16:11:46+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -8,11 +8,11 @@
     "voice_language": "English (Gen Z best-friend)",
     "voice_name": "en-US-AndrewNeural",
     "min_target_plays": 1000,
-    "active_niche": "ai_tech_explained",
-    "active_editing_skill": "kinetic_broll_pulse",
-    "active_duration_target_sec": 26,
-    "active_hypothesis": "Lead with a casual Gen Z friend hook in <1.5s + dynamic stock B-roll cuts.",
-    "last_skill_rotation_date": ""
+    "active_niche": "genz_psychology",
+    "active_editing_skill": "cinema_zoom_story",
+    "active_duration_target_sec": 25,
+    "active_hypothesis": "Concentrate on one high‑engagement Gen Z‑centric niche using a conversational storytelling skill to generate baseline metrics before expanding.",
+    "last_skill_rotation_date": "2026-12-23"
   },
   "trend_brain": {
     "sources": [
@@ -23,7 +23,8 @@
     "hook_rules": [
       "Talk like a best friend sharing something wild, never like a news anchor.",
       "Open in <1.5s with curiosity or a relatable contradiction; target 22-32s runtime.",
-      "Use 5-8 relevant niche + trend hashtags per Reel."
+      "Use 5-8 relevant niche + trend hashtags per Reel.",
+      "Open with a personal ‘confession’ that flips the expectation in <1.5 s, then tease the relatable takeaway by the 5‑second mark to hook viewe"
     ],
     "avoid_patterns": []
   },
@@ -33,10 +34,36 @@
       "gst_money_tips",
       "wild_real_facts",
       "genz_psychology",
-      "trending_breakdowns"
+      "trending_breakdowns",
+      "eco_hacks_daily"
     ],
     "dropped_niches": [],
-    "custom_niches": {},
+    "custom_niches": {
+      "eco_hacks_daily": {
+        "display_name": "Eco Hacks Daily",
+        "banner_text": "ECO HACKS DAILY",
+        "accent_rgb": [
+          56,
+          189,
+          248
+        ],
+        "news_queries": [
+          "latest teen‑focused sustainability trends 2024-2025"
+        ],
+        "reddit_subs": [
+          "todayilearned",
+          "technology"
+        ],
+        "default_hashtags": [
+          "#EcoHacksDaily",
+          "#Reels",
+          "#DidYouKnow",
+          "#RealTalk",
+          "#OriginalContent"
+        ],
+        "angle": "Quick, bite‑size sustainable life hacks delivered in a best‑friend chat tone"
+      }
+    },
     "niche_stats": {
       "ai_tech_explained": {
         "posts": 0,
@@ -71,6 +98,14 @@
         "status": "testing"
       },
       "trending_breakdowns": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "eco_hacks_daily": {
         "posts": 0,
         "total_plays": 0,
         "total_saves": 0,
@@ -131,6 +166,12 @@
     "hashtag_stats": {}
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-23T16:11:24+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "All current niches are still in testing with zero posts, plays, saves, or shares—no performance data to assess what’s working.",
+      "action_taken": "Niche=genz_psychology, skill=cinema_zoom_story, target_dur=25s"
+    },
     {
       "timestamp": "2026-12-11T00:01:43+05:30",
       "trigger": "init",
