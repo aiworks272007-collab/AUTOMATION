@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T01:00:54+05:30",
+  "updated_at": "2026-12-24T16:21:37+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -11,7 +11,7 @@
     "active_niche": "genz_psychology",
     "active_editing_skill": "split_fact_focus",
     "active_duration_target_sec": 25,
-    "active_hypothesis": "Launching a 25‑second Reel in the genz_psychology niche using the clean_friend_chat skill will spark higher engagement because it leverages the best‑friend tone on topics Gen Z cares about (mental hea",
+    "active_hypothesis": "Switching to a psychology‑focused, relatable niche that speaks directly to Gen Z anxieties and aspirations, paired with a conversational “best‑friend” skill, will boost organic reach and engagement wi",
     "last_skill_rotation_date": "2026-12-24"
   },
   "trend_brain": {
@@ -25,7 +25,8 @@
       "Open in <1.5s with curiosity or a relatable contradiction; target 22-32s runtime.",
       "Use 5-8 relevant niche + trend hashtags per Reel.",
       "Open with a personal ‘confession’ that flips the expectation in <1.5 s, then tease the relatable takeaway by the 5‑second mark to hook viewe",
-      "Start with a quick ‘confession’ that flips the expectation in 1‑1.5 s, drop a punchy relatable takeaway by the 4‑second mark, then invite vi"
+      "Start with a quick ‘confession’ that flips the expectation in 1‑1.5 s, drop a punchy relatable takeaway by the 4‑second mark, then invite vi",
+      "Open with a rapid ‘Did you ever think…?’ question that flips a common belief (<1.5 s), drop a punchy ‘my secret hack’ line by the 3‑second m"
     ],
     "avoid_patterns": []
   },
@@ -37,7 +38,8 @@
       "genz_psychology",
       "trending_breakdowns",
       "eco_hacks_daily",
-      "meme_driven_trend_breakdowns"
+      "meme_driven_trend_breakdowns",
+      "future_fashion_trends"
     ],
     "dropped_niches": [],
     "custom_niches": {
@@ -88,6 +90,30 @@
           "#OriginalContent"
         ],
         "angle": "Use the hottest TikTok meme format to break down why a trend is blowing up in three snappy points, spoken like a BFF sharing a secret."
+      },
+      "future_fashion_trends": {
+        "display_name": "Future Fashion Trends",
+        "banner_text": "FUTURE FASHION TRE",
+        "accent_rgb": [
+          56,
+          189,
+          248
+        ],
+        "news_queries": [
+          "latest AI‑generated fashion trend reports 2024-2025 Gen Z street style"
+        ],
+        "reddit_subs": [
+          "todayilearned",
+          "technology"
+        ],
+        "default_hashtags": [
+          "#FutureFashionTrends",
+          "#Reels",
+          "#DidYouKnow",
+          "#RealTalk",
+          "#OriginalContent"
+        ],
+        "angle": "Predict Gen Z street style shifts using AI‑generated mood boards and meme culture, delivered as a casual “I just saw the next big thing” chat."
       }
     },
     "niche_stats": {
@@ -140,6 +166,14 @@
         "status": "testing"
       },
       "meme_driven_trend_breakdowns": {
+        "posts": 0,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0,
+        "status": "testing"
+      },
+      "future_fashion_trends": {
         "posts": 0,
         "total_plays": 0,
         "total_saves": 0,
@@ -200,6 +234,12 @@
     "hashtag_stats": {}
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-24T16:19:48+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "All active niches and skills show zero activity – no posts, plays, saves or shares. The current hook rules are fragmented and not fully implemented, so the account has no data to evaluate performance.",
+      "action_taken": "Niche=genz_psychology, skill=split_fact_focus, target_dur=25s"
+    },
     {
       "timestamp": "2026-12-24T01:00:25+05:30",
       "trigger": "daily_pre_run",

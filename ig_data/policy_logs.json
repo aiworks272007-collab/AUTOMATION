@@ -1,3 +1,15 @@
 {
-  "logs": []
+  "logs": [
+    {
+      "clip_id": "ig_genz_psychology_20261224_161949_c1",
+      "niche": "genz_psychology",
+      "topic": "Why your brain keeps making the same decisions – even when better options exist",
+      "source_id": "orig_why_your_brain_keeps_making_the_same_decisions_e",
+      "duration_sec": 16.18,
+      "production_score": 100,
+      "approved": true,
+      "reasons": [],
+      "checked_at": "2026-12-24T16:20:58+05:30"
+    }
+  ]
 }
