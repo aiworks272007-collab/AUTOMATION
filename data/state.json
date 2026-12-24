@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T22:09:53+05:30",
+  "updated_at": "2026-12-24T14:15:19+05:30",
   "alerts": [],
   "agents": {
     "manager": {
@@ -7,10 +7,10 @@
       "name": "Manager Agent",
       "role": "Boss of the office",
       "status": "done",
-      "last_task": "Coordinated 2026-12-23 office",
-      "time_taken_sec": 803.4,
-      "message": "Run summary: topics 4, scripts 3, videos rendered 1, QA passed 3, published 3 (dry_run off)",
-      "updated_at": "2026-12-23T22:09:53+05:30"
+      "last_task": "Coordinated 2026-12-24 office",
+      "time_taken_sec": 677.8,
+      "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
+      "updated_at": "2026-12-24T14:15:19+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -18,19 +18,19 @@
       "role": "Finds focused India viral topics & angles",
       "status": "done",
       "last_task": "Found 4 focused topics",
-      "time_taken_sec": 43.8,
-      "message": "Pillars: Everyday AI Life Hacks & Tools, Future AI Scenarios, Tech & Digital Psychology, Hidden Tech & Science Truths (focused-pillar-engine).",
-      "updated_at": "2026-12-23T01:56:02+05:30"
+      "time_taken_sec": 17.6,
+      "message": "Pillars: Practical AI Life Hack, Relatable What‑If Future AI Story, Mind‑Blowing Hidden Tech Fact, Digital AI Psychology Trick (groq:openai/gpt-oss-120b).",
+      "updated_at": "2026-12-24T14:04:20+05:30"
     },
     "script_writer": {
       "id": "script_writer",
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-23_v3 (gemini:gemini-3.1-flash-lite)",
-      "time_taken_sec": 12.1,
-      "message": "8 micro-beats · Critic 5/10 · Hook: Shopping apps ka ye countdown scam hai!",
-      "updated_at": "2026-12-23T21:56:42+05:30"
+      "last_task": "Scripted 2026-12-24_v1 (groq:openai/gpt-oss-120b)",
+      "time_taken_sec": 8.7,
+      "message": "8 micro-beats · Critic 7/10 · Hook: Ek Command, Battery Double?",
+      "updated_at": "2026-12-24T14:04:28+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -38,49 +38,49 @@
       "role": "FLUX art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 707.4,
-      "message": "Visuals: ai-art,pixabay-video,procedural,stock-photo; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-23T22:08:30+05:30"
+      "time_taken_sec": 546.1,
+      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
+      "updated_at": "2026-12-24T14:13:35+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-23_v3",
-      "time_taken_sec": 17.7,
-      "message": "Rendered crisp 1080x1920 30FPS (42.8s) with synced captions & SFX.",
-      "updated_at": "2026-12-23T22:08:47+05:30"
+      "last_task": "Edited 2026-12-24_v1",
+      "time_taken_sec": 42.0,
+      "message": "Rendered crisp 1080x1920 30FPS (57.8s) with synced captions & SFX.",
+      "updated_at": "2026-12-24T14:14:17+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-23_v3",
+      "last_task": "QA passed 2026-12-24_v1",
       "time_taken_sec": 0.0,
-      "message": "Approved (42.9s, 1080x1920, 8 beats).",
-      "updated_at": "2026-12-23T22:08:47+05:30"
+      "message": "Approved (57.8s, 1080x1920, 8 beats).",
+      "updated_at": "2026-12-24T14:14:17+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
       "status": "done",
-      "last_task": "Published 2026-12-23_v3",
-      "time_taken_sec": 63.3,
-      "message": "YouTube=https://youtube.com/shorts/dhZc9Lo60Jc, Instagram=skipped",
-      "updated_at": "2026-12-23T22:09:51+05:30"
+      "last_task": "Published 2026-12-24_v1",
+      "time_taken_sec": 62.3,
+      "message": "YouTube=https://youtube.com/shorts/eSGyPljrog4, Instagram=skipped",
+      "updated_at": "2026-12-24T14:15:19+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
       "name": "Employee 7: Improvement Agent",
       "role": "Auto-syncs channel views & teaches brain",
       "status": "done",
-      "last_task": "Updated playbook & smart schedule",
-      "time_taken_sec": 1.4,
-      "message": "[gemini:gemini-3.5-flash-lite] Analyses of recent live shorts indicate strong performance in practical, highly actionable smartphone and battery tips ('Sirf Ek Setting Badlo...', 72 views) compared to abstract or low-engagement titles. Maintaining strict adherence to quality assu",
-      "updated_at": "2026-12-23T22:09:53+05:30"
+      "last_task": "Pre-run Brain synced",
+      "time_taken_sec": 0.2,
+      "message": "Tracked 18 live Shorts (imported 0, avg 26 views).",
+      "updated_at": "2026-12-24T14:04:02+05:30"
     }
   },
   "upload_counter_24h": {
@@ -88,13 +88,13 @@
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-23T22:09:53+05:30"
+    "updated_at": "2026-12-24T14:15:19+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-23T22:09:53+05:30",
+    "time": "2026-12-24T14:15:19+05:30",
     "videos_made": 1,
-    "published": 3,
+    "published": 1,
     "dry_run": false,
-    "summary": "Run summary: topics 4, scripts 3, videos rendered 1, QA passed 3, published 3 (dry_run off)"
+    "summary": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)"
   }
 }

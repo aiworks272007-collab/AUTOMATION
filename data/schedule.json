@@ -1,23 +1,23 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "dry_run": false,
   "slots": [
     {
-      "video_id": "2026-12-23_v1",
+      "video_id": "2026-12-24_v1",
       "slot_index": 1,
       "slot_time": "00:45",
-      "genre": "Everyday AI Life Hacks & Tools",
-      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
-      "hook_style": "Instant time-saver promise under 8 words",
+      "genre": "Practical AI Life Hack",
+      "topic": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret",
+      "hook_style": "question‑burst (\"Battery 2 Guna?\")",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
-      "title": "Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Bachaatein #Shorts",
-      "character_name": "Aisha",
-      "hook": "5 Minute Mein 2 Ghante Kaam? Check!",
-      "critic_score": 6,
-      "duration_sec": 44.5,
+      "title": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret #Shorts",
+      "character_name": "Rohit",
+      "hook": "Ek Command, Battery Double?",
+      "critic_score": 7,
+      "duration_sec": 57.8,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
@@ -25,182 +25,78 @@
       "scenes_preview": [
         {
           "caption": "HOOK",
-          "visual": "close‑up of smartphone screen with countdown timer, neon overlay"
+          "visual": "Hand holding a smartphone, close-up on battery icon flashing red,"
         },
         {
-          "caption": "RELATABLE",
-          "visual": "person holding phone, voice recording icon, sunrise background"
+          "caption": "MORNING CHECK",
+          "visual": "Morning kitchen table, phone showing 30% battery, sunlight stream"
         },
         {
-          "caption": "PHOTO HACK",
-          "visual": "blurred photo on phone, AI icon, brightening effect"
+          "caption": "FAST USAGE",
+          "visual": "Phone screen opening a social media app, battery dropping only 2%"
         },
         {
-          "caption": "PDF HACK",
-          "visual": "open PDF on phone, AI summary overlay"
+          "caption": "HIDDEN AI",
+          "visual": "Settings menu zoom into Battery > Adaptive Battery, AI icon glowi"
+        },
+        {
+          "caption": "ENABLE AI",
+          "visual": "Finger tapping ON switches, UI highlights, animated checkmarks"
         },
         {
           "caption": "PROOF",
-          "visual": "screenshot of summary list, text highlights"
-        },
-        {
-          "caption": "PROOF",
-          "visual": "hands typing voice note, waveform animation"
+          "visual": "Split screen: left side normal battery drain, right side AI‑optim"
         },
         {
           "caption": "TWIST",
-          "visual": "phone battery icon glowing, power saving mode screen"
+          "visual": "Pixel phone glowing, other Android phones dimmed, text ‘AI chip r"
         },
         {
-          "caption": "LOOP",
-          "visual": "creator pointing at comments, animated question mark"
+          "caption": "CALL TO ACTION",
+          "visual": "Comment bubble animation, likes count rising, call‑to‑action butt"
         }
       ],
-      "video_file": "data/work/2026-12-23_v1/2026-12-23_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-23_v1/2026-12-23_v1_thumb.jpg",
+      "video_file": "data/work/2026-12-24_v1/2026-12-24_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-24_v1/2026-12-24_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "2uPXzuKMNmg",
-      "youtube_url": "https://youtube.com/shorts/2uPXzuKMNmg",
+      "youtube_id": "eSGyPljrog4",
+      "youtube_url": "https://youtube.com/shorts/eSGyPljrog4",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-23_v2",
+      "video_id": "2026-12-24_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "Future AI Scenarios",
-      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-      "hook_style": "Personal threat curiosity hook",
+      "genre": "Relatable What‑If Future AI Story",
+      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
+      "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
       "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "title": "AI Voice Scam Se Kaise Bachein? Secret Safety Code #Shorts",
-      "character_name": "Tech Detective",
-      "hook": "Sirf 3 second mein tumhari aawaz chori!",
-      "critic_score": 5,
-      "duration_sec": 43.7,
-      "visual_sources": [
-        "ai-art",
-        "pixabay-video"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "VOICE CLONING IS REAL",
-          "visual": "Extreme close-up of a person looking shocked at a glowing smartph"
-        },
-        {
-          "caption": "AI VOICE THEFT",
-          "visual": "A silhouette of a person talking on a phone with digital binary c"
-        },
-        {
-          "caption": "IMPOSSIBLE TO",
-          "visual": "Distorted audio wave patterns on a dark screen."
-        },
-        {
-          "caption": "SIMPLE AI PROCESS",
-          "visual": "AI neural network processing a voice clip visualized as light pul"
-        },
-        {
-          "caption": "THE ONLY SOLUTION",
-          "visual": "Two people whispering, glowing key icon appearing in the air."
-        },
-        {
-          "caption": "VERIFY WITH CODE",
-          "visual": "Person holding phone with an intense, serious expression."
-        },
-        {
-          "caption": "CATCH THE SCAMMER",
-          "visual": "Red digital 'SCAM DETECTED' warning flickering on screen."
-        },
-        {
-          "caption": "SHARE TO PROTECT",
-          "visual": "A smartphone showing a share button with glowing arrows."
-        }
-      ],
-      "video_file": "data/work/2026-12-23_v2/2026-12-23_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-23_v2/2026-12-23_v2_thumb.jpg",
-      "qa_reasons": [],
-      "youtube_published": true,
-      "youtube_id": "k8j521PYdik",
-      "youtube_url": "https://youtube.com/shorts/k8j521PYdik",
-      "publish_errors": []
+      "qa_passed": false,
+      "published": false
     },
     {
-      "video_id": "2026-12-23_v3",
+      "video_id": "2026-12-24_v3",
       "slot_index": 3,
       "slot_time": "12:13",
-      "genre": "Tech & Digital Psychology",
-      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
-      "hook_style": "Exposed dark-pattern hook",
+      "genre": "Mind‑Blowing Hidden Tech Fact",
+      "topic": "Kya aap jaante hain? 2022‑ka ‘Quantum‑AI Chip’ 10 GHz pe 1 trillion calculations karta hai!",
+      "hook_style": "shock‑question (\"10 GHz quantum AI?!\")",
       "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "title": "Shopping Apps Ka 11 Baje Wala Countdown Scam! #Shorts",
-      "character_name": "Aman",
-      "hook": "Shopping apps ka ye countdown scam hai!",
-      "critic_score": 5,
-      "duration_sec": 42.9,
-      "visual_sources": [
-        "ai-art",
-        "pixabay-video",
-        "procedural",
-        "stock-photo"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "COUNTDOWN SCAM EXPOSED",
-          "visual": "Extreme close-up of a smartphone screen showing a red countdown t"
-        },
-        {
-          "caption": "LATE NIGHT SCROLLING",
-          "visual": "Person lying in bed at night, scrolling phone with a confused loo"
-        },
-        {
-          "caption": "PSYCHOLOGICAL TRICK",
-          "visual": "Text overlay on screen saying '5 MINUTES LEFT' in glowing red fon"
-        },
-        {
-          "caption": "STOP COMPARING PRICES",
-          "visual": "Abstract visualization of a brain being covered by a digital shop"
-        },
-        {
-          "caption": "IMPULSIVE BUYING",
-          "visual": "Fast motion blur of credit card being swiped on a screen."
-        },
-        {
-          "caption": "WAIT 10 MINUTES",
-          "visual": "A clock ticking forward slowly, cinematic lighting."
-        },
-        {
-          "caption": "SAVE YOUR MONEY",
-          "visual": "Person smiling, putting phone down, looking relaxed."
-        },
-        {
-          "caption": "WHAT DO YOU THINK?",
-          "visual": "Split screen showing various shopping app logos with question mar"
-        }
-      ],
-      "video_file": "data/work/2026-12-23_v3/2026-12-23_v3_final.mp4",
-      "thumb_file": "data/work/2026-12-23_v3/2026-12-23_v3_thumb.jpg",
-      "qa_reasons": [],
-      "youtube_published": true,
-      "youtube_id": "dhZc9Lo60Jc",
-      "youtube_url": "https://youtube.com/shorts/dhZc9Lo60Jc",
-      "publish_errors": []
+      "qa_passed": false,
+      "published": false
     },
     {
-      "video_id": "2026-12-23_v4",
+      "video_id": "2026-12-24_v4",
       "slot_index": 4,
       "slot_time": "17:57",
-      "genre": "Hidden Tech & Science Truths",
-      "topic": "jumanji open world",
-      "hook_style": "Curiosity opener under 8 words",
+      "genre": "Digital AI Psychology Trick",
+      "topic": "Sirf 3‑second ka ‘AI Mirror’ se aapka confidence boost – kaise?",
+      "hook_style": "challenge‑prompt (\"3 sec confidence boost!\")",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }

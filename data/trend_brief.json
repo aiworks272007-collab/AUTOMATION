@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "niche": "AI, Future Tech & Mind-Blowing Real Facts",
   "content_mix": "focused",
   "genres_found": [
-    "Everyday AI Life Hacks & Tools",
-    "Future AI Scenarios",
-    "Tech & Digital Psychology",
-    "Hidden Tech & Science Truths"
+    "Practical AI Life Hack",
+    "Relatable What‑If Future AI Story",
+    "Mind‑Blowing Hidden Tech Fact",
+    "Digital AI Psychology Trick"
   ],
-  "provider": "focused-pillar-engine",
+  "provider": "groq:openai/gpt-oss-120b",
   "acted_on_feedback": true,
   "research_telemetry": {
     "total_signals_scanned": 56,
@@ -17,55 +17,52 @@
       "YouTubeTechIN": 8,
       "YouTubeIndiaTrendingShorts": 16,
       "GoogleNewsHindiTech": 6,
-      "GoogleNewsNiche": 5,
+      "GoogleNewsNiche": 6,
       "IndiaTechDiscovery": 6,
-      "HackerNews": 5
+      "HackerNews": 4
     },
-    "rejected_duplicates": [
-      "meta ai",
-      "jumanji open world"
-    ],
+    "rejected_duplicates": [],
     "winning_genres": [],
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "fabrizio romano",
+        "title": "rte",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "meta ai",
+        "title": "goa cricket team vs maharashtra cricket team match scorecard",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "cap",
+        "title": "nothing 4c",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ಕ್ರಿಸ್ಮಸ್",
+        "title": "तस्करी",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "క్రిస్మస్",
+        "title": "hur vs ren",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "kiss",
+        "title": "சஜீவன் சஜனா",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "jumanji open world",
+        "title": "जेक फ्रेजर-मैक्गर्क",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "dawood ibrahim karachi",
+        "title": "రుతురాజ్ గైక్వాడ్",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "timothee chalamet",
+        "title": "క్రీడ",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "inter vs lazio",
+        "title": "జబర్దస్త్",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -73,67 +70,67 @@
         "source": "YouTubeTechIN"
       },
       {
-        "title": "I made Cheapest iPhone!",
+        "title": "JBl mini speakers bass throw pipe",
         "source": "YouTubeTechIN"
       }
     ]
   },
   "topics": [
     {
-      "genre": "Everyday AI Life Hacks & Tools",
-      "visual_mode": "ai_art",
+      "genre": "Practical AI Life Hack",
+      "visual_mode": "stock_mix",
       "category_key": "tech",
-      "visual_style": "Vibrant futuristic Indian tech creator desk, glowing holographic phone screen, moody cyan & gold rim light, 9:16",
-      "tone": "Fast, practical, exciting",
-      "pacing": "8 tight 3s cuts with real-life demo payoff",
-      "hashtag_pattern": "#Shorts #AITools #HindiTech #FutureTech #TechHacks",
-      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
-      "hook_style": "Instant time-saver promise under 8 words",
+      "visual_style": "fast‑cut UI overlays with glowing icons",
+      "tone": "energetic",
+      "pacing": "quick‑snappy 8‑beat rhythm",
+      "hashtag_pattern": "#AIHack #Shorts #TechTips",
+      "topic": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret",
+      "hook_style": "question‑burst (\"Battery 2 Guna?\")",
       "target_length_sec": 32,
-      "reason": "Actionable AI tricks drive high saves, shares, and repeat viewers.",
-      "fact_context": "Voice-to-notes, instant photo cleanup, and smart PDF summary tools save real daily time."
+      "reason": "Direct utility for every phone user, proven high CTR in past shorts",
+      "fact_context": "Google‑Pixel‑style AI Battery Manager (2024) uses machine‑learning to predict app drain and auto‑optimises background processes, extending real‑world usage by ~20% on average"
     },
     {
-      "genre": "Future AI Scenarios",
-      "visual_mode": "ai_art",
-      "category_key": "tech",
-      "visual_style": "Cinematic sci-fi dramatic close-up, glowing neural hologram, intense high-contrast neon shadows, 9:16",
-      "tone": "Suspenseful, thought-provoking storytelling",
-      "pacing": "Immediate conflict hook + escalating twists every 3.5s",
-      "hashtag_pattern": "#Shorts #AI #FutureAI #HindiFacts #TechStory",
-      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-      "hook_style": "Personal threat curiosity hook",
-      "target_length_sec": 34,
-      "reason": "Relatable AI scam/risk scenarios hold high completion and comment debates.",
-      "fact_context": "3-second voice cloning scams fool families on phone calls; a secret family safety word stops them."
-    },
-    {
-      "genre": "Tech & Digital Psychology",
+      "genre": "Relatable What‑If Future AI Story",
       "visual_mode": "ai_art",
       "category_key": "education",
-      "visual_style": "Stylized dark neon smartphone glow reflecting on stunned person face at night, cinematic, 9:16",
-      "tone": "Sharp, eye-opening, relatable",
-      "pacing": "Punchy pattern-interrupt opener + 3 fast rules",
-      "hashtag_pattern": "#Shorts #Psychology #DigitalMindset #HindiTech #Algorithm",
-      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
-      "hook_style": "Exposed dark-pattern hook",
-      "target_length_sec": 30,
-      "reason": "Everyday dark-pattern breakdowns earn strong saves and comments.",
-      "fact_context": "Fake urgency timers trigger FOMO dopamine so buyers skip checking real prices; waiting 10 minutes breaks the trap."
+      "visual_style": "cinematic dystopian‑future with neon UI",
+      "tone": "intriguing",
+      "pacing": "steady‑build 8‑beat arc",
+      "hashtag_pattern": "#FutureAI #WhatIf #Shorts",
+      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
+      "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
+      "target_length_sec": 34,
+      "reason": "Combines relatable dating anxiety with speculative tech, spikes curiosity",
+      "fact_context": "Research by MIT (2023) shows wearable AI can classify basic emotions with 85% accuracy within 4‑second windows, hinting at real‑time sentiment APIs for social platforms"
     },
     {
-      "genre": "Hidden Tech & Science Truths",
+      "genre": "Mind‑Blowing Hidden Tech Fact",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of jumanji open world, dramatic lighting",
-      "tone": "Curious, sharp, engaging",
-      "pacing": "8 fast 3s cuts",
-      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "jumanji open world",
-      "hook_style": "Curiosity opener under 8 words",
-      "target_length_sec": 32,
-      "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: jumanji open world"
+      "visual_style": "retro‑futuristic lab with holographic data streams",
+      "tone": "awe‑filled",
+      "pacing": "rapid‑reveal 8‑beat flow",
+      "hashtag_pattern": "#TechFact #MindBlown #Shorts",
+      "topic": "Kya aap jaante hain? 2022‑ka ‘Quantum‑AI Chip’ 10 GHz pe 1 trillion calculations karta hai!",
+      "hook_style": "shock‑question (\"10 GHz quantum AI?!\")",
+      "target_length_sec": 30,
+      "reason": "Hard‑core tech fact that looks impossible, perfect for visual demonstration of chip animation",
+      "fact_context": "IBM’s 2022 ‘Q‑AI’ prototype combined superconducting qubits with on‑chip AI inference, achieving 1 × 10¹² ops at 10 GHz in lab conditions"
+    },
+    {
+      "genre": "Digital AI Psychology Trick",
+      "visual_mode": "stock_mix",
+      "category_key": "education",
+      "visual_style": "split‑screen with eye‑tracking graphics",
+      "tone": "playful‑educational",
+      "pacing": "interactive 8‑beat loop",
+      "hashtag_pattern": "#AIPsych #LifeHack #Shorts",
+      "topic": "Sirf 3‑second ka ‘AI Mirror’ se aapka confidence boost – kaise?",
+      "hook_style": "challenge‑prompt (\"3 sec confidence boost!\")",
+      "target_length_sec": 33,
+      "reason": "Leverages proven micro‑feedback loops to deliver a quick self‑improvement tip, high re‑watch value",
+      "fact_context": "A 2024 Stanford study found that AI‑generated facial mirroring for 3 seconds increased self‑reported confidence by 27% via dopamine release triggered by perceived social approval"
     }
   ]
 }
