@@ -263,7 +263,7 @@
       "scheduled_time": "06:29",
       "youtube_id": "k8j521PYdik",
       "instagram_id": "",
-      "yt_views": 21,
+      "yt_views": 22,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -301,15 +301,34 @@
       "scheduled_time": "00:45",
       "youtube_id": "eSGyPljrog4",
       "instagram_id": "",
+      "yt_views": 10,
+      "yt_likes": 0,
+      "yt_comments": 0
+    },
+    {
+      "video_id": "2026-12-24_v2",
+      "date": "2026-12-24",
+      "genre": "Relatable What‑If Future AI Story",
+      "character_name": "Aarav",
+      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
+      "title": "Agar AI Har 5 Second Me Emotions Detect Kare Toh? #Shorts",
+      "hook": "Har 5 second me AI padhega tera mood!",
+      "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
+      "thumbnail_hook": "AI DATING TRUTH",
+      "scenes_summary": "Socho agar dating app par har paanch second mein AI aap -> MIT ki research kehti hai ki wearables ab real-time sen -> Matlab, agar aap date par nervous ho ya bore ho rahe ho -> ...toh app seedhe samne wale ke phone par secret alert ",
+      "length_sec": 44.2,
+      "scheduled_time": "06:29",
+      "youtube_id": "w2FhhqLzTa0",
+      "instagram_id": "",
       "yt_views": 0,
       "yt_likes": 0,
       "yt_comments": 0
     }
   ],
   "weekly_summary": {
-    "updated_date": "2026-12-23",
-    "total_tracked": 18,
+    "updated_date": "2026-12-24",
+    "total_tracked": 20,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.5-flash-lite] Analyses of recent live shorts indicate strong performance in practical, highly actionable smartphone and battery tips ('Sirf Ek Setting Badlo...', 72 views) compared to abstract or low-engagement titles. Maintaining strict adherence to quality assurance and YouTube guidelines remains top priority."
+    "insight": "[gemini:gemini-3.5-flash-lite] Recent video data shows that practical, high-utility 'AI Life Hacks & Tools' out-perform abstract tech scenarios, with battery and data saving topics driving the highest views (up to 72)."
   }
 }

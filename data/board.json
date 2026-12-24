@@ -255,6 +255,78 @@
       "text": "YouTube=https://youtube.com/shorts/eSGyPljrog4, Instagram=skipped",
       "video_id": "2026-12-24_v1",
       "timestamp": "2026-12-24T14:15:19+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 19 live YT videos (imported 0 channel uploads). Avg views=25.3. Winners=['discovering'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-24T21:46:19+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-24_v2 (gemini:gemini-3.5-flash-lite, critic=4/10, scenes=8): 'Har 5 second me AI padhega tera mood!'.",
+      "video_id": "2026-12-24_v2",
+      "timestamp": "2026-12-24T21:46:28+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-24_v2: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=102, thumb=2026-12-24_v2_thumb.jpg.",
+      "video_id": "2026-12-24_v2",
+      "timestamp": "2026-12-24T21:56:08+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-24_v2 (44.2s, WordBoundary captions + SFX; Assets ready for 2026-12-24_v2: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-24_v2",
+      "timestamp": "2026-12-24T21:56:46+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-24_v2 (44.2s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-24_v2",
+      "timestamp": "2026-12-24T21:56:46+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/w2FhhqLzTa0, Instagram=skipped",
+      "video_id": "2026-12-24_v2",
+      "timestamp": "2026-12-24T21:57:48+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 5 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-24T21:57:48+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Test concise, hyper-specific action hooks under 6 words focused entirely on immediate utility or phone optimization to boost initial retention.",
+      "video_id": "",
+      "timestamp": "2026-12-24T21:57:54+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-24): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 9. Growth note: [gemini:gemini-3.5-flash-lite] Recent video data shows that practical, high-utility 'AI Life Hacks & Tools' out-perform abstract tech scenarios, with battery and data saving topics driving the highest views (up to 72).",
+      "video_id": "",
+      "timestamp": "2026-12-24T21:57:54+05:30"
     }
   ]
 }

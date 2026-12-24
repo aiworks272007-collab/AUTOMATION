@@ -72,8 +72,59 @@
       "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
       "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "title": "Agar AI Har 5 Second Me Emotions Detect Kare Toh? #Shorts",
+      "character_name": "Aarav",
+      "hook": "Har 5 second me AI padhega tera mood!",
+      "critic_score": 4,
+      "duration_sec": 44.2,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "AI READS YOUR MOOD",
+          "visual": "Close up of person holding smartphone with glowing neon dating pr"
+        },
+        {
+          "caption": "MIT RESEARCH SAYS YES",
+          "visual": "Futuristic smartwatch glowing with biometric graph lines and emot"
+        },
+        {
+          "caption": "NERVOUS ON DATES",
+          "visual": "Anxious person looking at phone screen in a dimly lit futuristic "
+        },
+        {
+          "caption": "SECRET ALERTS SENT",
+          "visual": "Phone screen popping up a red warning alert saying mood detected "
+        },
+        {
+          "caption": "NO MORE FAKE CHATS",
+          "visual": "Digital glitch effect wiping out fake text message bubbles on a n"
+        },
+        {
+          "caption": "AI KNOWS INNER FEELINGS",
+          "visual": "Human face overlaid with glowing wireframe data points and real-t"
+        },
+        {
+          "caption": "ROMANCE OR ROBOTIC?",
+          "visual": "Split screen showing a romantic neon skyline and a cold robotic h"
+        },
+        {
+          "caption": "COMMENT YOUR OPINION",
+          "visual": "Glowing neon comment icon pulsing on top of a futuristic digital "
+        }
+      ],
+      "video_file": "data/work/2026-12-24_v2/2026-12-24_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-24_v2/2026-12-24_v2_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "w2FhhqLzTa0",
+      "youtube_url": "https://youtube.com/shorts/w2FhhqLzTa0",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-24_v3",
@@ -98,5 +149,5 @@
       "published": false
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }
