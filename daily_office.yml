@@ -1,0 +1,159 @@
+name: AI Shorts & Reels Office (Daily Schedule)
+
+on:
+  schedule:
+    # Wakes every 30 minutes across India daytime + evening cushion (08:00-21:29 IST = 02:30-15:59 UTC)
+    - cron: "*/30 2-15 * * *"
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Run all slots now regardless of clock time (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: shorts-office-tick
+  cancel-in-progress: false
+
+jobs:
+  office-tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Hindi (Devanagari) fonts for captions & thumbnails
+        run: |
+          sudo apt-get update -y
+          # One package per call: a single unknown package name must not cancel the others.
+          for p in fonts-noto-core fonts-freefont-ttf fonts-lohit-deva; do
+            sudo apt-get install -y "$p" || echo "[FONT] package $p not available, skipping"
+          done
+          fc-cache -f
+          # The video code checks this path first, so make sure a Hindi-capable font is there.
+          TARGET=/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf
+          pick() { fc-list :lang=hi file family style | grep -v -i -E "unifont|italic|oblique" | grep -i -E "$1" | head -1 | cut -d: -f1; }
+          if [ ! -f "$TARGET" ]; then
+            SRC="$(pick 'Devanagari.*Bold')"
+            [ -z "$SRC" ] && SRC="$(pick 'Bold')"
+            [ -z "$SRC" ] && SRC="$(fc-list :lang=hi file | grep -v -i unifont | head -1 | cut -d: -f1)"
+            if [ -n "$SRC" ]; then
+              sudo mkdir -p "$(dirname "$TARGET")" && sudo cp "$SRC" "$TARGET"
+              echo "[FONT] Hindi font ready: $SRC -> $TARGET"
+            else
+              echo "[FONT] WARNING: no Hindi font found on this runner"
+            fi
+          else
+            echo "[FONT] Hindi font already present: $TARGET"
+          fi
+          fc-cache -f
+
+      - name: Install Python dependencies
+        run: |
+          if [ -f "requirements.txt" ]; then
+            pip install -r requirements.txt
+          elif [ -f "ai-shorts-office/requirements.txt" ]; then
+            pip install -r ai-shorts-office/requirements.txt
+          else
+            REQ_FILE=$(find . -maxdepth 3 -name "requirements.txt" | head -n 1)
+            if [ -n "$REQ_FILE" ]; then
+              pip install -r "$REQ_FILE"
+            else
+              echo "requirements.txt not found anywhere in repository!"
+              exit 1
+            fi
+          fi
+
+      - name: Run Office Manager Tick
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          PRIVATE_BRAIN_REPO: ${{ secrets.PRIVATE_BRAIN_REPO }}
+          PRIVATE_BRAIN_TOKEN: ${{ secrets.PRIVATE_BRAIN_TOKEN }}
+          OFFICE_NICHE: ${{ vars.OFFICE_NICHE }}
+          OFFICE_LANGUAGE: ${{ vars.OFFICE_LANGUAGE }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+        run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+
+          if [ "${{ github.event.inputs.force_all }}" = "true" ]; then
+            python -m src.manager --force-all
+          else
+            python -m src.manager
+          fi
+
+      - name: Upload Video, Thumbnail & Run Log Artifacts (7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: office-run-${{ github.run_number }}
+          path: |
+            data/runs/*.json
+            data/work/*/*_final.mp4
+            data/work/*/*_thumb.jpg
+            */data/runs/*.json
+            */data/work/*/*_final.mp4
+            */data/work/*/*_thumb.jpg
+          retention-days: 7
+
+      - name: Secret Scan Before Commit
+        run: |
+          if [ -d "ai-shorts-office/src" ]; then
+            cd ai-shorts-office
+          elif [ ! -d "src" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cd "$(dirname "$SRC_DIR")"
+            fi
+          fi
+          python -m src.secret_scan
+
+      - name: Commit Updated State & Dashboard Data
+        if: always()
+        run: |
+          git config user.name "AI-Office-Manager"
+          git config user.email "actions@users.noreply.github.com"
+          # Stage only folders that really exist. (A missing path makes `git add` abort and stage NOTHING.)
+          for d in data ai-shorts-office/data; do
+            if [ -d "$d" ]; then git add -A "$d"; fi
+          done
+          git commit -m "Update office state & daily run logs [skip ci]" || { echo "Nothing new to save."; exit 0; }
+          for attempt in 1 2 3 4; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            if git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then exit 0; fi
+            echo "push attempt $attempt failed, retrying..."; sleep $((attempt * 5))
+          done
+          echo "ERROR: could not push state after 4 attempts"; exit 1
