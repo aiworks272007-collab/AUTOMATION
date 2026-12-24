@@ -36,7 +36,27 @@ jobs:
       - name: Install Hindi (Devanagari) fonts for captions & thumbnails
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y fonts-noto-core fonts-lohit-deva || sudo apt-get install -y fonts-noto-core
+          # One package per call: a single unknown package name must not cancel the others.
+          for p in fonts-noto-core fonts-freefont-ttf fonts-lohit-deva; do
+            sudo apt-get install -y "$p" || echo "[FONT] package $p not available, skipping"
+          done
+          fc-cache -f
+          # The video code checks this path first, so make sure a Hindi-capable font is there.
+          TARGET=/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf
+          pick() { fc-list :lang=hi file family style | grep -v -i -E "unifont|italic|oblique" | grep -i -E "$1" | head -1 | cut -d: -f1; }
+          if [ ! -f "$TARGET" ]; then
+            SRC="$(pick 'Devanagari.*Bold')"
+            [ -z "$SRC" ] && SRC="$(pick 'Bold')"
+            [ -z "$SRC" ] && SRC="$(fc-list :lang=hi file | grep -v -i unifont | head -1 | cut -d: -f1)"
+            if [ -n "$SRC" ]; then
+              sudo mkdir -p "$(dirname "$TARGET")" && sudo cp "$SRC" "$TARGET"
+              echo "[FONT] Hindi font ready: $SRC -> $TARGET"
+            else
+              echo "[FONT] WARNING: no Hindi font found on this runner"
+            fi
+          else
+            echo "[FONT] Hindi font already present: $TARGET"
+          fi
           fc-cache -f
 
       - name: Install Python dependencies
