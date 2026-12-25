@@ -4,10 +4,10 @@
       "date": "2026-12-25",
       "planned": 4,
       "videos_rendered": 1,
-      "qa_passed": 1,
-      "published": 1,
+      "qa_passed": 2,
+      "published": 2,
       "dry_run": false,
-      "summary": "In progress at 14:19 IST."
+      "summary": "Daily office summary (2026-12-25): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 6. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams."
     },
     {
       "date": "2026-12-24",

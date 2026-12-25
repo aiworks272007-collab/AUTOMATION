@@ -1,12 +1,12 @@
 {
   "date": "2026-12-25",
-  "updated_at": "2026-12-25T14:31:58+05:30",
+  "updated_at": "2026-12-25T22:06:29+05:30",
   "dry_run": false,
   "videos_planned": 4,
   "videos_rendered": 1,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 14:19 IST.",
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "Daily office summary (2026-12-25): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 6. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams.",
   "videos": [
     {
       "video_id": "2026-12-25_v1",
@@ -28,17 +28,17 @@
       "video_id": "2026-12-25_v2",
       "slot_time": "06:29",
       "genre": "Hidden Tech & Science Truths",
-      "character_name": "",
+      "character_name": "Narrator",
       "topic": "JBl mini speakers bass throw pipe",
-      "title": "",
-      "critic_score": 0,
-      "qa_passed": false,
+      "title": "Chhote JBL Speaker Ka Ye Secret Bass Trick! #Shorts",
+      "critic_score": 7,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/SKx5q-h7Pd0",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2026-12-25_v2/2026-12-25_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-25_v2/2026-12-25_v2_thumb.jpg"
     },
     {
       "video_id": "2026-12-25_v3",

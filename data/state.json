@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T14:31:58+05:30",
+  "updated_at": "2026-12-25T22:06:29+05:30",
   "alerts": [],
   "agents": {
     "manager": {
@@ -8,9 +8,9 @@
       "role": "Boss of the office",
       "status": "done",
       "last_task": "Coordinated 2026-12-25 office",
-      "time_taken_sec": 763.2,
-      "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
-      "updated_at": "2026-12-25T14:31:58+05:30"
+      "time_taken_sec": 736.3,
+      "message": "Run summary: topics 4, scripts 2, videos rendered 1, QA passed 2, published 2 (dry_run off)",
+      "updated_at": "2026-12-25T22:06:29+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -27,10 +27,10 @@
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-25_v1 (groq:openai/gpt-oss-120b)",
-      "time_taken_sec": 8.8,
-      "message": "8 micro-beats · Critic 6/10 · Hook: IPL ya PSL, kaun dega zyada paisa?",
-      "updated_at": "2026-12-25T14:19:44+05:30"
+      "last_task": "Scripted 2026-12-25_v2 (gemini:gemini-3.5-flash-lite)",
+      "time_taken_sec": 7.5,
+      "message": "8 micro-beats · Critic 7/10 · Hook: Itne chhote JBL speaker me itna heavy bass ka",
+      "updated_at": "2026-12-25T21:54:21+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -38,49 +38,49 @@
       "role": "FLUX art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 637.7,
-      "message": "Visuals: pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-25T14:30:22+05:30"
+      "time_taken_sec": 622.5,
+      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
+      "updated_at": "2026-12-25T22:04:43+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-25_v1",
-      "time_taken_sec": 33.1,
-      "message": "Rendered crisp 1080x1920 30FPS (58.6s) with synced captions & SFX.",
-      "updated_at": "2026-12-25T14:30:55+05:30"
+      "last_task": "Edited 2026-12-25_v2",
+      "time_taken_sec": 36.5,
+      "message": "Rendered crisp 1080x1920 30FPS (42.5s) with synced captions & SFX.",
+      "updated_at": "2026-12-25T22:05:20+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-25_v1",
+      "last_task": "QA passed 2026-12-25_v2",
       "time_taken_sec": 0.0,
-      "message": "Approved (58.7s, 1080x1920, 8 beats).",
-      "updated_at": "2026-12-25T14:30:55+05:30"
+      "message": "Approved (42.6s, 1080x1920, 8 beats).",
+      "updated_at": "2026-12-25T22:05:20+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
       "status": "done",
-      "last_task": "Published 2026-12-25_v1",
+      "last_task": "Published 2026-12-25_v2",
       "time_taken_sec": 62.7,
-      "message": "YouTube=https://youtube.com/shorts/o72XxkkNzvI, Instagram=skipped",
-      "updated_at": "2026-12-25T14:31:58+05:30"
+      "message": "YouTube=https://youtube.com/shorts/SKx5q-h7Pd0, Instagram=skipped",
+      "updated_at": "2026-12-25T22:06:22+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
       "name": "Employee 7: Improvement Agent",
       "role": "Auto-syncs channel views & teaches brain",
       "status": "done",
-      "last_task": "Pre-run Brain synced",
-      "time_taken_sec": 0.2,
-      "message": "Tracked 20 live Shorts (imported 0, avg 25 views).",
-      "updated_at": "2026-12-25T14:19:16+05:30"
+      "last_task": "Updated playbook & smart schedule",
+      "time_taken_sec": 5.8,
+      "message": "[gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams.",
+      "updated_at": "2026-12-25T22:06:29+05:30"
     }
   },
   "upload_counter_24h": {
@@ -88,13 +88,13 @@
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-25T14:31:58+05:30"
+    "updated_at": "2026-12-25T22:06:29+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-25T14:31:58+05:30",
+    "time": "2026-12-25T22:06:29+05:30",
     "videos_made": 1,
-    "published": 1,
+    "published": 2,
     "dry_run": false,
-    "summary": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)"
+    "summary": "Run summary: topics 4, scripts 2, videos rendered 1, QA passed 2, published 2 (dry_run off)"
   }
 }

@@ -71,8 +71,59 @@
       "topic": "JBl mini speakers bass throw pipe",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "title": "Chhote JBL Speaker Ka Ye Secret Bass Trick! #Shorts",
+      "character_name": "Narrator",
+      "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
+      "critic_score": 7,
+      "duration_sec": 42.6,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "HEAVY BASS KAISE?",
+          "visual": "Macro futuristic shot of a tiny vibrant JBL mini speaker with glo"
+        },
+        {
+          "caption": "SIRF BADE SPEAKERS?",
+          "visual": "Side by side comparison of a giant DJ speaker and a tiny palm-siz"
+        },
+        {
+          "caption": "ACOUSTIC PIPE",
+          "visual": "X-ray transparent 3D render showing internal mini bass pipe struc"
+        },
+        {
+          "caption": "AIR PRESSURE",
+          "visual": "Futuristic animation of air molecules being pushed through a tigh"
+        },
+        {
+          "caption": "FREQUENCIES DOUBLE",
+          "visual": "Glowing sound waves expanding and multiplying as they exit a spea"
+        },
+        {
+          "caption": "DEEWAR KE PAAS",
+          "visual": "A mini speaker placed right against a rough concrete wall with di"
+        },
+        {
+          "caption": "BASS KHARAB",
+          "visual": "Red warning error glowing over a distorted sound wave graphic on "
+        },
+        {
+          "caption": "THODA GAP RAKHO",
+          "visual": "Clean sleek mini speaker placed properly on a wooden desk with am"
+        }
+      ],
+      "video_file": "data/work/2026-12-25_v2/2026-12-25_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-25_v2/2026-12-25_v2_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "SKx5q-h7Pd0",
+      "youtube_url": "https://youtube.com/shorts/SKx5q-h7Pd0",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-25_v3",
@@ -97,5 +148,5 @@
       "published": false
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

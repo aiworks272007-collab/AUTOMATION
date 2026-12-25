@@ -391,6 +391,78 @@
       "text": "YouTube=https://youtube.com/shorts/o72XxkkNzvI, Instagram=skipped",
       "video_id": "2026-12-25_v1",
       "timestamp": "2026-12-25T14:31:58+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 21 live YT videos (imported 0 channel uploads). Avg views=25.0. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-25T21:54:13+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-25_v2 (gemini:gemini-3.5-flash-lite, critic=7/10, scenes=8): 'Itne chhote JBL speaker me itna heavy bass ka'.",
+      "video_id": "2026-12-25_v2",
+      "timestamp": "2026-12-25T21:54:21+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-25_v2: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=89, thumb=2026-12-25_v2_thumb.jpg.",
+      "video_id": "2026-12-25_v2",
+      "timestamp": "2026-12-25T22:04:43+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-25_v2 (42.5s, WordBoundary captions + SFX; Assets ready for 2026-12-25_v2: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-25_v2",
+      "timestamp": "2026-12-25T22:05:20+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-25_v2 (42.6s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-25_v2",
+      "timestamp": "2026-12-25T22:05:20+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/SKx5q-h7Pd0, Instagram=skipped",
+      "video_id": "2026-12-25_v2",
+      "timestamp": "2026-12-25T22:06:22+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 5 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-25T22:06:23+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Shift focus exclusively to 'AI Life Hacks' and 'Future AI Scenarios'. Discontinue 'Hidden Tech Truths' as they are currently yielding zero views. Ensure all hooks are under 8 words and promise an immediate benefit or warning.",
+      "video_id": "",
+      "timestamp": "2026-12-25T22:06:29+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-25): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 6. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams.",
+      "video_id": "",
+      "timestamp": "2026-12-25T22:06:29+05:30"
     }
   ]
 }

@@ -131,7 +131,7 @@
       "length_sec": 35,
       "scheduled_time": "12:30",
       "youtube_id": "O1dQEhufwI8",
-      "yt_views": 2,
+      "yt_views": 3,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -339,15 +339,34 @@
       "scheduled_time": "00:45",
       "youtube_id": "o72XxkkNzvI",
       "instagram_id": "",
+      "yt_views": 6,
+      "yt_likes": 0,
+      "yt_comments": 0
+    },
+    {
+      "video_id": "2026-12-25_v2",
+      "date": "2026-12-25",
+      "genre": "Hidden Tech & Science Truths",
+      "character_name": "Narrator",
+      "topic": "JBl mini speakers bass throw pipe",
+      "title": "Chhote JBL Speaker Ka Ye Secret Bass Trick! #Shorts",
+      "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
+      "hook_style": "Curiosity opener under 8 words",
+      "thumbnail_hook": "JBL SECRET BASS",
+      "scenes_summary": "Itne chhote JBL speaker me itna heavy bass kaise? -> Agar aapko lagta hai ki bass sirf bade speakers se aata -> Asal me, iske andar ek chhota sa acoustic pipe hota hai -> Yeh bass reflex port air pressure ko compress karta hai",
+      "length_sec": 42.6,
+      "scheduled_time": "06:29",
+      "youtube_id": "SKx5q-h7Pd0",
+      "instagram_id": "",
       "yt_views": 0,
       "yt_likes": 0,
       "yt_comments": 0
     }
   ],
   "weekly_summary": {
-    "updated_date": "2026-12-24",
-    "total_tracked": 20,
+    "updated_date": "2026-12-25",
+    "total_tracked": 22,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.5-flash-lite] Recent video data shows that practical, high-utility 'AI Life Hacks & Tools' out-perform abstract tech scenarios, with battery and data saving topics driving the highest views (up to 72)."
+    "insight": "[gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams."
   }
 }

@@ -1,8 +1,8 @@
 {
   "date": "2026-12-25",
   "counts": {
-    "gemini": 1,
-    "groq": 3,
+    "gemini": 3,
+    "groq": 4,
     "openrouter": 0
   }
 }
