@@ -22,6 +22,29 @@
       "instagram_id": "17922990111558639",
       "instagram_url": "https://www.instagram.com/reel/17922990111558639/",
       "dry_run": false
+    },
+    {
+      "date": "2026-12-25",
+      "published_at": "2026-12-25T16:31:28+05:30",
+      "niche": "ai_tech_explained",
+      "topic": "AI math breakthroughs raise fears of cracking encryption",
+      "edit_skill": "hype_pop_captions",
+      "hook_caption": "Wait, your passwords aren't safe?",
+      "hashtags": [
+        "#technews",
+        "#artificialintelligence",
+        "#cybersecurity",
+        "#genztok",
+        "#techhacks",
+        "#futuretech",
+        "#staysafe",
+        "#AITech"
+      ],
+      "clip_id": "ig_ai_tech_explained_20261225_162836_c1",
+      "source_id": "orig_ai_math_breakthroughs_raise_fears_of_cracking_en",
+      "instagram_id": "18141973780659588",
+      "instagram_url": "https://www.instagram.com/reel/18141973780659588/",
+      "dry_run": false
     }
   ]
 }
