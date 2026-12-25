@@ -327,6 +327,70 @@
       "text": "Daily office summary (2026-12-24): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 9. Growth note: [gemini:gemini-3.5-flash-lite] Recent video data shows that practical, high-utility 'AI Life Hacks & Tools' out-perform abstract tech scenarios, with battery and data saving topics driving the highest views (up to 72).",
       "video_id": "",
       "timestamp": "2026-12-24T21:57:54+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 20 live YT videos (imported 0 channel uploads). Avg views=24.6. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-25T14:19:16+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "4 focused topics ready (focused-pillar-engine): ['ipl vs psl big offers', 'JBl mini speakers bass throw pipe', 'Ena pa ivlo kaasu ?📸vivo x 500 pro ', 'THESE ₹10 STICKERS ARE INSANE! #tec'].",
+      "video_id": "",
+      "timestamp": "2026-12-25T14:19:36+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Today's focused plan (2026-12-25): 4 videos at ['00:45', '06:29', '12:13', '17:57'] IST.",
+      "video_id": "",
+      "timestamp": "2026-12-25T14:19:36+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-25_v1 (groq:openai/gpt-oss-120b, critic=6/10, scenes=8): 'IPL ya PSL, kaun dega zyada paisa?'.",
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:19:44+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-25_v1: visuals=['pixabay-video'], WordBoundary cues=135, thumb=2026-12-25_v1_thumb.jpg.",
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:30:22+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-25_v1 (58.6s, WordBoundary captions + SFX; Assets ready for 2026-12-25_v1: visuals=['pixabay-video'], WordBoundar). Verify quality.",
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:30:55+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-25_v1 (58.7s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:30:55+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/o72XxkkNzvI, Instagram=skipped",
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:31:58+05:30"
     }
   ]
 }

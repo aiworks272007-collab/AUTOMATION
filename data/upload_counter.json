@@ -1,20 +1,6 @@
 {
   "uploads": [
     {
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T02:04:45+05:30",
-      "youtube_id": "2uPXzuKMNmg",
-      "instagram_id": "",
-      "summary": "YT=True, IG=False"
-    },
-    {
-      "video_id": "2026-12-23_v2",
-      "timestamp": "2026-12-23T14:16:23+05:30",
-      "youtube_id": "k8j521PYdik",
-      "instagram_id": "",
-      "summary": "YT=True, IG=False"
-    },
-    {
       "video_id": "2026-12-23_v3",
       "timestamp": "2026-12-23T22:09:51+05:30",
       "youtube_id": "dhZc9Lo60Jc",
@@ -32,6 +18,13 @@
       "video_id": "2026-12-24_v2",
       "timestamp": "2026-12-24T21:57:48+05:30",
       "youtube_id": "w2FhhqLzTa0",
+      "instagram_id": "",
+      "summary": "YT=True, IG=False"
+    },
+    {
+      "video_id": "2026-12-25_v1",
+      "timestamp": "2026-12-25T14:31:58+05:30",
+      "youtube_id": "o72XxkkNzvI",
       "instagram_id": "",
       "summary": "YT=True, IG=False"
     }

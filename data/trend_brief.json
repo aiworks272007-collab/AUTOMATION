@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "niche": "AI, Future Tech & Mind-Blowing Real Facts",
   "content_mix": "focused",
   "genres_found": [
-    "Practical AI Life Hack",
-    "Relatable What‑If Future AI Story",
-    "Mind‑Blowing Hidden Tech Fact",
-    "Digital AI Psychology Trick"
+    "Hidden Tech & Science Truths",
+    "Hidden Tech & Science Truths",
+    "Hidden Tech & Science Truths",
+    "Hidden Tech & Science Truths"
   ],
-  "provider": "groq:openai/gpt-oss-120b",
+  "provider": "focused-pillar-engine",
   "acted_on_feedback": true,
   "research_telemetry": {
     "total_signals_scanned": 56,
@@ -17,44 +17,39 @@
       "YouTubeTechIN": 8,
       "YouTubeIndiaTrendingShorts": 16,
       "GoogleNewsHindiTech": 6,
-      "GoogleNewsNiche": 6,
+      "GoogleNewsNiche": 5,
       "IndiaTechDiscovery": 6,
-      "HackerNews": 4
+      "HackerNews": 5
     },
-    "rejected_duplicates": [],
-    "winning_genres": [],
+    "rejected_duplicates": [
+      "ipl vs psl big offers",
+      "JBl mini speakers bass throw pipe",
+      "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+      "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology"
+    ],
+    "winning_genres": [
+      "AI Life Hacks & Tools"
+    ],
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "rte",
+        "title": "রান",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "goa cricket team vs maharashtra cricket team match scorecard",
+        "title": "ಭವಿಷ್ಯ",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "nothing 4c",
+        "title": "പാകിസ്ഥാന്",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "तस्करी",
+        "title": "লটারি রেজাল্ট",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "hur vs ren",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "சஜீவன் சஜனா",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "जेक फ्रेजर-मैक्गर्क",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "రుతురాజ్ గైక్వాడ్",
+        "title": "मिशेल मार्श",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -62,75 +57,87 @@
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "జబర్దస్త్",
+        "title": "ipl vs psl big offers",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
-        "source": "YouTubeTechIN"
+        "title": "बॉक्सिंग डे टेस्ट",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "ಚಿನ್ನದ ಬೆಲೆ",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "அஜித் குமார்",
+        "source": "GoogleTrendsIndia"
       },
       {
         "title": "JBl mini speakers bass throw pipe",
+        "source": "YouTubeTechIN"
+      },
+      {
+        "title": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
         "source": "YouTubeTechIN"
       }
     ]
   },
   "topics": [
     {
-      "genre": "Practical AI Life Hack",
-      "visual_mode": "stock_mix",
+      "genre": "Hidden Tech & Science Truths",
+      "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "fast‑cut UI overlays with glowing icons",
-      "tone": "energetic",
-      "pacing": "quick‑snappy 8‑beat rhythm",
-      "hashtag_pattern": "#AIHack #Shorts #TechTips",
-      "topic": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret",
-      "hook_style": "question‑burst (\"Battery 2 Guna?\")",
+      "visual_style": "Cinematic 9:16 futuristic illustration of ipl vs psl big offers, dramatic lighting",
+      "tone": "Curious, sharp, engaging",
+      "pacing": "8 fast 3s cuts",
+      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
+      "topic": "ipl vs psl big offers",
+      "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Direct utility for every phone user, proven high CTR in past shorts",
-      "fact_context": "Google‑Pixel‑style AI Battery Manager (2024) uses machine‑learning to predict app drain and auto‑optimises background processes, extending real‑world usage by ~20% on average"
+      "reason": "Live signal from GoogleTrendsIndia",
+      "fact_context": "Trending in India today: ipl vs psl big offers"
     },
     {
-      "genre": "Relatable What‑If Future AI Story",
-      "visual_mode": "ai_art",
-      "category_key": "education",
-      "visual_style": "cinematic dystopian‑future with neon UI",
-      "tone": "intriguing",
-      "pacing": "steady‑build 8‑beat arc",
-      "hashtag_pattern": "#FutureAI #WhatIf #Shorts",
-      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
-      "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
-      "target_length_sec": 34,
-      "reason": "Combines relatable dating anxiety with speculative tech, spikes curiosity",
-      "fact_context": "Research by MIT (2023) shows wearable AI can classify basic emotions with 85% accuracy within 4‑second windows, hinting at real‑time sentiment APIs for social platforms"
-    },
-    {
-      "genre": "Mind‑Blowing Hidden Tech Fact",
+      "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "retro‑futuristic lab with holographic data streams",
-      "tone": "awe‑filled",
-      "pacing": "rapid‑reveal 8‑beat flow",
-      "hashtag_pattern": "#TechFact #MindBlown #Shorts",
-      "topic": "Kya aap jaante hain? 2022‑ka ‘Quantum‑AI Chip’ 10 GHz pe 1 trillion calculations karta hai!",
-      "hook_style": "shock‑question (\"10 GHz quantum AI?!\")",
-      "target_length_sec": 30,
-      "reason": "Hard‑core tech fact that looks impossible, perfect for visual demonstration of chip animation",
-      "fact_context": "IBM’s 2022 ‘Q‑AI’ prototype combined superconducting qubits with on‑chip AI inference, achieving 1 × 10¹² ops at 10 GHz in lab conditions"
+      "visual_style": "Cinematic 9:16 futuristic illustration of JBl mini speakers bass throw pipe, dramatic lighting",
+      "tone": "Curious, sharp, engaging",
+      "pacing": "8 fast 3s cuts",
+      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
+      "topic": "JBl mini speakers bass throw pipe",
+      "hook_style": "Curiosity opener under 8 words",
+      "target_length_sec": 32,
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "JBl mini speakers bass throw pipe"
     },
     {
-      "genre": "Digital AI Psychology Trick",
-      "visual_mode": "stock_mix",
-      "category_key": "education",
-      "visual_style": "split‑screen with eye‑tracking graphics",
-      "tone": "playful‑educational",
-      "pacing": "interactive 8‑beat loop",
-      "hashtag_pattern": "#AIPsych #LifeHack #Shorts",
-      "topic": "Sirf 3‑second ka ‘AI Mirror’ se aapka confidence boost – kaise?",
-      "hook_style": "challenge‑prompt (\"3 sec confidence boost!\")",
-      "target_length_sec": 33,
-      "reason": "Leverages proven micro‑feedback loops to deliver a quick self‑improvement tip, high re‑watch value",
-      "fact_context": "A 2024 Stanford study found that AI‑generated facial mirroring for 3 seconds increased self‑reported confidence by 27% via dopamine release triggered by perceived social approval"
+      "genre": "Hidden Tech & Science Truths",
+      "visual_mode": "ai_art",
+      "category_key": "tech",
+      "visual_style": "Cinematic 9:16 futuristic illustration of Ena pa ivlo kaasu ?📸vivo x 500 pro max (, dramatic lighting",
+      "tone": "Curious, sharp, engaging",
+      "pacing": "8 fast 3s cuts",
+      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
+      "topic": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+      "hook_style": "Curiosity opener under 8 words",
+      "target_length_sec": 32,
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles"
+    },
+    {
+      "genre": "Hidden Tech & Science Truths",
+      "visual_mode": "ai_art",
+      "category_key": "tech",
+      "visual_style": "Cinematic 9:16 futuristic illustration of THESE ₹10 STICKERS ARE INSANE! #tech #nf, dramatic lighting",
+      "tone": "Curious, sharp, engaging",
+      "pacing": "8 fast 3s cuts",
+      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
+      "topic": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
+      "hook_style": "Curiosity opener under 8 words",
+      "target_length_sec": 32,
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology"
     }
   ]
 }

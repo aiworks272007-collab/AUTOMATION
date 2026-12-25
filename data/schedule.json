@@ -1,153 +1,101 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "dry_run": false,
   "slots": [
     {
-      "video_id": "2026-12-24_v1",
+      "video_id": "2026-12-25_v1",
       "slot_index": 1,
       "slot_time": "00:45",
-      "genre": "Practical AI Life Hack",
-      "topic": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret",
-      "hook_style": "question‑burst (\"Battery 2 Guna?\")",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "ipl vs psl big offers",
+      "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
-      "title": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret #Shorts",
+      "title": "IPL vs PSL Big Offers ka Sach #Shorts",
       "character_name": "Rohit",
-      "hook": "Ek Command, Battery Double?",
-      "critic_score": 7,
-      "duration_sec": 57.8,
+      "hook": "IPL ya PSL, kaun dega zyada paisa?",
+      "critic_score": 6,
+      "duration_sec": 58.7,
       "visual_sources": [
-        "ai-art",
         "pixabay-video"
       ],
       "scenes_preview": [
         {
-          "caption": "HOOK",
-          "visual": "Hand holding a smartphone, close-up on battery icon flashing red,"
+          "caption": "BIG QUESTION",
+          "visual": "Close-up of a flashing question mark over split cricket stadiums,"
         },
         {
-          "caption": "MORNING CHECK",
-          "visual": "Morning kitchen table, phone showing 30% battery, sunlight stream"
+          "caption": "FAN ALERTS",
+          "visual": "Young fan scrolling phone, IPL offer pop-ups exploding like firew"
         },
         {
-          "caption": "FAST USAGE",
-          "visual": "Phone screen opening a social media app, battery dropping only 2%"
+          "caption": "PSL SURPRISES",
+          "visual": "PSL logo glowing, surprise deal icons appearing around a cheering"
         },
         {
-          "caption": "HIDDEN AI",
-          "visual": "Settings menu zoom into Battery > Adaptive Battery, AI icon glowi"
+          "caption": "HUGE SPONSORSHIP",
+          "visual": "Stacks of cash flying into IPL stadium, players receiving golden "
         },
         {
-          "caption": "ENABLE AI",
-          "visual": "Finger tapping ON switches, UI highlights, animated checkmarks"
+          "caption": "TECH DEALS",
+          "visual": "Digital screens showing ad revenue numbers, contract papers with "
         },
         {
-          "caption": "PROOF",
-          "visual": "Split screen: left side normal battery drain, right side AI‑optim"
+          "caption": "BRAND AMBASSADORSHIP",
+          "visual": "Top 5 IPL team logos with brand logos attached, money flowing"
         },
         {
-          "caption": "TWIST",
-          "visual": "Pixel phone glowing, other Android phones dimmed, text ‘AI chip r"
+          "caption": "AI BIDDING",
+          "visual": "Futuristic AI interface bidding on player cards, bright neon numb"
         },
         {
-          "caption": "CALL TO ACTION",
-          "visual": "Comment bubble animation, likes count rising, call‑to‑action butt"
+          "caption": "YOUR CALL",
+          "visual": "Animated comment bubble popping, wallet opening with money, split"
         }
       ],
-      "video_file": "data/work/2026-12-24_v1/2026-12-24_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-24_v1/2026-12-24_v1_thumb.jpg",
+      "video_file": "data/work/2026-12-25_v1/2026-12-25_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-25_v1/2026-12-25_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "eSGyPljrog4",
-      "youtube_url": "https://youtube.com/shorts/eSGyPljrog4",
+      "youtube_id": "o72XxkkNzvI",
+      "youtube_url": "https://youtube.com/shorts/o72XxkkNzvI",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-24_v2",
+      "video_id": "2026-12-25_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "Relatable What‑If Future AI Story",
-      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
-      "hook_style": "twist‑statement (\"AI detects feelings every 5 sec!\")",
-      "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "title": "Agar AI Har 5 Second Me Emotions Detect Kare Toh? #Shorts",
-      "character_name": "Aarav",
-      "hook": "Har 5 second me AI padhega tera mood!",
-      "critic_score": 4,
-      "duration_sec": 44.2,
-      "visual_sources": [
-        "ai-art",
-        "pixabay-video"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "AI READS YOUR MOOD",
-          "visual": "Close up of person holding smartphone with glowing neon dating pr"
-        },
-        {
-          "caption": "MIT RESEARCH SAYS YES",
-          "visual": "Futuristic smartwatch glowing with biometric graph lines and emot"
-        },
-        {
-          "caption": "NERVOUS ON DATES",
-          "visual": "Anxious person looking at phone screen in a dimly lit futuristic "
-        },
-        {
-          "caption": "SECRET ALERTS SENT",
-          "visual": "Phone screen popping up a red warning alert saying mood detected "
-        },
-        {
-          "caption": "NO MORE FAKE CHATS",
-          "visual": "Digital glitch effect wiping out fake text message bubbles on a n"
-        },
-        {
-          "caption": "AI KNOWS INNER FEELINGS",
-          "visual": "Human face overlaid with glowing wireframe data points and real-t"
-        },
-        {
-          "caption": "ROMANCE OR ROBOTIC?",
-          "visual": "Split screen showing a romantic neon skyline and a cold robotic h"
-        },
-        {
-          "caption": "COMMENT YOUR OPINION",
-          "visual": "Glowing neon comment icon pulsing on top of a futuristic digital "
-        }
-      ],
-      "video_file": "data/work/2026-12-24_v2/2026-12-24_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-24_v2/2026-12-24_v2_thumb.jpg",
-      "qa_reasons": [],
-      "youtube_published": true,
-      "youtube_id": "w2FhhqLzTa0",
-      "youtube_url": "https://youtube.com/shorts/w2FhhqLzTa0",
-      "publish_errors": []
-    },
-    {
-      "video_id": "2026-12-24_v3",
-      "slot_index": 3,
-      "slot_time": "12:13",
-      "genre": "Mind‑Blowing Hidden Tech Fact",
-      "topic": "Kya aap jaante hain? 2022‑ka ‘Quantum‑AI Chip’ 10 GHz pe 1 trillion calculations karta hai!",
-      "hook_style": "shock‑question (\"10 GHz quantum AI?!\")",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "JBl mini speakers bass throw pipe",
+      "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     },
     {
-      "video_id": "2026-12-24_v4",
+      "video_id": "2026-12-25_v3",
+      "slot_index": 3,
+      "slot_time": "12:13",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+      "hook_style": "Curiosity opener under 8 words",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    },
+    {
+      "video_id": "2026-12-25_v4",
       "slot_index": 4,
       "slot_time": "17:57",
-      "genre": "Digital AI Psychology Trick",
-      "topic": "Sirf 3‑second ka ‘AI Mirror’ se aapka confidence boost – kaise?",
-      "hook_style": "challenge‑prompt (\"3 sec confidence boost!\")",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
+      "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }
