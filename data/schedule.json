@@ -1,303 +1,101 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "dry_run": false,
   "slots": [
     {
-      "video_id": "2026-12-26_v1",
+      "video_id": "2026-12-27_v1",
       "slot_index": 1,
       "slot_time": "00:45",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "నారా చంద్రబాబునాయుడు",
+      "topic": "gulmarg temperature",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
-      "title": "Nara Chandrababu ka Future Tech Secret #Shorts",
-      "character_name": "Rohit",
-      "hook": "Nara Chandrababu ka secret tech hack?",
-      "critic_score": 7,
-      "duration_sec": 38.9,
+      "title": "Gulmarg Temperature Ka Ye Hidden Science Sach #Shorts",
+      "character_name": "Aarav",
+      "hook": "Gulmarg me minus temperature ka ye secret raaz!",
+      "critic_score": 6,
+      "duration_sec": 51.6,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
       ],
       "scenes_preview": [
         {
-          "caption": "HOOK",
-          "visual": "Close-up of a digital avatar of Nara Chandrababu with neon circui"
+          "caption": "MINUS TEMPERATURE",
+          "visual": "Cinematic shot of snowy Gulmarg mountains with massive frost over"
         },
         {
-          "caption": "RELATABLE PAIN",
-          "visual": "Office desk with papers flying, laptop screen flashing error, str"
+          "caption": "PHONE BATTERY DROPS",
+          "visual": "Close up of a smartphone screen showing battery percentage droppi"
         },
         {
-          "caption": "SIMPLE FIX",
-          "visual": "Hand holding smartphone, tapping a hidden setting, speed lines sh"
+          "caption": "NOT NORMAL COLD",
+          "visual": "Futuristic HUD interface scanning snow crystals with glowing blue"
         },
         {
-          "caption": "TECH REVEAL",
-          "visual": "Code matrix flowing into phone, AI icon glowing, data packets mov"
+          "caption": "NATURAL EMP EFFECT",
+          "visual": "High altitude mountain peaks with electromagnetic wave visual FX "
         },
         {
-          "caption": "PROOF",
-          "visual": "Command line interface with 'encrypt' command, files turning into"
+          "caption": "IONS FREEZE INSIDE",
+          "visual": "Microscopic view of battery ions freezing into ice crystal struct"
         },
         {
-          "caption": "UNEXPECTED TWIST",
-          "visual": "Old research paper morphing into digital firmware, surprised expr"
+          "caption": "SMART POCKET TRICK",
+          "visual": "Person putting smartphone safely inside winter jacket inner pocke"
         },
         {
-          "caption": "CHALLENGE",
-          "visual": "Crowd of users with glowing phones, narrator pointing at camera"
+          "caption": "SUPERCOMPUTER COOLING",
+          "visual": "Futuristic quantum server rack glowing in icy blue mountain labor"
         },
         {
-          "caption": "LOOP CALL",
-          "visual": "Comment box popping up, neon text 'Your Turn', futuristic backgro"
+          "caption": "CAN YOU SURVIVE?",
+          "visual": "Snowy Gulmarg valley drone shot with big glowing question mark in"
         }
       ],
-      "video_file": "data/work/2026-12-26_v1/2026-12-26_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-26_v1/2026-12-26_v1_thumb.jpg",
+      "video_file": "data/work/2026-12-27_v1/2026-12-27_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-27_v1/2026-12-27_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "Yiq5FcItd04",
-      "youtube_url": "https://youtube.com/shorts/Yiq5FcItd04",
+      "youtube_id": "JKzIh6_4Sy0",
+      "youtube_url": "https://youtube.com/shorts/JKzIh6_4Sy0",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-26_v2",
+      "video_id": "2026-12-27_v2",
       "slot_index": 2,
       "slot_time": "06:29",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "south africa national cricket team",
+      "topic": "newcastle vs man city",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
-      "published": false,
-      "stage": "producing_assets",
-      "qa_reasons": [
-        "[Errno 2] No such file or directory: 'powershell'"
-      ]
+      "published": false
     },
     {
-      "video_id": "2026-12-26_v3",
+      "video_id": "2026-12-27_v3",
       "slot_index": 3,
       "slot_time": "12:13",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "topic": "afc champions league",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
-      "published": false,
-      "stage": "producing_assets",
-      "qa_reasons": [
-        "[Errno 2] No such file or directory: 'powershell'"
-      ]
+      "published": false
     },
     {
-      "video_id": "2026-12-26_v4",
+      "video_id": "2026-12-27_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "miss universe 2026",
+      "topic": "new harry potter series where to watch",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
-      "qa_passed": true,
-      "published": false,
-      "stage": "qa_passed",
-      "title": "Miss Universe 2026 ka hidden tech secret #Shorts",
-      "character_name": "Nikhil",
-      "hook": "Miss Universe 2026 ka secret tech kya hai?",
-      "critic_score": 7,
-      "duration_sec": 60.9,
-      "visual_sources": [
-        "pixabay-video"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "SECRET TECH?",
-          "visual": "Close‑up of a glowing Miss Universe stage, neon lines forming que"
-        },
-        {
-          "caption": "LIGHT‑BENDING DRESS",
-          "visual": "Model in shimmering dress refracting light like a prism, audience"
-        },
-        {
-          "caption": "AI SKIN SCAN",
-          "visual": "Floating holographic scanner scanning contestant's face, data str"
-        },
-        {
-          "caption": "PREDICTIVE DATA",
-          "visual": "Digital dashboard showing health bars, stress meter, career icons"
-        },
-        {
-          "caption": "DRONE CROWN",
-          "visual": "Crown made of tiny drones buzzing, projecting audience emojis"
-        },
-        {
-          "caption": "AI SCORES",
-          "visual": "Robotic judges displaying glowing score numbers, audience in susp"
-        },
-        {
-          "caption": "PHYSICAL CROWN",
-          "visual": "Button press transforms holographic crown into solid gold, sparkl"
-        },
-        {
-          "caption": "YOUR OPINION?",
-          "visual": "Split screen: human judge on left, AI robot on right, question ma"
-        }
-      ],
-      "script_data": {
-        "hook_candidates": [
-          "Miss Universe 2026 ka secret tech kya hai?",
-          "2026 ki queen, AI ka istemal karti hai!",
-          "Kya Miss Universe ab hologram ban gayi?"
-        ],
-        "character_name": "Nikhil",
-        "title": "Miss Universe 2026 ka hidden tech secret #Shorts",
-        "hook": "Miss Universe 2026 ka secret tech kya hai?",
-        "thumbnail_hook": "HIDDEN TECH REVEALED",
-        "thumbnail_prompt": "Futuristic 9:16 illustration of Miss Universe 2026 on stage with neon holographic patterns, dramatic lighting, sleek metallic backdrop, high detail, vibrant colors",
-        "visual_mode": "ai_art",
-        "category_key": "tech",
-        "spoken_script": "Miss Universe 2026 ka secret tech kya hai? Socho, har saal ek ladki stage pe aati hai, lekin is baar uska dress literally light ko bend kar raha hai. Aap bhi sochte honge ki sirf beauty hai, par actually ek AI‑driven skin scanner use ho raha hai. Yeh scanner har contestant ki health, stress level aur even future career predict karta hai. Aur sabse crazy, unka crown ek micro‑drone swarm hai jo real‑time audience reaction capture karta hai. Is tech ki wajah se judges bhi AI scores de rahe hain, isliye results itne unpredictable hain. Twist: Jo crown pehle hi hologram ban gaya, usko sirf ek button se physical banaya ja sakta hai! Aapko kya lagta hai, future pageants mein human judge ka kya role bachega? Comment karo!",
-        "caption": "Miss Universe 2026 ka hidden tech secret! 🤯",
-        "hashtags": [
-          "#MissUniverse2026",
-          "#FutureTech",
-          "#AISecrets",
-          "#TechInFashion",
-          "#HiddenFacts",
-          "#Shorts"
-        ],
-        "visual_keywords": [
-          "futuristic stage",
-          "holographic dress",
-          "drone crown"
-        ],
-        "scenes": [
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Miss Universe 2026 ka secret tech kya hai?",
-            "scene_visual": "Close‑up of a glowing Miss Universe stage, neon lines forming question marks",
-            "stock_query": [
-              "stage",
-              "neon"
-            ],
-            "caption": "SECRET TECH?",
-            "energy": "high"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Socho, har saal ek ladki stage pe aati hai, lekin is baar uska dress literally light ko bend kar raha hai.",
-            "scene_visual": "Model in shimmering dress refracting light like a prism, audience gasps",
-            "stock_query": [
-              "model",
-              "prism dress"
-            ],
-            "caption": "LIGHT‑BENDING DRESS",
-            "energy": "normal"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Aap bhi sochte honge ki sirf beauty hai, par actually ek AI‑driven skin scanner use ho raha hai.",
-            "scene_visual": "Floating holographic scanner scanning contestant's face, data streams appear",
-            "stock_query": [
-              "scanner",
-              "hologram"
-            ],
-            "caption": "AI SKIN SCAN",
-            "energy": "suspense"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Yeh scanner har contestant ki health, stress level aur even future career predict karta hai.",
-            "scene_visual": "Digital dashboard showing health bars, stress meter, career icons hovering over contestant",
-            "stock_query": [
-              "dashboard",
-              "icons"
-            ],
-            "caption": "PREDICTIVE DATA",
-            "energy": "normal"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Aur sabse crazy, unka crown ek micro‑drone swarm hai jo real‑time audience reaction capture karta hai.",
-            "scene_visual": "Crown made of tiny drones buzzing, projecting audience emojis",
-            "stock_query": [
-              "drones",
-              "crown"
-            ],
-            "caption": "DRONE CROWN",
-            "energy": "high"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Is tech ki wajah se judges bhi AI scores de rahe hain, isliye results itne unpredictable hain.",
-            "scene_visual": "Robotic judges displaying glowing score numbers, audience in suspense",
-            "stock_query": [
-              "robotic judges",
-              "scores"
-            ],
-            "caption": "AI SCORES",
-            "energy": "suspense"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Twist: Jo crown pehle hi hologram ban gaya, usko sirf ek button se physical banaya ja sakta hai!",
-            "scene_visual": "Button press transforms holographic crown into solid gold, sparkle effect",
-            "stock_query": [
-              "button",
-              "gold crown"
-            ],
-            "caption": "PHYSICAL CROWN",
-            "energy": "high"
-          },
-          {
-            "speaker": [
-              "narrator"
-            ],
-            "line": "Aapko kya lagta hai, future pageants mein human judge ka kya role bachega? Comment karo!",
-            "scene_visual": "Split screen: human judge on left, AI robot on right, question mark in center",
-            "stock_query": [
-              "human judge",
-              "robot"
-            ],
-            "caption": "YOUR OPINION?",
-            "energy": "normal"
-          }
-        ],
-        "genre": "Hidden Tech & Science Truths",
-        "is_fallback": false,
-        "critic_score": 7,
-        "captions_segments": [
-          "SECRET TECH?",
-          "LIGHT‑BENDING DRESS",
-          "AI SKIN SCAN",
-          "PREDICTIVE DATA",
-          "DRONE CROWN",
-          "AI SCORES",
-          "PHYSICAL CROWN",
-          "YOUR OPINION?"
-        ]
-      },
-      "video_file": "data/work/2026-12-26_v4/2026-12-26_v4_final.mp4",
-      "thumb_file": "data/work/2026-12-26_v4/2026-12-26_v4_thumb.jpg",
-      "qa_reasons": []
+      "qa_passed": false,
+      "published": false
     }
   ],
   "evening_done": false

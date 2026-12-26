@@ -1,6 +1,15 @@
 {
   "days": [
     {
+      "date": "2026-12-27",
+      "planned": 4,
+      "videos_rendered": 1,
+      "qa_passed": 1,
+      "published": 1,
+      "dry_run": false,
+      "summary": "In progress at 01:08 IST."
+    },
+    {
       "date": "2026-12-26",
       "planned": 4,
       "videos_rendered": 1,

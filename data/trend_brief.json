@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "niche": "AI, Future Tech & Mind-Blowing Real Facts",
   "content_mix": "focused",
   "genres_found": [
@@ -11,7 +11,7 @@
   "provider": "focused-pillar-engine",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 55,
+    "total_signals_scanned": 57,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTechIN": 8,
@@ -19,65 +19,63 @@
       "GoogleNewsHindiTech": 6,
       "GoogleNewsNiche": 6,
       "IndiaTechDiscovery": 6,
-      "HackerNews": 3
+      "HackerNews": 5
     },
     "rejected_duplicates": [
-      "south africa national cricket team",
-      "दक्षिण आफ्रिका वि इंग्लंड",
-      "miss universe 2026",
-      "JBl mini speakers bass throw pipe",
-      "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
-      "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology"
+      "gulmarg temperature",
+      "newcastle vs man city",
+      "afc champions league",
+      "new harry potter series where to watch",
+      "ahmedabad temperature",
+      "JBl mini speakers bass throw pipe"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
     ],
-    "probation_genres": [
-      "Hidden Tech & Science Truths"
-    ],
+    "probation_genres": [],
     "sample_signals": [
       {
-        "title": "నారా చంద్రబాబునాయుడు",
+        "title": "gulmarg temperature",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "south africa national cricket team",
+        "title": "newcastle vs man city",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "दक्षिण आफ्रिका वि इंग्लंड",
+        "title": "vicky kaushal",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ollie robinson",
+        "title": "afc champions league",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "सोना चांदी",
+        "title": "new harry potter series where to watch",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ரிஷப் பண்ட்",
+        "title": "ahmedabad temperature",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "miss universe 2026",
+        "title": "harmanpreet kaur",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "david bedingham",
+        "title": "dominik szoboszlai",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "మాల్దీవులు",
+        "title": "nobel mendy",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "വീട്",
+        "title": "wizards vs trail blazers",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "JBl mini speakers bass throw pipe",
+        "title": "Introducing the \"VitalWear SmartBand,\" a next-generation wearable gadget Part-1",
         "source": "YouTubeTechIN"
       },
       {
@@ -91,57 +89,57 @@
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of నారా చంద్రబాబునాయుడు, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of gulmarg temperature, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "నారా చంద్రబాబునాయుడు",
+      "topic": "gulmarg temperature",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: నారా చంద్రబాబునాయుడు"
+      "fact_context": "Trending in India today: gulmarg temperature"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of south africa national cricket team, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of newcastle vs man city, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "south africa national cricket team",
+      "topic": "newcastle vs man city",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: south africa national cricket team"
+      "fact_context": "Trending in India today: newcastle vs man city"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of दक्षिण आफ्रिका वि इंग्लंड, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of afc champions league, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "topic": "afc champions league",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: दक्षिण आफ्रिका वि इंग्लंड"
+      "fact_context": "Trending in India today: afc champions league"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of miss universe 2026, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of new harry potter series where to watch, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "miss universe 2026",
+      "topic": "new harry potter series where to watch",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: miss universe 2026"
+      "fact_context": "Trending in India today: new harry potter series where to watch"
     }
   ]
 }

@@ -631,6 +631,70 @@
       "text": "QA PASSED for 2026-12-26_v4 (60.9s, 1080x1920, scenes=8, thumb=yes).",
       "video_id": "2026-12-26_v4",
       "timestamp": "2026-12-26T21:06:07+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 23 live YT videos (imported 0 channel uploads). Avg views=19.3. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-27T01:08:26+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "4 focused topics ready (focused-pillar-engine): ['gulmarg temperature', 'newcastle vs man city', 'afc champions league', 'new harry potter series where to wa'].",
+      "video_id": "",
+      "timestamp": "2026-12-27T01:09:46+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Today's focused plan (2026-12-27): 4 videos at ['00:45', '06:29', '12:13', '17:57'] IST.",
+      "video_id": "",
+      "timestamp": "2026-12-27T01:09:46+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v1 (gemini:gemini-3.5-flash-lite, critic=6/10, scenes=8): 'Gulmarg me minus temperature ka ye secret raa'.",
+      "video_id": "2026-12-27_v1",
+      "timestamp": "2026-12-27T01:10:26+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-27_v1: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=115, thumb=2026-12-27_v1_thumb.jpg.",
+      "video_id": "2026-12-27_v1",
+      "timestamp": "2026-12-27T01:20:42+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-27_v1 (51.6s, WordBoundary captions + SFX; Assets ready for 2026-12-27_v1: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-27_v1",
+      "timestamp": "2026-12-27T01:21:17+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-27_v1 (51.6s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-27_v1",
+      "timestamp": "2026-12-27T01:21:17+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/JKzIh6_4Sy0, Instagram=skipped",
+      "video_id": "2026-12-27_v1",
+      "timestamp": "2026-12-27T01:22:19+05:30"
     }
   ]
 }

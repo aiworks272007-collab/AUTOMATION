@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T21:06:07+05:30",
+  "updated_at": "2026-12-27T01:22:19+05:30",
   "alerts": [
     {
       "level": "yellow",
@@ -19,11 +19,11 @@
       "id": "manager",
       "name": "Manager Agent",
       "role": "Boss of the office",
-      "status": "working",
-      "last_task": "24/7 Operations (2/4 in 24h)",
-      "time_taken_sec": 0.0,
-      "message": "Syncing live YT views & Brain v2...",
-      "updated_at": "2026-12-26T20:41:43+05:30"
+      "status": "done",
+      "last_task": "Coordinated 2026-12-27 office",
+      "time_taken_sec": 833.5,
+      "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
+      "updated_at": "2026-12-27T01:22:19+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -31,19 +31,19 @@
       "role": "Finds focused India viral topics & angles",
       "status": "done",
       "last_task": "Found 4 focused topics",
-      "time_taken_sec": 47.8,
+      "time_taken_sec": 79.6,
       "message": "Pillars: Hidden Tech & Science Truths (focused-pillar-engine).",
-      "updated_at": "2026-12-26T13:57:55+05:30"
+      "updated_at": "2026-12-27T01:09:46+05:30"
     },
     "script_writer": {
       "id": "script_writer",
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-26_v4 (groq:openai/gpt-oss-120b)",
-      "time_taken_sec": 10.2,
-      "message": "8 micro-beats · Critic 7/10 · Hook: Miss Universe 2026 ka secret tech kya hai?",
-      "updated_at": "2026-12-26T20:55:41+05:30"
+      "last_task": "Scripted 2026-12-27_v1 (gemini:gemini-3.5-flash-lite)",
+      "time_taken_sec": 40.1,
+      "message": "8 micro-beats · Critic 6/10 · Hook: Gulmarg me minus temperature ka ye secret raa",
+      "updated_at": "2026-12-27T01:10:26+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -51,39 +51,39 @@
       "role": "FLUX art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 573.5,
-      "message": "Visuals: pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-26T21:05:15+05:30"
+      "time_taken_sec": 616.2,
+      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
+      "updated_at": "2026-12-27T01:20:42+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-26_v4",
-      "time_taken_sec": 52.0,
-      "message": "Rendered crisp 1080x1920 30FPS (60.8s) with synced captions & SFX.",
-      "updated_at": "2026-12-26T21:06:07+05:30"
+      "last_task": "Edited 2026-12-27_v1",
+      "time_taken_sec": 34.2,
+      "message": "Rendered crisp 1080x1920 30FPS (51.6s) with synced captions & SFX.",
+      "updated_at": "2026-12-27T01:21:17+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-26_v4",
+      "last_task": "QA passed 2026-12-27_v1",
       "time_taken_sec": 0.0,
-      "message": "Approved (60.9s, 1080x1920, 8 beats).",
-      "updated_at": "2026-12-26T21:06:07+05:30"
+      "message": "Approved (51.6s, 1080x1920, 8 beats).",
+      "updated_at": "2026-12-27T01:21:17+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
-      "status": "working",
-      "last_task": "Publishing 2026-12-26_v4",
-      "time_taken_sec": 0.0,
-      "message": "Uploading to YouTube & Instagram...",
-      "updated_at": "2026-12-26T21:06:07+05:30"
+      "status": "done",
+      "last_task": "Published 2026-12-27_v1",
+      "time_taken_sec": 62.5,
+      "message": "YouTube=https://youtube.com/shorts/JKzIh6_4Sy0, Instagram=skipped",
+      "updated_at": "2026-12-27T01:22:19+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
@@ -93,18 +93,18 @@
       "last_task": "Pre-run Brain synced",
       "time_taken_sec": 0.2,
       "message": "Tracked 23 live Shorts (imported 0, avg 19 views).",
-      "updated_at": "2026-12-26T20:41:43+05:30"
+      "updated_at": "2026-12-27T01:08:26+05:30"
     }
   },
   "upload_counter_24h": {
-    "count": 2,
+    "count": 3,
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-26T20:41:43+05:30"
+    "updated_at": "2026-12-27T01:22:19+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-26T14:08:21+05:30",
+    "time": "2026-12-27T01:22:19+05:30",
     "videos_made": 1,
     "published": 1,
     "dry_run": false,
