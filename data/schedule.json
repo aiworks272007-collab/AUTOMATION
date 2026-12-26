@@ -1,152 +1,102 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "dry_run": false,
   "slots": [
     {
-      "video_id": "2026-12-25_v1",
+      "video_id": "2026-12-26_v1",
       "slot_index": 1,
       "slot_time": "00:45",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "ipl vs psl big offers",
+      "topic": "నారా చంద్రబాబునాయుడు",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
-      "title": "IPL vs PSL Big Offers ka Sach #Shorts",
+      "title": "Nara Chandrababu ka Future Tech Secret #Shorts",
       "character_name": "Rohit",
-      "hook": "IPL ya PSL, kaun dega zyada paisa?",
-      "critic_score": 6,
-      "duration_sec": 58.7,
-      "visual_sources": [
-        "pixabay-video"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "BIG QUESTION",
-          "visual": "Close-up of a flashing question mark over split cricket stadiums,"
-        },
-        {
-          "caption": "FAN ALERTS",
-          "visual": "Young fan scrolling phone, IPL offer pop-ups exploding like firew"
-        },
-        {
-          "caption": "PSL SURPRISES",
-          "visual": "PSL logo glowing, surprise deal icons appearing around a cheering"
-        },
-        {
-          "caption": "HUGE SPONSORSHIP",
-          "visual": "Stacks of cash flying into IPL stadium, players receiving golden "
-        },
-        {
-          "caption": "TECH DEALS",
-          "visual": "Digital screens showing ad revenue numbers, contract papers with "
-        },
-        {
-          "caption": "BRAND AMBASSADORSHIP",
-          "visual": "Top 5 IPL team logos with brand logos attached, money flowing"
-        },
-        {
-          "caption": "AI BIDDING",
-          "visual": "Futuristic AI interface bidding on player cards, bright neon numb"
-        },
-        {
-          "caption": "YOUR CALL",
-          "visual": "Animated comment bubble popping, wallet opening with money, split"
-        }
-      ],
-      "video_file": "data/work/2026-12-25_v1/2026-12-25_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-25_v1/2026-12-25_v1_thumb.jpg",
-      "qa_reasons": [],
-      "youtube_published": true,
-      "youtube_id": "o72XxkkNzvI",
-      "youtube_url": "https://youtube.com/shorts/o72XxkkNzvI",
-      "publish_errors": []
-    },
-    {
-      "video_id": "2026-12-25_v2",
-      "slot_index": 2,
-      "slot_time": "06:29",
-      "genre": "Hidden Tech & Science Truths",
-      "topic": "JBl mini speakers bass throw pipe",
-      "hook_style": "Curiosity opener under 8 words",
-      "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "title": "Chhote JBL Speaker Ka Ye Secret Bass Trick! #Shorts",
-      "character_name": "Narrator",
-      "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
+      "hook": "Nara Chandrababu ka secret tech hack?",
       "critic_score": 7,
-      "duration_sec": 42.6,
+      "duration_sec": 38.9,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
       ],
       "scenes_preview": [
         {
-          "caption": "HEAVY BASS KAISE?",
-          "visual": "Macro futuristic shot of a tiny vibrant JBL mini speaker with glo"
+          "caption": "HOOK",
+          "visual": "Close-up of a digital avatar of Nara Chandrababu with neon circui"
         },
         {
-          "caption": "SIRF BADE SPEAKERS?",
-          "visual": "Side by side comparison of a giant DJ speaker and a tiny palm-siz"
+          "caption": "RELATABLE PAIN",
+          "visual": "Office desk with papers flying, laptop screen flashing error, str"
         },
         {
-          "caption": "ACOUSTIC PIPE",
-          "visual": "X-ray transparent 3D render showing internal mini bass pipe struc"
+          "caption": "SIMPLE FIX",
+          "visual": "Hand holding smartphone, tapping a hidden setting, speed lines sh"
         },
         {
-          "caption": "AIR PRESSURE",
-          "visual": "Futuristic animation of air molecules being pushed through a tigh"
+          "caption": "TECH REVEAL",
+          "visual": "Code matrix flowing into phone, AI icon glowing, data packets mov"
         },
         {
-          "caption": "FREQUENCIES DOUBLE",
-          "visual": "Glowing sound waves expanding and multiplying as they exit a spea"
+          "caption": "PROOF",
+          "visual": "Command line interface with 'encrypt' command, files turning into"
         },
         {
-          "caption": "DEEWAR KE PAAS",
-          "visual": "A mini speaker placed right against a rough concrete wall with di"
+          "caption": "UNEXPECTED TWIST",
+          "visual": "Old research paper morphing into digital firmware, surprised expr"
         },
         {
-          "caption": "BASS KHARAB",
-          "visual": "Red warning error glowing over a distorted sound wave graphic on "
+          "caption": "CHALLENGE",
+          "visual": "Crowd of users with glowing phones, narrator pointing at camera"
         },
         {
-          "caption": "THODA GAP RAKHO",
-          "visual": "Clean sleek mini speaker placed properly on a wooden desk with am"
+          "caption": "LOOP CALL",
+          "visual": "Comment box popping up, neon text 'Your Turn', futuristic backgro"
         }
       ],
-      "video_file": "data/work/2026-12-25_v2/2026-12-25_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-25_v2/2026-12-25_v2_thumb.jpg",
+      "video_file": "data/work/2026-12-26_v1/2026-12-26_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-26_v1/2026-12-26_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "SKx5q-h7Pd0",
-      "youtube_url": "https://youtube.com/shorts/SKx5q-h7Pd0",
+      "youtube_id": "Yiq5FcItd04",
+      "youtube_url": "https://youtube.com/shorts/Yiq5FcItd04",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-25_v3",
-      "slot_index": 3,
-      "slot_time": "12:13",
+      "video_id": "2026-12-26_v2",
+      "slot_index": 2,
+      "slot_time": "06:29",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+      "topic": "south africa national cricket team",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     },
     {
-      "video_id": "2026-12-25_v4",
+      "video_id": "2026-12-26_v3",
+      "slot_index": 3,
+      "slot_time": "12:13",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "hook_style": "Curiosity opener under 8 words",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    },
+    {
+      "video_id": "2026-12-26_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
+      "topic": "miss universe 2026",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }

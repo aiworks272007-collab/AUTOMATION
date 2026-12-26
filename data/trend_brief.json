@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "niche": "AI, Future Tech & Mind-Blowing Real Facts",
   "content_mix": "focused",
   "genres_found": [
@@ -11,18 +11,20 @@
   "provider": "focused-pillar-engine",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 56,
+    "total_signals_scanned": 55,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTechIN": 8,
       "YouTubeIndiaTrendingShorts": 16,
       "GoogleNewsHindiTech": 6,
-      "GoogleNewsNiche": 5,
+      "GoogleNewsNiche": 6,
       "IndiaTechDiscovery": 6,
-      "HackerNews": 5
+      "HackerNews": 3
     },
     "rejected_duplicates": [
-      "ipl vs psl big offers",
+      "south africa national cricket team",
+      "दक्षिण आफ्रिका वि इंग्लंड",
+      "miss universe 2026",
       "JBl mini speakers bass throw pipe",
       "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
       "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology"
@@ -30,46 +32,48 @@
     "winning_genres": [
       "AI Life Hacks & Tools"
     ],
-    "probation_genres": [],
+    "probation_genres": [
+      "Hidden Tech & Science Truths"
+    ],
     "sample_signals": [
       {
-        "title": "রান",
+        "title": "నారా చంద్రబాబునాయుడు",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ಭವಿಷ್ಯ",
+        "title": "south africa national cricket team",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "പാകിസ്ഥാന്",
+        "title": "दक्षिण आफ्रिका वि इंग्लंड",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "লটারি রেজাল্ট",
+        "title": "ollie robinson",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "मिशेल मार्श",
+        "title": "सोना चांदी",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "క్రీడ",
+        "title": "ரிஷப் பண்ட்",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ipl vs psl big offers",
+        "title": "miss universe 2026",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "बॉक्सिंग डे टेस्ट",
+        "title": "david bedingham",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ಚಿನ್ನದ ಬೆಲೆ",
+        "title": "మాల్దీవులు",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "அஜித் குமார்",
+        "title": "വീട്",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -77,7 +81,7 @@
         "source": "YouTubeTechIN"
       },
       {
-        "title": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+        "title": "JBL GO4 Open wireless speaker through sky with soil water pipe",
         "source": "YouTubeTechIN"
       }
     ]
@@ -87,57 +91,57 @@
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of ipl vs psl big offers, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of నారా చంద్రబాబునాయుడు, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "ipl vs psl big offers",
+      "topic": "నారా చంద్రబాబునాయుడు",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: ipl vs psl big offers"
+      "fact_context": "Trending in India today: నారా చంద్రబాబునాయుడు"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of JBl mini speakers bass throw pipe, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of south africa national cricket team, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "JBl mini speakers bass throw pipe",
+      "topic": "south africa national cricket team",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "JBl mini speakers bass throw pipe"
+      "reason": "Live signal from GoogleTrendsIndia",
+      "fact_context": "Trending in India today: south africa national cricket team"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of Ena pa ivlo kaasu ?📸vivo x 500 pro max (, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of दक्षिण आफ्रिका वि इंग्लंड, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
+      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles"
+      "reason": "Live signal from GoogleTrendsIndia",
+      "fact_context": "Trending in India today: दक्षिण आफ्रिका वि इंग्लंड"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of THESE ₹10 STICKERS ARE INSANE! #tech #nf, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of miss universe 2026, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
+      "topic": "miss universe 2026",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology"
+      "reason": "Live signal from GoogleTrendsIndia",
+      "fact_context": "Trending in India today: miss universe 2026"
     }
   ]
 }

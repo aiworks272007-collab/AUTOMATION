@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T22:06:29+05:30",
+  "updated_at": "2026-12-26T14:07:17+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -18,7 +18,9 @@
     "winning_genres": [
       "AI Life Hacks & Tools"
     ],
-    "probation_genres": [],
+    "probation_genres": [
+      "Hidden Tech & Science Truths"
+    ],
     "winning_hooks": [
       "Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts",
       "Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts",
@@ -31,9 +33,15 @@
       "Sirf Ek Click Aur Aawaz Gayab #Shorts"
     ],
     "best_scripts": [],
-    "channel_baseline_views": 25.0
+    "channel_baseline_views": 22.4
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-26T13:57:07+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 22 live YT videos (imported 0 channel uploads). Avg views=22.4.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-25T21:54:13+05:30",
       "trigger": "low_views_pivot",
@@ -154,6 +162,70 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Nara Chandrababu ka Future Tech Secret #Shorts",
+      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
+      "score": 92,
+      "timestamp": "2026-12-26T14:07:17+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "నారా చంద్రబాబునాయుడు",
+      "reason": "Critic score=7/10: Hook is decent but sounds like a clickbait question without a punchy visual cue. The Hinglish is a b",
+      "score": 70,
+      "timestamp": "2026-12-26T13:58:01+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "miss universe 2026",
+      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
+      "score": 78,
+      "timestamp": "2026-12-26T13:57:55+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
+      "score": 78,
+      "timestamp": "2026-12-26T13:57:55+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "south africa national cricket team",
+      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
+      "score": 78,
+      "timestamp": "2026-12-26T13:57:55+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "నారా చంద్రబాబునాయుడు",
+      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
+      "score": 78,
+      "timestamp": "2026-12-26T13:57:55+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "retry",
+      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
+      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
+      "score": 40,
+      "timestamp": "2026-12-26T13:57:55+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "retry",
+      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
+      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
+      "score": 40,
+      "timestamp": "2026-12-26T13:57:48+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -329,70 +401,6 @@
       "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
       "score": 92,
       "timestamp": "2026-12-23T14:15:19+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-      "reason": "Critic score=5/10: Hook is decent but fades quickly; the script is overly generic, robotic and lacks visual punch. Hing",
-      "score": 50,
-      "timestamp": "2026-12-23T14:06:07+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Bachaatein #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-23T02:03:42+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
-      "reason": "Critic score=6/10: Hook is catchy but the script stops at 2 scenes, lacks visual detail and the Hinglish feels stiff. N",
-      "score": 60,
-      "timestamp": "2026-12-23T01:56:25+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "jumanji open world",
-      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
-      "score": 78,
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
-      "reason": "Pillar=Tech & Digital Psychology (focused-pillar-engine)",
-      "score": 82,
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-      "reason": "Pillar=Future AI Scenarios (focused-pillar-engine)",
-      "score": 98,
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
-      "reason": "Pillar=Everyday AI Life Hacks & Tools (focused-pillar-engine)",
-      "score": 90,
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "retry",
-      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
-      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
-      "score": 40,
-      "timestamp": "2026-12-23T01:56:02+05:30"
     }
   ],
   "rejected_topics": []
