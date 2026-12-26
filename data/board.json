@@ -527,6 +527,110 @@
       "text": "YouTube=https://youtube.com/shorts/Yiq5FcItd04, Instagram=skipped",
       "video_id": "2026-12-26_v1",
       "timestamp": "2026-12-26T14:08:21+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 23 live YT videos (imported 0 channel uploads). Avg views=18.9. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-26T20:41:43+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-26_v2 (gemini:gemini-3.1-flash-lite, critic=6/10, scenes=8): 'South Africa ki ye 'invisible' technique dekh'.",
+      "video_id": "2026-12-26_v2",
+      "timestamp": "2026-12-26T20:42:38+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-26_v2: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-26_v2",
+      "timestamp": "2026-12-26T20:46:56+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-26_v2 (gemini:gemini-3.5-flash-lite, critic=4/10, scenes=8): 'South Africa Chokers Nahi, Quantum Science Pl'.",
+      "video_id": "2026-12-26_v2",
+      "timestamp": "2026-12-26T20:47:37+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 2 failed on 2026-12-26_v2: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-26_v2",
+      "timestamp": "2026-12-26T20:47:59+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-26_v3 (gemini:gemini-3.5-flash-lite, critic=4/10, scenes=8): 'South Africa vs England ka yeh secret AI pred'.",
+      "video_id": "2026-12-26_v3",
+      "timestamp": "2026-12-26T20:48:06+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-26_v3: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-26_v3",
+      "timestamp": "2026-12-26T20:55:00+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-26_v3 (gemini:gemini-3.5-flash-lite, critic=4/10, scenes=8): 'South Africa vs England ka secret AI hack!'.",
+      "video_id": "2026-12-26_v3",
+      "timestamp": "2026-12-26T20:55:08+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 2 failed on 2026-12-26_v3: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-26_v3",
+      "timestamp": "2026-12-26T20:55:31+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-26_v4 (groq:openai/gpt-oss-120b, critic=7/10, scenes=8): 'Miss Universe 2026 ka secret tech kya hai?'.",
+      "video_id": "2026-12-26_v4",
+      "timestamp": "2026-12-26T20:55:41+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-26_v4: visuals=['pixabay-video'], WordBoundary cues=128, thumb=2026-12-26_v4_thumb.jpg.",
+      "video_id": "2026-12-26_v4",
+      "timestamp": "2026-12-26T21:05:15+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-26_v4 (60.8s, WordBoundary captions + SFX; Assets ready for 2026-12-26_v4: visuals=['pixabay-video'], WordBoundar). Verify quality.",
+      "video_id": "2026-12-26_v4",
+      "timestamp": "2026-12-26T21:06:07+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-26_v4 (60.9s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-26_v4",
+      "timestamp": "2026-12-26T21:06:07+05:30"
     }
   ]
 }

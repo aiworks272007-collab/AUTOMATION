@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T14:07:17+05:30",
+  "updated_at": "2026-12-26T21:06:07+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -18,9 +18,7 @@
     "winning_genres": [
       "AI Life Hacks & Tools"
     ],
-    "probation_genres": [
-      "Hidden Tech & Science Truths"
-    ],
+    "probation_genres": [],
     "winning_hooks": [
       "Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts",
       "Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts",
@@ -28,14 +26,20 @@
       "Lambi PDF Padhna Band, AI Banayega Real Hindi Podcast! #Shorts"
     ],
     "avoid_patterns": [
-      "Rental Agreement Ka Sach AI Batayega! #Shorts",
       "Sirf Ek Free AI Website Jo Bina App Ke Tumhari Voice Ko Celebrity Jais",
-      "Sirf Ek Click Aur Aawaz Gayab #Shorts"
+      "Sirf Ek Click Aur Aawaz Gayab #Shorts",
+      "Nara Chandrababu ka Future Tech Secret #Shorts"
     ],
     "best_scripts": [],
-    "channel_baseline_views": 22.4
+    "channel_baseline_views": 18.9
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-26T20:41:43+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 23 live YT videos (imported 0 channel uploads). Avg views=18.9.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-26T13:57:07+05:30",
       "trigger": "low_views_pivot",
@@ -162,6 +166,54 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Miss Universe 2026 ka hidden tech secret #Shorts",
+      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
+      "score": 92,
+      "timestamp": "2026-12-26T21:06:07+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "miss universe 2026",
+      "reason": "Critic score=7/10: Hook is intriguing but could be punchier. Hinglish is okay but a few lines feel scripted (e.g., \"AI‑",
+      "score": 70,
+      "timestamp": "2026-12-26T20:55:41+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "reason": "Critic score=4/10: Hook is generic and lacks immediate curiosity; the Hinglish feels stiff and reads like a promo. Visu",
+      "score": 40,
+      "timestamp": "2026-12-26T20:55:08+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
+      "reason": "Critic score=4/10: Hook is decent but too wordy; narration sounds robotic and repeats 'AI prediction' without punch. Hi",
+      "score": 40,
+      "timestamp": "2026-12-26T20:48:06+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "south africa national cricket team",
+      "reason": "Critic score=4/10: Hook is catchy but too long; Hinglish feels forced and overly technical, losing casual vibe. Visual ",
+      "score": 40,
+      "timestamp": "2026-12-26T20:47:37+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "south africa national cricket team",
+      "reason": "Critic score=6/10: Hook is decent but feels like clickbait without a clear promise. Hinglish is okay but many lines sou",
+      "score": 60,
+      "timestamp": "2026-12-26T20:42:38+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -353,54 +405,6 @@
       "reason": "Pillar=Mind‑Blowing Hidden Tech Fact (groq:openai/gpt-oss-120b)",
       "score": 78,
       "timestamp": "2026-12-24T14:04:20+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "Agar AI Har 5 Second Mein Aapki Emotions Detect Kare, To Dating Apps Kaise Badlenge?",
-      "reason": "Pillar=Relatable What‑If Future AI Story (groq:openai/gpt-oss-120b)",
-      "score": 90,
-      "timestamp": "2026-12-24T14:04:20+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "Sirf 1 Command Se Android Ki Battery 2 Guna Lambi – AI Power Saver Ka Secret",
-      "reason": "Pillar=Practical AI Life Hack (groq:openai/gpt-oss-120b)",
-      "score": 86,
-      "timestamp": "2026-12-24T14:04:20+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "retry",
-      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
-      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
-      "score": 40,
-      "timestamp": "2026-12-24T14:04:18+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "Shopping Apps Ka 11 Baje Wala Countdown Scam! #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-23T22:08:47+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
-      "reason": "Critic score=5/10: Hook is generic and lacks a curiosity hook that makes viewers stay past the first 2 seconds. The Hin",
-      "score": 50,
-      "timestamp": "2026-12-23T21:56:42+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "AI Voice Scam Se Kaise Bachein? Secret Safety Code #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-23T14:15:19+05:30"
     }
   ],
   "rejected_topics": []
