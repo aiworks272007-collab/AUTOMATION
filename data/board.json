@@ -695,6 +695,78 @@
       "text": "YouTube=https://youtube.com/shorts/JKzIh6_4Sy0, Instagram=skipped",
       "video_id": "2026-12-27_v1",
       "timestamp": "2026-12-27T01:22:19+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 24 live YT videos (imported 0 channel uploads). Avg views=20.5. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-27T14:01:33+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v2 (gemini:gemini-3.8-flash, critic=5/10, scenes=8): 'Man City AI se match jeet rahi hai?'.",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T14:01:50+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-27_v2: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T14:02:13+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v2 (gemini:gemini-3.8-flash, critic=6/10, scenes=8): 'Man City vs Newcastle secret AI battle hai?'.",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T14:02:34+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 2 failed on 2026-12-27_v2: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T14:02:57+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v3 (gemini:gemini-3.8-flash, critic=7/10, scenes=8): 'Football ke andar ye microchip kyun hai?'.",
+      "video_id": "2026-12-27_v3",
+      "timestamp": "2026-12-27T14:03:25+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-27_v3: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-27_v3",
+      "timestamp": "2026-12-27T14:05:08+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v3 (gemini:gemini-3.5-flash-lite, critic=6/10, scenes=8): 'AFC Champions League ka ye secret AI glitch!'.",
+      "video_id": "2026-12-27_v3",
+      "timestamp": "2026-12-27T14:05:50+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 2 failed on 2026-12-27_v3: [Errno 2] No such file or directory: 'powershell'. Retrying...",
+      "video_id": "2026-12-27_v3",
+      "timestamp": "2026-12-27T14:07:28+05:30"
     }
   ]
 }

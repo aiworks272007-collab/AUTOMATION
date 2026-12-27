@@ -1,6 +1,18 @@
 {
-  "updated_at": "2026-12-27T01:22:19+05:30",
+  "updated_at": "2026-12-27T14:07:28+05:30",
   "alerts": [
+    {
+      "level": "yellow",
+      "title": "Skipped publishing 2026-12-27_v3 (Failed QA)",
+      "fix": "QA reasons: [Errno 2] No such file or directory: 'powershell'",
+      "timestamp": "2026-12-27T14:07:28+05:30"
+    },
+    {
+      "level": "yellow",
+      "title": "Skipped publishing 2026-12-27_v2 (Failed QA)",
+      "fix": "QA reasons: [Errno 2] No such file or directory: 'powershell'",
+      "timestamp": "2026-12-27T14:02:57+05:30"
+    },
     {
       "level": "yellow",
       "title": "Skipped publishing 2026-12-26_v3 (Failed QA)",
@@ -21,9 +33,9 @@
       "role": "Boss of the office",
       "status": "done",
       "last_task": "Coordinated 2026-12-27 office",
-      "time_taken_sec": 833.5,
-      "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
-      "updated_at": "2026-12-27T01:22:19+05:30"
+      "time_taken_sec": 355.8,
+      "message": "Run summary: topics 4, scripts 1, videos rendered 0, QA passed 1, published 1 (dry_run off)",
+      "updated_at": "2026-12-27T14:07:28+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -40,20 +52,20 @@
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-27_v1 (gemini:gemini-3.5-flash-lite)",
-      "time_taken_sec": 40.1,
-      "message": "8 micro-beats · Critic 6/10 · Hook: Gulmarg me minus temperature ka ye secret raa",
-      "updated_at": "2026-12-27T01:10:26+05:30"
+      "last_task": "Scripted 2026-12-27_v3 (gemini:gemini-3.5-flash-lite)",
+      "time_taken_sec": 41.6,
+      "message": "8 micro-beats · Critic 6/10 · Hook: AFC Champions League ka ye secret AI glitch!",
+      "updated_at": "2026-12-27T14:05:50+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
       "name": "Employee 3: Visual & Voice Producer",
       "role": "FLUX art, thumbnails & WordBoundary TTS",
-      "status": "done",
-      "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 616.2,
-      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-27T01:20:42+05:30"
+      "status": "working",
+      "last_task": "Producing AI art, thumbnails & WordBoundary TTS for 2026-12-27_v3",
+      "time_taken_sec": 0.0,
+      "message": "Synthesizing scenes...",
+      "updated_at": "2026-12-27T14:05:50+05:30"
     },
     "video_editor": {
       "id": "video_editor",
@@ -91,9 +103,9 @@
       "role": "Auto-syncs channel views & teaches brain",
       "status": "done",
       "last_task": "Pre-run Brain synced",
-      "time_taken_sec": 0.2,
-      "message": "Tracked 23 live Shorts (imported 0, avg 19 views).",
-      "updated_at": "2026-12-27T01:08:26+05:30"
+      "time_taken_sec": 0.3,
+      "message": "Tracked 24 live Shorts (imported 0, avg 21 views).",
+      "updated_at": "2026-12-27T14:01:33+05:30"
     }
   },
   "upload_counter_24h": {
@@ -101,13 +113,13 @@
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-27T01:22:19+05:30"
+    "updated_at": "2026-12-27T14:07:28+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-27T01:22:19+05:30",
-    "videos_made": 1,
+    "time": "2026-12-27T14:07:28+05:30",
+    "videos_made": 0,
     "published": 1,
     "dry_run": false,
-    "summary": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)"
+    "summary": "Run summary: topics 4, scripts 1, videos rendered 0, QA passed 1, published 1 (dry_run off)"
   }
 }

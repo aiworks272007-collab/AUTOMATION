@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T01:21:17+05:30",
+  "updated_at": "2026-12-27T14:05:50+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -22,18 +22,32 @@
     "winning_hooks": [
       "Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts",
       "Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts",
-      "Sirf Ek Free AI Tool Jo Aapki Purani Blurry Photos Ko 4K Me Badal De! #Shorts",
-      "Lambi PDF Padhna Band, AI Banayega Real Hindi Podcast! #Shorts"
+      "Itne chhote JBL speaker me itna heavy bass kaise?",
+      "Sirf Ek Free AI Tool Jo Aapki Purani Blurry Photos Ko 4K Me Badal De! #Shorts"
     ],
     "avoid_patterns": [
       "Sirf Ek Free AI Website Jo Bina App Ke Tumhari Voice Ko Celebrity Jais",
       "Sirf Ek Click Aur Aawaz Gayab #Shorts",
       "Nara Chandrababu ka Future Tech Secret #Shorts"
     ],
-    "best_scripts": [],
-    "channel_baseline_views": 19.3
+    "best_scripts": [
+      {
+        "title": "Chhote JBL Speaker Ka Ye Secret Bass Trick! #Shorts",
+        "genre": "Hidden Tech & Science Truths",
+        "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
+        "scenes_summary": "Itne chhote JBL speaker me itna heavy bass kaise? -> Agar aapko lagta hai ki bass sirf bade speakers se aata -> Asal me, iske andar ek chhota sa acoustic pipe hota hai -> Yeh bass reflex port air pressure ko compress kar",
+        "yt_views": 63
+      }
+    ],
+    "channel_baseline_views": 20.5
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-27T14:01:33+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 24 live YT videos (imported 0 channel uploads). Avg views=20.5.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-27T01:08:26+05:30",
       "trigger": "low_views_pivot",
@@ -172,6 +186,38 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "afc champions league",
+      "reason": "Critic score=6/10: Hook is decent but could be more curiosity-driven. Hinglish lines feel a bit textbook and lack punch",
+      "score": 60,
+      "timestamp": "2026-12-27T14:05:50+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "afc champions league",
+      "reason": "Critic score=7/10: Hook is decent but sounds like a question many have heard; the narration is too monotone and mixes H",
+      "score": 70,
+      "timestamp": "2026-12-27T14:03:25+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "newcastle vs man city",
+      "reason": "Critic score=6/10: Hook is catchy but a bit long; Hinglish feels slightly forced and some lines sound like a tech promo",
+      "score": 60,
+      "timestamp": "2026-12-27T14:02:34+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "polished",
+      "topic": "newcastle vs man city",
+      "reason": "Critic score=5/10: Hook is decent but sounds like a clickbait question, not a punchy curiosity hook. Hinglish is stiff;",
+      "score": 50,
+      "timestamp": "2026-12-27T14:01:50+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -379,38 +425,6 @@
       "reason": "Critic score=6/10: Hook is catchy but the narration feels like a list and lacks punchy curiosity beats. Hinglish is oka",
       "score": 60,
       "timestamp": "2026-12-25T14:19:44+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "THESE ₹10 STICKERS ARE INSANE! #tech #nfctechnology #shorts #technology",
-      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
-      "score": 78,
-      "timestamp": "2026-12-25T14:19:36+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "Ena pa ivlo kaasu ?📸vivo x 500 pro max ( full camera kit unboxing)🎁#forumobiles",
-      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
-      "score": 78,
-      "timestamp": "2026-12-25T14:19:36+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "JBl mini speakers bass throw pipe",
-      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
-      "score": 78,
-      "timestamp": "2026-12-25T14:19:36+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "ipl vs psl big offers",
-      "reason": "Pillar=Hidden Tech & Science Truths (focused-pillar-engine)",
-      "score": 78,
-      "timestamp": "2026-12-25T14:19:36+05:30"
     }
   ],
   "rejected_topics": []

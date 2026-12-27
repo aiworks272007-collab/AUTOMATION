@@ -73,7 +73,11 @@
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
-      "published": false
+      "published": false,
+      "stage": "producing_assets",
+      "qa_reasons": [
+        "[Errno 2] No such file or directory: 'powershell'"
+      ]
     },
     {
       "video_id": "2026-12-27_v3",
@@ -84,7 +88,11 @@
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
-      "published": false
+      "published": false,
+      "stage": "producing_assets",
+      "qa_reasons": [
+        "[Errno 2] No such file or directory: 'powershell'"
+      ]
     },
     {
       "video_id": "2026-12-27_v4",

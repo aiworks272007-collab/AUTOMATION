@@ -1,12 +1,12 @@
 {
   "date": "2026-12-27",
-  "updated_at": "2026-12-27T01:22:19+05:30",
+  "updated_at": "2026-12-27T14:07:28+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 1,
+  "videos_rendered": 0,
   "qa_passed": 1,
   "published": 1,
-  "summary": "In progress at 01:08 IST.",
+  "summary": "In progress at 14:01 IST.",
   "videos": [
     {
       "video_id": "2026-12-27_v1",
@@ -33,7 +33,9 @@
       "title": "",
       "critic_score": 0,
       "qa_passed": false,
-      "qa_reasons": [],
+      "qa_reasons": [
+        "[Errno 2] No such file or directory: 'powershell'"
+      ],
       "published": false,
       "youtube_url": "",
       "instagram_url": "",
@@ -49,7 +51,9 @@
       "title": "",
       "critic_score": 0,
       "qa_passed": false,
-      "qa_reasons": [],
+      "qa_reasons": [
+        "[Errno 2] No such file or directory: 'powershell'"
+      ],
       "published": false,
       "youtube_url": "",
       "instagram_url": "",
