@@ -72,12 +72,60 @@
       "topic": "newcastle vs man city",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "producing_assets",
-      "qa_reasons": [
-        "[Errno 2] No such file or directory: 'powershell'"
-      ]
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "qa_reasons": [],
+      "title": "Newcastle vs Man City Ka Hidden Physics Secret! #Shorts",
+      "character_name": "Aarav",
+      "hook": "Newcastle vs Man City ka hidden physics secret!",
+      "critic_score": 8,
+      "duration_sec": 56.1,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video",
+        "procedural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "PHYSICS SECRET!",
+          "visual": "Close‑up of a glowing football with digital HUD, neon lines pulsi"
+        },
+        {
+          "caption": "SKILL VS TECH",
+          "visual": "Split screen: classic 90s match vs ultra‑modern data overlay"
+        },
+        {
+          "caption": "LIVE DATA VEST",
+          "visual": "Player in City jersey with glowing vest, data streams trailing fe"
+        },
+        {
+          "caption": "AI CRUNCHING DATA",
+          "visual": "AI brain hologram processing player stats, numbers flashing"
+        },
+        {
+          "caption": "ACOUSTIC TRICK",
+          "visual": "Stadium interior with sound‑wave graphics rippling across stands"
+        },
+        {
+          "caption": "SCIENCE WINS?",
+          "visual": "Side‑by‑side scoreboard: one side with player stats, other with p"
+        },
+        {
+          "caption": "AI REFEREE!",
+          "visual": "Robotic referee with laser eyes blowing a whistle, digital flag p"
+        },
+        {
+          "caption": "WATCH THE TECH!",
+          "visual": "Final shot: neon‑glow football flying into goal, data overlay for"
+        }
+      ],
+      "video_file": "data/work/2026-12-27_v2/2026-12-27_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-27_v2/2026-12-27_v2_thumb.jpg",
+      "youtube_published": true,
+      "youtube_id": "YTw-roc6dPg",
+      "youtube_url": "https://youtube.com/shorts/YTw-roc6dPg",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-27_v3",
@@ -106,5 +154,5 @@
       "published": false
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

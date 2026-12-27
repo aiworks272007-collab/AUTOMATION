@@ -3,11 +3,11 @@
     {
       "date": "2026-12-27",
       "planned": 4,
-      "videos_rendered": 0,
-      "qa_passed": 1,
-      "published": 1,
+      "videos_rendered": 1,
+      "qa_passed": 2,
+      "published": 2,
       "dry_run": false,
-      "summary": "In progress at 14:01 IST."
+      "summary": "Daily office summary (2026-12-27): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.5-flash-lite] Analyses of recent performance indicate that practical, high-utility topics ('AI Life Hacks & Tools' and relatable gadget tricks like the JBL speaker) significantly outperform abstract future scenarios or niche political/sports tie-ins."
     },
     {
       "date": "2026-12-26",

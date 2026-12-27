@@ -767,6 +767,78 @@
       "text": "Attempt 2 failed on 2026-12-27_v3: [Errno 2] No such file or directory: 'powershell'. Retrying...",
       "video_id": "2026-12-27_v3",
       "timestamp": "2026-12-27T14:07:28+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 24 live YT videos (imported 0 channel uploads). Avg views=21.9. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-27T21:28:51+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-27_v2 (gemini:gemini-3.5-flash-lite+groq:openai/gpt-oss-120b, critic=8/10, scenes=8): 'Newcastle vs Man City ka hidden physics secre'.",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T21:29:31+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-27_v2: visuals=['ai-art', 'pixabay-video', 'procedural'], WordBoundary cues=117, thumb=2026-12-27_v2_thumb.jpg.",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T21:38:24+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-27_v2 (56.1s, WordBoundary captions + SFX; Assets ready for 2026-12-27_v2: visuals=['ai-art', 'pixabay-video', 'p). Verify quality.",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T21:38:59+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-27_v2 (56.1s, 1080x1920, scenes=8, thumb=yes).",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T21:38:59+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/YTw-roc6dPg, Instagram=skipped",
+      "video_id": "2026-12-27_v2",
+      "timestamp": "2026-12-27T21:40:01+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 6 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-27T21:40:02+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Focus upcoming production strictly on everyday AI life hacks and device optimization with high-contrast, curiosity-driven hooks under 6 words to boost initial retention.",
+      "video_id": "",
+      "timestamp": "2026-12-27T21:40:03+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-27): 1/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.5-flash-lite] Analyses of recent performance indicate that practical, high-utility topics ('AI Life Hacks & Tools' and relatable gadget tricks like the JBL speaker) significantly outperform abstract future scenarios or niche political/sports tie-ins.",
+      "video_id": "",
+      "timestamp": "2026-12-27T21:40:03+05:30"
     }
   ]
 }

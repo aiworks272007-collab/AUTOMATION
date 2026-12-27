@@ -71,7 +71,7 @@
       "length_sec": 35,
       "scheduled_time": "12:30",
       "youtube_id": "4ngvW0xotjI",
-      "yt_views": 19,
+      "yt_views": 22,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -358,7 +358,7 @@
       "scheduled_time": "06:29",
       "youtube_id": "SKx5q-h7Pd0",
       "instagram_id": "",
-      "yt_views": 63,
+      "yt_views": 87,
       "yt_likes": 1,
       "yt_comments": 0
     },
@@ -399,12 +399,31 @@
       "yt_views": 5,
       "yt_likes": 0,
       "yt_comments": 0
+    },
+    {
+      "video_id": "2026-12-27_v2",
+      "date": "2026-12-27",
+      "genre": "Hidden Tech & Science Truths",
+      "character_name": "Aarav",
+      "topic": "newcastle vs man city",
+      "title": "Newcastle vs Man City Ka Hidden Physics Secret! #Shorts",
+      "hook": "Newcastle vs Man City ka hidden physics secret!",
+      "hook_style": "Curiosity opener under 8 words",
+      "thumbnail_hook": "CITY VS NEWCASTLE SECRET",
+      "scenes_summary": "Newcastle vs Man City ka hidden physics secret! -> Kya aap sochte hain sirf skill se jeet hoti hai? -> Man City ke players pe hoti hain smart GPS vests – har  -> Ye data AI ko feed karta hai – pass accuracy, heat‑map,",
+      "length_sec": 56.1,
+      "scheduled_time": "06:29",
+      "youtube_id": "YTw-roc6dPg",
+      "instagram_id": "",
+      "yt_views": 0,
+      "yt_likes": 0,
+      "yt_comments": 0
     }
   ],
   "weekly_summary": {
-    "updated_date": "2026-12-25",
-    "total_tracked": 22,
+    "updated_date": "2026-12-27",
+    "total_tracked": 25,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.1-flash-lite] Current performance shows a preference for 'AI Life Hacks & Tools' and 'Future AI Scenarios' over generic tech tips. Videos with high-stakes hooks (e.g., voice scams, battery life) are outperforming general trivia or shopping scams."
+    "insight": "[gemini:gemini-3.5-flash-lite] Analyses of recent performance indicate that practical, high-utility topics ('AI Life Hacks & Tools' and relatable gadget tricks like the JBL speaker) significantly outperform abstract future scenarios or niche political/sports tie-ins."
   }
 }

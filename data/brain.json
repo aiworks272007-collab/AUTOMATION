@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T14:05:50+05:30",
+  "updated_at": "2026-12-27T21:40:03+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -20,9 +20,9 @@
     ],
     "probation_genres": [],
     "winning_hooks": [
+      "Itne chhote JBL speaker me itna heavy bass kaise?",
       "Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts",
       "Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts",
-      "Itne chhote JBL speaker me itna heavy bass kaise?",
       "Sirf Ek Free AI Tool Jo Aapki Purani Blurry Photos Ko 4K Me Badal De! #Shorts"
     ],
     "avoid_patterns": [
@@ -36,12 +36,18 @@
         "genre": "Hidden Tech & Science Truths",
         "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
         "scenes_summary": "Itne chhote JBL speaker me itna heavy bass kaise? -> Agar aapko lagta hai ki bass sirf bade speakers se aata -> Asal me, iske andar ek chhota sa acoustic pipe hota hai -> Yeh bass reflex port air pressure ko compress kar",
-        "yt_views": 63
+        "yt_views": 84
       }
     ],
-    "channel_baseline_views": 20.5
+    "channel_baseline_views": 21.9
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-27T21:28:51+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 24 live YT videos (imported 0 channel uploads). Avg views=21.9.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-27T14:01:33+05:30",
       "trigger": "low_views_pivot",
@@ -141,7 +147,8 @@
       "learned_rules": [
         "2026-12-23: Start in the first 1.5 seconds with a concrete utility-focused pattern-interrupt question or twist under 8 words.",
         "2026-12-24: Start in the first 1.5 seconds with an extreme benefit or problem-solving curiosity gap under 6 words.",
-        "2026-12-25: Start with a high-stakes pattern interrupt (e.g., 'Ek Command, Battery Double?' or 'Sirf 3 second mein tumhari aawaz chori!') that creates immediate curiosity or fear."
+        "2026-12-25: Start with a high-stakes pattern interrupt (e.g., 'Ek Command, Battery Double?' or 'Sirf 3 second mein tumhari aawaz chori!') that creates immediate curiosity or fear.",
+        "2026-12-27: Start in the first 1.5 seconds with a concrete, shocking utility or benefit-driven question under 6 words."
       ]
     },
     "visual_producer": {
@@ -186,6 +193,22 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Newcastle vs Man City Ka Hidden Physics Secret! #Shorts",
+      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
+      "score": 92,
+      "timestamp": "2026-12-27T21:38:59+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "newcastle vs man city",
+      "reason": "Critic score=8/10: Hook is catchy but feels generic; Hinglish is okay but some lines sound preachy. Visual cues are vag",
+      "score": 80,
+      "timestamp": "2026-12-27T21:29:31+05:30"
+    },
     {
       "agent": "script_writer",
       "status": "polished",
@@ -409,22 +432,6 @@
       "reason": "Critic score=7/10: Hook is decent but could be punchier; the narration feels a bit preachy and some lines are wordy. Hi",
       "score": 70,
       "timestamp": "2026-12-25T21:54:21+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "IPL vs PSL Big Offers ka Sach #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-25T14:30:55+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "ipl vs psl big offers",
-      "reason": "Critic score=6/10: Hook is catchy but the narration feels like a list and lacks punchy curiosity beats. Hinglish is oka",
-      "score": 60,
-      "timestamp": "2026-12-25T14:19:44+05:30"
     }
   ],
   "rejected_topics": []
