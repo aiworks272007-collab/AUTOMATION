@@ -8,6 +8,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any
 from urllib.parse import quote_plus
 
 import requests
@@ -16,6 +17,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
+from .niche_rules import is_niche_relevant, is_similar_topic, is_valid_focused_topic, select_focused_fallback
 from .state import (
     DATA_DIR,
     SCHEDULE_FILE,
@@ -33,97 +35,9 @@ from .state import (
 
 TREND_BRIEF_FILE = DATA_DIR / "trend_brief.json"
 
-STOPWORDS = {
-    "the", "and", "for", "that", "with", "this", "from", "are", "was", "were", "have", "has",
-    "into", "about", "what", "when", "why", "how", "who", "you", "your", "can", "will", "not",
-    "aap", "aapke", "aapka", "hai", "hain", "aur", "mein", "par", "se", "ko", "ka", "ke", "ki",
-    "kya", "kyun", "kaise", "yeh", "woh", "bhi", "toh", "hoga", "hogi", "shorts", "reels",
-    "का", "के", "की", "में", "है", "हैं", "और", "को", "से", "पर", "यह", "वह", "क्या", "क्यों", "कैसे", "आपके",
-}
-
-# Focused sub-pillars within one cohesive AI / Future Tech & Mind-Blowing Facts channel identity
-FOCUSED_PILLAR_POOL = [
-    {
-        "genre": "Everyday AI Life Hacks & Tools",
-        "visual_mode": "ai_art",
-        "category_key": "tech",
-        "visual_style": "Vibrant futuristic Indian tech creator desk, glowing holographic phone screen, moody cyan & gold rim light, 9:16",
-        "tone": "Fast, practical, exciting",
-        "pacing": "8 tight 3s cuts with real-life demo payoff",
-        "hashtag_pattern": "#Shorts #AITools #HindiTech #FutureTech #TechHacks",
-        "topic": "3 Free AI Smartphone Tricks Jo Roz Ka 2 Ghante Kaam 5 Minute Mein Karengi",
-        "hook_style": "Instant time-saver promise under 8 words",
-        "target_length_sec": 32,
-        "reason": "Actionable AI tricks drive high saves, shares, and repeat viewers.",
-        "fact_context": "Voice-to-notes, instant photo cleanup, and smart PDF summary tools save real daily time.",
-    },
-    {
-        "genre": "Future AI Scenarios",
-        "visual_mode": "ai_art",
-        "category_key": "tech",
-        "visual_style": "Cinematic sci-fi dramatic close-up, glowing neural hologram, intense high-contrast neon shadows, 9:16",
-        "tone": "Suspenseful, thought-provoking storytelling",
-        "pacing": "Immediate conflict hook + escalating twists every 3.5s",
-        "hashtag_pattern": "#Shorts #AI #FutureAI #HindiFacts #TechStory",
-        "topic": "Agar AI Aapki Voice 3 Second Mein Copy Kar Le Toh Real Scam Kaise Pakdoge?",
-        "hook_style": "Personal threat curiosity hook",
-        "target_length_sec": 34,
-        "reason": "Relatable AI scam/risk scenarios hold high completion and comment debates.",
-        "fact_context": "3-second voice cloning scams fool families on phone calls; a secret family safety word stops them.",
-    },
-    {
-        "genre": "Hidden Tech & Science Truths",
-        "visual_mode": "ai_art",
-        "category_key": "education",
-        "visual_style": "Ultra-detailed futuristic laboratory & glowing microchip macro shot, dramatic warm amber light, 9:16",
-        "tone": "Curious, awe-inspiring, fast reveal",
-        "pacing": "Rapid 3s escalation leading to unexpected twist",
-        "hashtag_pattern": "#Shorts #ScienceFacts #TechSecrets #HindiFacts #MindBlown",
-        "topic": "Aapke Phone Ka Camera Band Hone Par Bhi Yeh Sensor Kya Track Karta Hai?",
-        "hook_style": "Counter-intuitive everyday mystery hook",
-        "target_length_sec": 31,
-        "reason": "Hidden smartphone hardware truths spark instant curiosity and shares.",
-        "fact_context": "Accelerometer and ambient light sensors work silently in the background; permissions show how to lock them down.",
-    },
-    {
-        "genre": "Tech & Digital Psychology",
-        "visual_mode": "ai_art",
-        "category_key": "education",
-        "visual_style": "Stylized dark neon smartphone glow reflecting on stunned person face at night, cinematic, 9:16",
-        "tone": "Sharp, eye-opening, relatable",
-        "pacing": "Punchy pattern-interrupt opener + 3 fast rules",
-        "hashtag_pattern": "#Shorts #Psychology #DigitalMindset #HindiTech #Algorithm",
-        "topic": "Shopping Apps Raat 11 Baje Fake Countdown Kyun Dikhati Hain?",
-        "hook_style": "Exposed dark-pattern hook",
-        "target_length_sec": 30,
-        "reason": "Everyday dark-pattern breakdowns earn strong saves and comments.",
-        "fact_context": "Fake urgency timers trigger FOMO dopamine so buyers skip checking real prices; waiting 10 minutes breaks the trap.",
-    },
-]
-
 
 def _clean(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
-
-
-def _tokenize_unicode(text: str) -> set[str]:
-    """Extract both Latin and Devanagari tokens so Hindi titles are properly deduplicated."""
-    tokens = re.findall(r"[A-Za-z0-9\u0900-\u097F]+", str(text or "").lower())
-    return {t for t in tokens if len(t) >= 2 and t not in STOPWORDS}
-
-
-def _is_similar_topic(candidate: str, avoid_list: list[str] | set[str]) -> bool:
-    cand_words = _tokenize_unicode(candidate)
-    if not cand_words:
-        return False
-    for prev in avoid_list:
-        prev_words = _tokenize_unicode(str(prev))
-        if not prev_words:
-            continue
-        overlap = len(cand_words & prev_words) / max(1, min(len(cand_words), len(prev_words)))
-        if overlap >= 0.50:
-            return True
-    return False
 
 
 def _fetch_recent_yt_channel_titles() -> list[str]:
@@ -282,7 +196,7 @@ def _fetch_hackernews_tech() -> list[dict[str, str]]:
             item = requests.get(f"https://hacker-news.firebaseio.com/v0/item/{tid}.json", timeout=(3, 4)).json() or {}
             title = _clean(item.get("title", ""))
             if len(title) > 20:
-                items.append({"title": title[:85], "context": f"High-engagement tech story ({item.get('score', 0)} pts): {title}", "source": "HackerNews"})
+                items.append({"title": title[:85], "context": f"High-engagement story ({item.get('score', 0)} pts): {title}", "source": "HackerNews"})
     except Exception:
         pass
     return items
@@ -325,9 +239,17 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         "\"pacing\": str, \"hashtag_pattern\": str, \"topic\": str, \"hook_style\": str, \"target_length_sec\": int, "
         "\"reason\": str, \"fact_context\": str}]}."
     )
+    focused_signals: list[dict[str, str]] = []
+    off_niche_signals: list[dict[str, str]] = []
+    for rc in raw_candidates:
+        signal_blob = f"{rc.get('title', '')} {rc.get('context', '')}"
+        if is_niche_relevant(signal_blob):
+            focused_signals.append(rc)
+        else:
+            off_niche_signals.append(rc)
     compact_signals = [
         {"title": rc.get("title", "")[:75], "source": rc.get("source", "")}
-        for rc in raw_candidates[:12]
+        for rc in focused_signals[:12]
     ]
     user_prompt = (
         f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\nMode: {content_mix}\n"
@@ -341,19 +263,22 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
     )
     avoid_l = {t.lower() for t in avoid_topics}
 
+    def _focused_topic_ok(t: Any) -> bool:
+        if not isinstance(t, dict):
+            return False
+        return is_valid_focused_topic(str(t.get("topic", "")), str(t.get("fact_context", "")), avoid_l)
+
     def _topic_guardrail(data: dict) -> tuple[bool, str]:
         cand = data.get("topics")
         if not isinstance(cand, list) or len(cand) < count:
             return False, f"Need at least {count} distinct topic objects in 'topics'."
-        fresh = [
-            t for t in cand
-            if isinstance(t, dict)
-            and len(str(t.get("topic", "")).strip()) >= 14
-            and len(str(t.get("fact_context", "")).strip()) >= 18
-            and not _is_similar_topic(str(t.get("topic", "")), avoid_l)
-        ]
-        if len(fresh) < count:
-            return False, "Topics repeated recent channel titles or lacked concrete fact_context."
+        fresh = [t for t in cand if _focused_topic_ok(t)]
+        unique: list[dict] = []
+        for t in fresh:
+            if not is_similar_topic(str(t.get("topic", "")), [str(u.get("topic", "")) for u in unique]):
+                unique.append(t)
+        if len(unique) < count:
+            return False, "Topics repeated recent channel titles, were off-niche, or lacked concrete fact_context."
         return True, "OK"
 
     agent = CrewAgent(
@@ -374,46 +299,28 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
     )
     parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)
     if parsed and isinstance(parsed.get("topics"), list):
-        fresh = [t for t in parsed["topics"] if not _is_similar_topic(str(t.get("topic", "")), avoid_l)]
+        fresh: list[dict] = []
+        for t in parsed["topics"]:
+            if not _focused_topic_ok(t):
+                continue
+            if is_similar_topic(str(t.get("topic", "")), [str(u.get("topic", "")) for u in fresh]):
+                continue
+            fresh.append(t)
         if len(fresh) >= count:
             topics_out = fresh[:count]
             genres_logged = list(parsed.get("genres_found") or [])
             provider = llm_used
 
     if len(topics_out) < count:
-        day_offset = int(time.strftime("%j")) % len(FOCUSED_PILLAR_POOL)
-        rotated = FOCUSED_PILLAR_POOL[day_offset:] + FOCUSED_PILLAR_POOL[:day_offset]
-        for item in rotated:
-            if len(topics_out) >= count:
-                break
-            if not _is_similar_topic(item["topic"], avoid_l):
-                topics_out.append(dict(item))
-                avoid_l.add(item["topic"].lower())
-        for raw in raw_candidates:
-            if len(topics_out) >= count:
-                break
-            t_clean = raw["title"][:85]
-            if len(t_clean) < 18 or _is_similar_topic(t_clean, avoid_l):
-                continue
-            avoid_l.add(t_clean.lower())
-            topics_out.append(
-                {
-                    "genre": "Hidden Tech & Science Truths",
-                    "visual_mode": "ai_art",
-                    "category_key": "tech",
-                    "visual_style": f"Cinematic 9:16 futuristic illustration of {t_clean[:40]}, dramatic lighting",
-                    "tone": "Curious, sharp, engaging",
-                    "pacing": "8 fast 3s cuts",
-                    "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-                    "topic": t_clean,
-                    "hook_style": "Curiosity opener under 8 words",
-                    "target_length_sec": 32,
-                    "reason": f"Live signal from {raw['source']}",
-                    "fact_context": raw.get("context", t_clean)[:240],
-                }
-            )
-        while len(topics_out) < count:
-            topics_out.append(dict(rotated[len(topics_out) % len(rotated)]))
+        need = count - len(topics_out)
+        existing_topics = [str(t.get("topic", "")) for t in topics_out]
+        fallback = select_focused_fallback(
+            need,
+            avoid_topics + existing_topics,
+            day_offset=int(time.strftime("%j")),
+        )
+        topics_out.extend(fallback)
+        provider = "focused-pillar-engine"
         genres_logged = [t.get("genre", "FocusedTech") for t in topics_out]
 
     source_counts: dict[str, int] = {}
@@ -421,7 +328,7 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         s_name = str(rc.get("source", "Other"))
         source_counts[s_name] = source_counts.get(s_name, 0) + 1
 
-    rejected_dups = [rc["title"][:80] for rc in raw_candidates if _is_similar_topic(rc.get("title", ""), avoid_l)][:12]
+    rejected_dups = [rc["title"][:80] for rc in raw_candidates if is_similar_topic(rc.get("title", ""), avoid_l)][:12]
 
     brief = {
         "date": today_ist(),
@@ -432,13 +339,16 @@ def run_trend_research(cfg: dict, count: int = 4) -> dict:
         "acted_on_feedback": bool(feedback_notes),
         "research_telemetry": {
             "total_signals_scanned": len(raw_candidates),
+            "focused_signals_kept": len(focused_signals),
+            "off_niche_signals_rejected": len(off_niche_signals),
+            "rejected_off_niche": [rc.get("title", "")[:80] for rc in off_niche_signals[:12]],
             "sources_breakdown": source_counts,
             "rejected_duplicates": rejected_dups,
             "winning_genres": central.get("winning_genres", []),
             "probation_genres": central.get("probation_genres", []),
             "sample_signals": [
                 {"title": rc.get("title", "")[:85], "source": rc.get("source", "")}
-                for rc in raw_candidates[:12]
+                for rc in (focused_signals or raw_candidates)[:12]
             ],
         },
         "topics": topics_out[:count],

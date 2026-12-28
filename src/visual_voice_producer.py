@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 import requests
 
 from .ffmpeg_engine import get_ffmpeg_bin, probe_media
+from .tts_fallback import synthesize_scene_with_fallbacks, synthesize_windows_sapi
 from .state import (
     MUSIC_DIR,
     SFX_DIR,
@@ -419,19 +420,43 @@ def _proportional_word_timings(text: str, total_dur: float) -> list[dict[str, An
 
 
 def _tts_offline_windows(text: str, out_mp3: Path) -> bool:
-    wav = out_mp3.with_suffix(".wav")
-    safe = text.replace("'", " ").replace('"', " ")
-    ps = (
-        "Add-Type -AssemblyName System.Speech; "
-        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-        f"$s.SetOutputToWaveFile('{wav}'); $s.Speak('{safe}'); $s.Dispose()"
+    """Backwards-compatible guarded Windows SAPI fallback (never crashes on Linux)."""
+    try:
+        return synthesize_windows_sapi(text, out_mp3, ffmpeg_bin=get_ffmpeg_bin())
+    except Exception:
+        return False
+
+
+def _synthesize_scene_voice(
+    text: str,
+    out_mp3: Path,
+    voice: str,
+    rate: str,
+    pitch: str,
+    language: str,
+) -> tuple[list[dict[str, Any]], str]:
+    """Edge-TTS with alternate voice + timeout, then espeak-ng / Windows SAPI fallbacks."""
+
+    def _edge_call(candidate_voice: str) -> list[dict[str, Any]]:
+        coro = _tts_edge_with_timings(text, candidate_voice, rate, pitch, out_mp3)
+        timings = asyncio.run(asyncio.wait_for(coro, timeout=15.0))
+        return timings or []
+
+    try:
+        ff = get_ffmpeg_bin()
+    except Exception:
+        ff = None
+    src, timings = synthesize_scene_with_fallbacks(
+        text,
+        out_mp3,
+        voice,
+        language,
+        _edge_call,
+        ffmpeg_bin=ff,
+        edge_attempts=2,
+        retry_delay=1.2,
     )
-    proc = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, check=False)
-    if proc.returncode == 0 and wav.exists() and wav.stat().st_size > 1000:
-        ffmpeg = get_ffmpeg_bin()
-        subprocess.run([ffmpeg, "-y", "-i", str(wav), "-c:a", "libmp3lame", "-b:a", "192k", str(out_mp3)], capture_output=True, check=False)
-        return out_mp3.exists()
-    return False
+    return list(timings or []), src
 
 
 def _save_high_res_image(img_bytes: bytes, out_path: Path, w: int, h: int) -> bool:
@@ -584,6 +609,7 @@ def produce_visuals_and_voice(
     consistent_seed = (zlib.crc32(video_id.encode("utf-8")) % 90000) + 1000
     visual_mode = str(script_data.get("visual_mode", "ai_art"))
     keywords = list(script_data.get("visual_keywords") or [script_data.get("genre", "technology")])
+    language = str(cfg.get("language", "Hindi"))
 
     for idx, sc in enumerate(scenes):
         sc_mp3 = job_dir / f"voice_{idx}.mp3"
@@ -591,23 +617,11 @@ def produce_visuals_and_voice(
         voice, rate, pitch = _speaker_voice_params(cfg, energy=energy)
         line_txt = str(sc.get("line", "")).strip() or str(script_data.get("hook", "Watch this"))
 
-        ok_tts = False
-        timings: list[dict[str, Any]] = []
-        for _ in range(2):
-            try:
-                timings = asyncio.run(_tts_edge_with_timings(line_txt, voice, rate, pitch, sc_mp3))
-                if sc_mp3.exists() and sc_mp3.stat().st_size > 1000:
-                    voice_sources.add(f"edge-tts:{voice}")
-                    ok_tts = True
-                    break
-            except Exception:
-                time.sleep(1)
-
-        if not ok_tts:
-            if _tts_offline_windows(line_txt, sc_mp3):
-                voice_sources.add("windows-sapi-offline")
-            else:
-                raise RuntimeError(f"TTS failed on scene {idx}")
+        try:
+            timings, voice_src = _synthesize_scene_voice(line_txt, sc_mp3, voice, rate, pitch, language)
+            voice_sources.add(voice_src)
+        except Exception as exc:
+            raise RuntimeError(f"TTS failed on scene {idx}: {exc}") from exc
 
         if not timings:
             sc_dur = float(probe_media(sc_mp3, default_dur=3.2)["duration_sec"])
@@ -681,4 +695,5 @@ def produce_visuals_and_voice(
         "thumb_path": str(thumb_jpg),
         "cover_overlay_path": str(cover_png),
         "visual_sources": sorted(visual_sources),
+        "voice_sources": sorted(voice_sources),
     }

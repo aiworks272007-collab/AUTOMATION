@@ -16,6 +16,7 @@ from .improvement_agent import (
 )
 from .publisher import count_total_uploads_24h, publish_video
 from .quality_checker import check_video_quality
+from .schedule_utils import count_rendered_slots, count_scripted_slots, slot_was_rendered
 from .script_writer import write_video_script
 from .state import (
     ROOT_DIR,
@@ -100,6 +101,7 @@ def _save_run_log(
                 "topic": s["topic"],
                 "title": s.get("title", ""),
                 "critic_score": s.get("critic_score", 0),
+                "rendered": slot_was_rendered(s),
                 "qa_passed": s.get("qa_passed", False),
                 "qa_reasons": s.get("qa_reasons", []),
                 "published": s.get("published", False),
@@ -163,6 +165,8 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             assets = produce_visuals_and_voice(cfg, script_data, video_id)
             slot["stage"] = "rendering"
             video_path = edit_short_video_safe(cfg, script_data, assets, video_id)
+            slot["rendered"] = bool(video_path.exists())
+            slot["rendered_at"] = iso_ist()
             thumb_path = Path(assets["thumb_path"]) if assets.get("thumb_path") else None
             slot["stage"] = "qa_checking"
             qa = check_video_quality(
@@ -181,6 +185,7 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             slot["critic_score"] = script_data.get("critic_score", 0)
             slot["duration_sec"] = qa["duration_sec"]
             slot["visual_sources"] = assets.get("visual_sources", [])
+            slot["voice_sources"] = assets.get("voice_sources", [])
             slot["scenes_preview"] = [
                 {"caption": sc.get("caption", ""), "visual": sc.get("scene_visual", "")[:65]}
                 for sc in (script_data.get("scenes") or [])[:8]
@@ -205,6 +210,8 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             qa_feedback = " ".join(qa["reasons"])
         except Exception as exc:
             qa_feedback = str(exc)
+            slot["qa_passed"] = False
+            slot["qa_reasons"] = [qa_feedback]
             post_board_message(
                 "manager",
                 "ALL",
@@ -214,6 +221,7 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             )
 
     slot["qa_passed"] = False
+    slot["stage"] = "qa_failed"
     if not slot.get("qa_reasons"):
         slot["qa_reasons"] = [qa_feedback or "Failed after max retries"]
 
@@ -358,8 +366,8 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
 
     slots = schedule.get("slots", [])
     topics_count = len(slots)
-    scripts_count = sum(1 for s in slots if s.get("title") or s.get("qa_passed") or s.get("video_file"))
-    videos_rendered = sum(1 for s in slots if s.get("video_file") and Path(s["video_file"]).exists())
+    scripts_count = count_scripted_slots(slots)
+    videos_rendered = count_rendered_slots(slots)
     qa_passed = sum(1 for s in slots if s.get("qa_passed"))
     live_published = 0 if cfg["dry_run"] else sum(1 for s in slots if s.get("published"))
 

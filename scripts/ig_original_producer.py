@@ -37,6 +37,7 @@ from scripts.ig_common import (  # noqa: E402
     call_ig_llm_guarded,
     clean_hashtags,
     ensure_ig_dirs,
+    get_ffmpeg_bin,
     has_banned_clip_reference,
     http_request,
     now_ist_iso,
@@ -44,6 +45,7 @@ from scripts.ig_common import (  # noqa: E402
     read_json,
     write_json,
 )
+from src.tts_fallback import synthesize_scene_with_fallbacks  # noqa: E402
 
 WIDTH, HEIGHT = 1080, 1920
 
@@ -398,21 +400,38 @@ def _write_silent_wav(out_wav: Path, duration_sec: float = 5.5) -> None:
 
 def _synthesize_scene_voice(text: str, out_base: Path, voice: str, allow_silent_fallback: bool) -> tuple[Path, str]:
     out_mp3 = out_base.with_suffix(".mp3")
-    try:
+
+    def _edge_call(candidate_voice: str) -> None:
         import edge_tts  # type: ignore
 
         async def _save() -> None:
-            await edge_tts.Communicate(text=text, voice=voice, rate="+6%", pitch="-1Hz").save(str(out_mp3))
+            await edge_tts.Communicate(text=text, voice=candidate_voice, rate="+6%", pitch="-1Hz").save(str(out_mp3))
 
-        asyncio.run(_save())
-        if out_mp3.exists() and out_mp3.stat().st_size > 1000:
-            return out_mp3, f"edge-tts:{voice}"
+        asyncio.run(asyncio.wait_for(_save(), timeout=15.0))
+        return None
+
+    try:
+        ffmpeg_bin = get_ffmpeg_bin()
+    except Exception:
+        ffmpeg_bin = None
+    try:
+        src, _ = synthesize_scene_with_fallbacks(
+            text,
+            out_mp3,
+            voice,
+            "English",
+            _edge_call,
+            ffmpeg_bin=ffmpeg_bin,
+            edge_attempts=2,
+            retry_delay=1.2,
+        )
+        return out_mp3, src
     except Exception as exc:
         if not allow_silent_fallback:
-            raise RuntimeError(f"edge-tts voice synthesis failed ({exc}). Install edge-tts or pass --allow-silent-fallback for offline tests.") from exc
-
-    if not allow_silent_fallback:
-        raise RuntimeError("edge-tts produced empty audio.")
+            raise RuntimeError(
+                f"TTS voice synthesis failed ({exc}). Install espeak-ng (recommended) or edge-tts; "
+                "pass --allow-silent-fallback for offline tests only."
+            ) from exc
 
     out_wav = out_base.with_suffix(".wav")
     est_sec = max(4.8, min(9.5, len(text.split()) / 2.4))
@@ -597,84 +616,92 @@ def build_original_edit_plan(
     used_topics = _recent_used_topics()
 
     candidates: list[dict[str, Any]] = []
+    candidate_failures: list[dict[str, Any]] = []
     ts_tag = datetime.now(IST).strftime("%Y%m%d_%H%M%S")
 
     for idx in range(max_candidates):
-        niche_key = primary_niche if idx == 0 or niche_arg != "auto" else active_list[(active_list.index(primary_niche) + idx) % len(active_list)] if primary_niche in active_list else primary_niche
-        meta = _niche_meta(brain, niche_key)
-        signals = _gather_trend_signals(meta)
-        topic_obj = _pick_topics(niche_key, meta, signals, used_topics, 1)[0]
-        used_topics.add(topic_obj["topic"].lower())
+        try:
+            niche_key = primary_niche if idx == 0 or niche_arg != "auto" else active_list[(active_list.index(primary_niche) + idx) % len(active_list)] if primary_niche in active_list else primary_niche
+            meta = _niche_meta(brain, niche_key)
+            signals = _gather_trend_signals(meta)
+            topic_obj = _pick_topics(niche_key, meta, signals, used_topics, 1)[0]
+            used_topics.add(topic_obj["topic"].lower())
 
-        script = _write_genz_script(topic_obj, niche_key, meta, brain, idx)
-        clip_id = f"ig_{niche_key}_{ts_tag}_c{idx + 1}"
-        work_dir = WORK_ASSETS_DIR / clip_id
-        work_dir.mkdir(parents=True, exist_ok=True)
+            script = _write_genz_script(topic_obj, niche_key, meta, brain, idx)
+            clip_id = f"ig_{niche_key}_{ts_tag}_c{idx + 1}"
+            work_dir = WORK_ASSETS_DIR / clip_id
+            work_dir.mkdir(parents=True, exist_ok=True)
 
-        scene_entries: list[dict[str, Any]] = []
-        word_captions: list[dict[str, Any]] = []
-        reaction_peaks: list[float] = []
-        t_cursor = 0.0
-        audio_modes: set[str] = set()
-        visual_sources: set[str] = set()
+            scene_entries: list[dict[str, Any]] = []
+            word_captions: list[dict[str, Any]] = []
+            reaction_peaks: list[float] = []
+            t_cursor = 0.0
+            audio_modes: set[str] = set()
+            visual_sources: set[str] = set()
 
-        for s_idx, sc in enumerate(script["scenes"]):
-            audio_path, audio_src = _synthesize_scene_voice(sc["line"], work_dir / f"voice_{s_idx}", voice_name, allow_silent_fallback)
-            audio_modes.add(audio_src)
-            sc_dur = probe_media_duration(audio_path, default=5.0)
-            pad = 0.30 if s_idx == len(script["scenes"]) - 1 else 0.12
-            slot_dur = round(sc_dur + pad, 2)
+            for s_idx, sc in enumerate(script["scenes"]):
+                audio_path, audio_src = _synthesize_scene_voice(sc["line"], work_dir / f"voice_{s_idx}", voice_name, allow_silent_fallback)
+                audio_modes.add(audio_src)
+                sc_dur = probe_media_duration(audio_path, default=5.0)
+                pad = 0.30 if s_idx == len(script["scenes"]) - 1 else 0.12
+                slot_dur = round(sc_dur + pad, 2)
 
-            visual = _fetch_scene_visual(sc["visual_query"], work_dir, s_idx)
-            visual_sources.add(visual["source"])
+                visual = _fetch_scene_visual(sc["visual_query"], work_dir, s_idx)
+                visual_sources.add(visual["source"])
 
-            word_captions.append({"t0": round(t_cursor, 2), "t1": round(t_cursor + slot_dur, 2), "text": sc["caption"]})
-            if s_idx > 0:
-                reaction_peaks.append(round(t_cursor + 0.15, 2))
-            else:
-                reaction_peaks.append(0.6)
+                word_captions.append({"t0": round(t_cursor, 2), "t1": round(t_cursor + slot_dur, 2), "text": sc["caption"]})
+                if s_idx > 0:
+                    reaction_peaks.append(round(t_cursor + 0.15, 2))
+                else:
+                    reaction_peaks.append(0.6)
 
-            scene_entries.append(
+                scene_entries.append(
+                    {
+                        "index": s_idx,
+                        "line": sc["line"],
+                        "caption": sc["caption"],
+                        "visual_query": sc["visual_query"],
+                        "audio_path": str(audio_path.relative_to(ROOT_DIR)).replace("\\", "/"),
+                        "audio_duration_sec": round(sc_dur, 2),
+                        "pad_sec": pad,
+                        "slot_duration_sec": slot_dur,
+                        "media": visual,
+                    }
+                )
+                t_cursor += slot_dur
+
+            candidates.append(
                 {
-                    "index": s_idx,
-                    "line": sc["line"],
-                    "caption": sc["caption"],
-                    "visual_query": sc["visual_query"],
-                    "audio_path": str(audio_path.relative_to(ROOT_DIR)).replace("\\", "/"),
-                    "audio_duration_sec": round(sc_dur, 2),
-                    "pad_sec": pad,
-                    "slot_duration_sec": slot_dur,
-                    "media": visual,
+                    "clip_id": clip_id,
+                    "source_type": "original_ai",
+                    "niche": niche_key,
+                    "niche_display": meta["display_name"],
+                    "topic": topic_obj["topic"],
+                    "source_id": f"orig_{re.sub(r'[^a-z0-9]+', '_', topic_obj['topic'].lower()).strip('_')[:48]}",
+                    "signal_source": topic_obj["signal_source"],
+                    "script_provider": script["provider"],
+                    "audio_mode": ",".join(sorted(audio_modes)),
+                    "visual_sources": sorted(visual_sources),
+                    "duration_sec": round(t_cursor, 2),
+                    "hook_caption": script["hook_caption"],
+                    "post_caption": script["caption"],
+                    "spoken_script": script["spoken_script"],
+                    "speech_word_count": len(script["spoken_script"].split()),
+                    "hashtags": script["hashtags"],
+                    "banner_text": meta["banner_text"],
+                    "accent_rgb": meta["accent_rgb"],
+                    "edit_skill": active_skill,
+                    "reaction_peaks": reaction_peaks[:6],
+                    "word_captions": word_captions,
+                    "scenes": scene_entries,
                 }
             )
-            t_cursor += slot_dur
 
-        candidates.append(
-            {
-                "clip_id": clip_id,
-                "source_type": "original_ai",
-                "niche": niche_key,
-                "niche_display": meta["display_name"],
-                "topic": topic_obj["topic"],
-                "source_id": f"orig_{re.sub(r'[^a-z0-9]+', '_', topic_obj['topic'].lower()).strip('_')[:48]}",
-                "signal_source": topic_obj["signal_source"],
-                "script_provider": script["provider"],
-                "audio_mode": ",".join(sorted(audio_modes)),
-                "visual_sources": sorted(visual_sources),
-                "duration_sec": round(t_cursor, 2),
-                "hook_caption": script["hook_caption"],
-                "post_caption": script["caption"],
-                "spoken_script": script["spoken_script"],
-                "speech_word_count": len(script["spoken_script"].split()),
-                "hashtags": script["hashtags"],
-                "banner_text": meta["banner_text"],
-                "accent_rgb": meta["accent_rgb"],
-                "edit_skill": active_skill,
-                "reaction_peaks": reaction_peaks[:6],
-                "word_captions": word_captions,
-                "scenes": scene_entries,
-            }
-        )
+        except Exception as exc:
+            msg = re.sub(r"\s+", " ", str(exc))[:240]
+            candidate_failures.append({"candidate": idx + 1, "error": f"{type(exc).__name__}: {msg}", "at": now_ist_iso()})
+            print(f"[IG-PRODUCER] Candidate {idx + 1} failed: {type(exc).__name__}: {msg}", file=sys.stderr)
+            continue
 
     plan = {
         "generated_at": now_ist_iso(),
@@ -682,6 +709,7 @@ def build_original_edit_plan(
         "primary_niche": primary_niche,
         "edit_skill": active_skill,
         "candidates": candidates,
+        "candidate_failures": candidate_failures,
     }
     write_json(EDIT_PLAN_FILE, plan)
     print(f"[IG-PRODUCER] Planned {len(candidates)} original candidate(s) (niche={primary_niche}, skill={active_skill})")

@@ -50,7 +50,7 @@ jobs:
       - name: Install FFmpeg, Fonts & Original IG Reels dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
           python -m pip install --upgrade pip
           pip install edge-tts Pillow requests imageio-ffmpeg boto3
 

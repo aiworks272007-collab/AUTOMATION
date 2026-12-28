@@ -33,12 +33,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Hindi (Devanagari) fonts for captions & thumbnails
+      - name: Install Hindi Fonts, FFmpeg & espeak-ng TTS fallback
         run: |
           sudo apt-get update -y
           # One package per call: a single unknown package name must not cancel the others.
-          for p in fonts-noto-core fonts-freefont-ttf fonts-lohit-deva; do
-            sudo apt-get install -y "$p" || echo "[FONT] package $p not available, skipping"
+          for p in fonts-noto-core fonts-freefont-ttf fonts-lohit-deva ffmpeg espeak-ng; do
+            sudo apt-get install -y "$p" || echo "[FONT/TTS] package $p not available, skipping"
           done
           fc-cache -f
           # The video code checks this path first, so make sure a Hindi-capable font is there.
