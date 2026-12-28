@@ -1,158 +1,102 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "dry_run": false,
   "slots": [
     {
-      "video_id": "2026-12-27_v1",
+      "video_id": "2026-12-28_v1",
       "slot_index": 1,
       "slot_time": "00:45",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "gulmarg temperature",
+      "topic": "honda commuter bikes abs 2027",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
-      "title": "Gulmarg Temperature Ka Ye Hidden Science Sach #Shorts",
-      "character_name": "Aarav",
-      "hook": "Gulmarg me minus temperature ka ye secret raaz!",
+      "title": "Honda Commuter Bikes ABS 2027 ka Hidden Secret #Shorts",
+      "character_name": "Rohit",
+      "hook": "Honda ki ABS bike mein kya chhupa hai?",
       "critic_score": 6,
-      "duration_sec": 51.6,
+      "duration_sec": 56.5,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
       ],
       "scenes_preview": [
         {
-          "caption": "MINUS TEMPERATURE",
-          "visual": "Cinematic shot of snowy Gulmarg mountains with massive frost over"
+          "caption": "HOOK",
+          "visual": "Close-up of a Honda commuter bike front wheel, brake disc glowing"
         },
         {
-          "caption": "PHONE BATTERY DROPS",
-          "visual": "Close up of a smartphone screen showing battery percentage droppi"
+          "caption": "RELATABLE",
+          "visual": "Crowded Indian street, bikes honking, a rider looks worried press"
         },
         {
-          "caption": "NOT NORMAL COLD",
-          "visual": "Futuristic HUD interface scanning snow crystals with glowing blue"
+          "caption": "EVERYDAY STAKES",
+          "visual": "Close-up of hand squeezing a regular brake lever, slight skid mar"
         },
         {
-          "caption": "NATURAL EMP EFFECT",
-          "visual": "High altitude mountain peaks with electromagnetic wave visual FX "
+          "caption": "TECH REVEAL",
+          "visual": "3D render of a tiny sensor inside brake caliper, light pulses sho"
         },
         {
-          "caption": "IONS FREEZE INSIDE",
-          "visual": "Microscopic view of battery ions freezing into ice crystal struct"
+          "caption": "PROOF",
+          "visual": "Gyroscope spinning, overlaid with bike tilt angle graphics, ABS a"
         },
         {
-          "caption": "SMART POCKET TRICK",
-          "visual": "Person putting smartphone safely inside winter jacket inner pocke"
+          "caption": "ESCALATION",
+          "visual": "Side view of bike braking hard, wheels stop without lock, rider s"
         },
         {
-          "caption": "SUPERCOMPUTER COOLING",
-          "visual": "Futuristic quantum server rack glowing in icy blue mountain labor"
+          "caption": "UNEXPECTED TWIST",
+          "visual": "Drone propeller being repurposed into sensor, cost graph dropping"
         },
         {
-          "caption": "CAN YOU SURVIVE?",
-          "visual": "Snowy Gulmarg valley drone shot with big glowing question mark in"
+          "caption": "LOOP & DEBATE",
+          "visual": "Animated comment bubble popping, futuristic bike silhouette in ba"
         }
       ],
-      "video_file": "data/work/2026-12-27_v1/2026-12-27_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-27_v1/2026-12-27_v1_thumb.jpg",
+      "video_file": "data/work/2026-12-28_v1/2026-12-28_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-28_v1/2026-12-28_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "JKzIh6_4Sy0",
-      "youtube_url": "https://youtube.com/shorts/JKzIh6_4Sy0",
+      "youtube_id": "hYtU-WkrA1o",
+      "youtube_url": "https://youtube.com/shorts/hYtU-WkrA1o",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-27_v2",
+      "video_id": "2026-12-28_v2",
       "slot_index": 2,
       "slot_time": "06:29",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "newcastle vs man city",
-      "hook_style": "Curiosity opener under 8 words",
-      "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "qa_reasons": [],
-      "title": "Newcastle vs Man City Ka Hidden Physics Secret! #Shorts",
-      "character_name": "Aarav",
-      "hook": "Newcastle vs Man City ka hidden physics secret!",
-      "critic_score": 8,
-      "duration_sec": 56.1,
-      "visual_sources": [
-        "ai-art",
-        "pixabay-video",
-        "procedural"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "PHYSICS SECRET!",
-          "visual": "Close‑up of a glowing football with digital HUD, neon lines pulsi"
-        },
-        {
-          "caption": "SKILL VS TECH",
-          "visual": "Split screen: classic 90s match vs ultra‑modern data overlay"
-        },
-        {
-          "caption": "LIVE DATA VEST",
-          "visual": "Player in City jersey with glowing vest, data streams trailing fe"
-        },
-        {
-          "caption": "AI CRUNCHING DATA",
-          "visual": "AI brain hologram processing player stats, numbers flashing"
-        },
-        {
-          "caption": "ACOUSTIC TRICK",
-          "visual": "Stadium interior with sound‑wave graphics rippling across stands"
-        },
-        {
-          "caption": "SCIENCE WINS?",
-          "visual": "Side‑by‑side scoreboard: one side with player stats, other with p"
-        },
-        {
-          "caption": "AI REFEREE!",
-          "visual": "Robotic referee with laser eyes blowing a whistle, digital flag p"
-        },
-        {
-          "caption": "WATCH THE TECH!",
-          "visual": "Final shot: neon‑glow football flying into goal, data overlay for"
-        }
-      ],
-      "video_file": "data/work/2026-12-27_v2/2026-12-27_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-27_v2/2026-12-27_v2_thumb.jpg",
-      "youtube_published": true,
-      "youtube_id": "YTw-roc6dPg",
-      "youtube_url": "https://youtube.com/shorts/YTw-roc6dPg",
-      "publish_errors": []
-    },
-    {
-      "video_id": "2026-12-27_v3",
-      "slot_index": 3,
-      "slot_time": "12:13",
-      "genre": "Hidden Tech & Science Truths",
-      "topic": "afc champions league",
+      "topic": "iMac Dropped In Public? Reaction🤯 #shorts",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
-      "published": false,
-      "stage": "producing_assets",
-      "qa_reasons": [
-        "[Errno 2] No such file or directory: 'powershell'"
-      ]
+      "published": false
     },
     {
-      "video_id": "2026-12-27_v4",
+      "video_id": "2026-12-28_v3",
+      "slot_index": 3,
+      "slot_time": "12:13",
+      "genre": "Hidden Tech & Science Truths",
+      "topic": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft",
+      "hook_style": "Curiosity opener under 8 words",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false
+    },
+    {
+      "video_id": "2026-12-28_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "Hidden Tech & Science Truths",
-      "topic": "new harry potter series where to watch",
+      "topic": "Moon VS DSLR Smartphone",
       "hook_style": "Curiosity opener under 8 words",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "niche": "AI, Future Tech & Mind-Blowing Real Facts",
   "content_mix": "focused",
   "genres_found": [
@@ -11,7 +11,7 @@
   "provider": "focused-pillar-engine",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 57,
+    "total_signals_scanned": 56,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTechIN": 8,
@@ -19,14 +19,14 @@
       "GoogleNewsHindiTech": 6,
       "GoogleNewsNiche": 6,
       "IndiaTechDiscovery": 6,
-      "HackerNews": 5
+      "HackerNews": 4
     },
     "rejected_duplicates": [
-      "gulmarg temperature",
-      "newcastle vs man city",
-      "afc champions league",
-      "new harry potter series where to watch",
-      "ahmedabad temperature",
+      "harry potter series hbo max",
+      "honda commuter bikes abs 2027",
+      "iMac Dropped In Public? Reaction🤯 #shorts",
+      "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeThef",
+      "Moon VS DSLR Smartphone",
       "JBl mini speakers bass throw pipe"
     ],
     "winning_genres": [
@@ -35,51 +35,51 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "gulmarg temperature",
+        "title": "গুরনুর ব্রার",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "newcastle vs man city",
+        "title": "கிரிக்கெட்",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "vicky kaushal",
+        "title": "हार्दिक पांड्या",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "afc champions league",
+        "title": "क्राइम थ्रिलर",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "new harry potter series where to watch",
+        "title": "लखनऊ",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ahmedabad temperature",
+        "title": "पुलिस",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "harmanpreet kaur",
+        "title": "harry potter series hbo max",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "dominik szoboszlai",
+        "title": "honda commuter bikes abs 2027",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "nobel mendy",
+        "title": "आज़म खान",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "wizards vs trail blazers",
+        "title": "মোহাম্মদ শামি",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "Introducing the \"VitalWear SmartBand,\" a next-generation wearable gadget Part-1",
+        "title": "iMac Dropped In Public? Reaction🤯 #shorts",
         "source": "YouTubeTechIN"
       },
       {
-        "title": "JBL GO4 Open wireless speaker through sky with soil water pipe",
+        "title": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft",
         "source": "YouTubeTechIN"
       }
     ]
@@ -89,57 +89,57 @@
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of gulmarg temperature, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of honda commuter bikes abs 2027, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "gulmarg temperature",
+      "topic": "honda commuter bikes abs 2027",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
       "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: gulmarg temperature"
+      "fact_context": "Trending in India today: honda commuter bikes abs 2027"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of newcastle vs man city, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of iMac Dropped In Public? Reaction🤯 #short, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "newcastle vs man city",
+      "topic": "iMac Dropped In Public? Reaction🤯 #shorts",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: newcastle vs man city"
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "iMac Dropped In Public? Reaction🤯 #shorts"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of afc champions league, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of 99% log is gadget ke bareme jante hi nah, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "afc champions league",
+      "topic": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: afc champions league"
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft"
     },
     {
       "genre": "Hidden Tech & Science Truths",
       "visual_mode": "ai_art",
       "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of new harry potter series where to watch, dramatic lighting",
+      "visual_style": "Cinematic 9:16 futuristic illustration of Moon VS DSLR Smartphone, dramatic lighting",
       "tone": "Curious, sharp, engaging",
       "pacing": "8 fast 3s cuts",
       "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "new harry potter series where to watch",
+      "topic": "Moon VS DSLR Smartphone",
       "hook_style": "Curiosity opener under 8 words",
       "target_length_sec": 32,
-      "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: new harry potter series where to watch"
+      "reason": "Live signal from YouTubeTechIN",
+      "fact_context": "Moon VS DSLR Smartphone"
     }
   ]
 }
