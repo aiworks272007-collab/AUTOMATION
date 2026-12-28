@@ -68,6 +68,29 @@
       "instagram_id": "18658327405041775",
       "instagram_url": "https://www.instagram.com/reel/18658327405041775/",
       "dry_run": false
+    },
+    {
+      "date": "2026-12-29",
+      "published_at": "2026-12-29T04:49:33+05:30",
+      "niche": "wild_real_facts",
+      "topic": "8 questions about dark matter, answered by a physicist",
+      "edit_skill": "split_fact_focus",
+      "hook_caption": "Wait, dark matter isn't actually matter?",
+      "hashtags": [
+        "#darkmatter",
+        "#spacefacts",
+        "#astrophysics",
+        "#sciencehacks",
+        "#mindblown",
+        "#universe",
+        "#DidYouKnow",
+        "#CrazyFacts"
+      ],
+      "clip_id": "ig_wild_real_facts_20261229_044604_c1",
+      "source_id": "orig_8_questions_about_dark_matter_answered_by_a_phys",
+      "instagram_id": "18423100216084516",
+      "instagram_url": "https://www.instagram.com/reel/18423100216084516/",
+      "dry_run": false
     }
   ]
 }

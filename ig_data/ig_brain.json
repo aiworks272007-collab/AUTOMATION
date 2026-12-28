@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T17:43:33+05:30",
+  "updated_at": "2026-12-29T04:49:33+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -8,11 +8,11 @@
     "voice_language": "English (Gen Z best-friend)",
     "voice_name": "en-US-AndrewNeural",
     "min_target_plays": 1000,
-    "active_niche": "gst_money_tips",
-    "active_editing_skill": "cinema_zoom_story",
-    "active_duration_target_sec": 20,
-    "active_hypothesis": "A rapid, meme‑driven hook that flips a common belief in <1 s, shows a bold visual by 2 s, and promises a quick, actionable tip by 5 s will increase shares and saves among Gen Z viewers.",
-    "last_skill_rotation_date": "2026-12-28"
+    "active_niche": "wild_real_facts",
+    "active_editing_skill": "split_fact_focus",
+    "active_duration_target_sec": 28,
+    "active_hypothesis": "Testing kinetic typography and dynamic B-roll pulses on trending tech and lifestyle hacks will increase retention and viewer loop rates among Gen Z audiences.",
+    "last_skill_rotation_date": "2026-12-29"
   },
   "trend_brain": {
     "sources": [
@@ -21,14 +21,14 @@
       "ig_insights_feedback"
     ],
     "hook_rules": [
-      "Start with a quick ‘confession’ that flips the expectation in 1‑1.5 s, drop a punchy relatable takeaway by the 4‑second mark, then invite vi",
       "Open with a rapid ‘Did you ever think…?’ question that flips a common belief (<1.5 s), drop a punchy ‘my secret hack’ line by the 3‑second m",
       "Open with a rapid (<1 s) ‘confession’ that flips a common belief, drop a surprising meme‑style visual or stat by 3 s, tease the payoff at 5 ",
       "Open with a breathless best-friend confession in <1.2s about an AI tool that feels illegal to know, then immediately deliver the practical s",
       "Open with a fast best-friend confession about wasting money under 1.2s, immediately drop a wild relatable reality check, and tease the cash-",
       "Open with a fast best-friend confession about wasting money under 1.2s, immediately drop a wild relatable reality check, and tease the cash-",
       "Open with a rapid ‘Did you ever think…?’ question in <1 s, flash a bold meme‑style visual by 2 s, then promise a mind‑blowing tip at 4 s bef",
-      "Start with a 0.8‑second best‑friend confession that flips a myth, flash a bold meme‑style visual at 2 s, promise a 5‑second actionable hack,"
+      "Start with a 0.8‑second best‑friend confession that flips a myth, flash a bold meme‑style visual at 2 s, promise a 5‑second actionable hack,",
+      "Open with a rapid <1.2s best-friend confession that challenges a common everyday belief, drop a striking visual stat by 3s, and tease a mind"
     ],
     "avoid_patterns": []
   },
@@ -178,7 +178,7 @@
         "status": "testing"
       },
       "gst_money_tips": {
-        "posts": 0,
+        "posts": 1,
         "total_plays": 0,
         "total_saves": 0,
         "total_shares": 0,
@@ -267,10 +267,10 @@
         "status": "ready"
       },
       "cinema_zoom_story": {
-        "posts": 0,
+        "posts": 1,
         "total_plays": 0,
         "avg_plays": 0,
-        "status": "ready"
+        "status": "probation"
       },
       "split_fact_focus": {
         "posts": 1,
@@ -379,10 +379,56 @@
         "posts": 1,
         "total_plays": 0,
         "avg_plays": 0
+      },
+      "#taxtips": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#moneyhabits": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#financetok": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#savemoney": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#highincome": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#genztips": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#smartmoney": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#MoneyTips": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
       }
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-29T04:46:04+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "Initial posts have been deployed across genz_psychology, ai_tech_explained, and gst_money_tips. Insights are still syncing (0 total synced insights), so we need to continue testing our active lineup and exploring different visual editing sk",
+      "action_taken": "Niche=wild_real_facts, skill=split_fact_focus, target_dur=28s"
+    },
     {
       "timestamp": "2026-12-28T17:40:05+05:30",
       "trigger": "daily_pre_run",
