@@ -20,6 +20,7 @@ import math
 import os
 import re
 import struct
+import subprocess
 import sys
 import wave
 import zlib
@@ -69,7 +70,7 @@ from src.agnes_provider import (  # noqa: E402
     is_agnes_available,
     pick_agnes_scene_indices,
 )
-from src.quality_rules import validate_ig_script_quality  # noqa: E402
+from src.quality_rules import compute_voice_tempo, validate_ig_script_quality  # noqa: E402
 from src.trend_logic import (  # noqa: E402
     category_meta,
     filter_live_signals,
@@ -843,10 +844,37 @@ def build_original_edit_plan(
             n_scenes = len(audio_meta)
             if raw_total <= 0:
                 raise RuntimeError("Voice synthesis produced zero-duration scene audio.")
-            if raw_total + 0.08 * n_scenes > IG_MAX_DURATION_SEC:
-                raise RuntimeError(
-                    f"Voice track is {raw_total:.1f}s before padding; too long for the strict 28-38s Reel window."
-                )
+            tempo = compute_voice_tempo(
+                [float(item["duration"]) for item in audio_meta],
+                [0.12] * n_scenes,
+                min_duration=IG_MIN_DURATION_SEC,
+                max_duration=IG_MAX_DURATION_SEC,
+                target_sec=target_total,
+            )
+            if tempo != 1.0:
+                ff = get_ffmpeg_bin()
+                fit_ok = True
+                for item in audio_meta:
+                    src = Path(item["path"])
+                    tmp = src.with_name(f"{src.stem}_fit{src.suffix}")
+                    codec_args = ["-c:a", "pcm_s16le"] if src.suffix.lower() == ".wav" else ["-c:a", "libmp3lame", "-q:a", "4"]
+                    proc = subprocess.run(
+                        [ff, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
+                         "-af", f"atempo={tempo:.4f}", *codec_args, str(tmp)],
+                        capture_output=True, check=False,
+                    )
+                    if proc.returncode != 0 or not tmp.exists() or tmp.stat().st_size < 500:
+                        fit_ok = False
+                        if tmp.exists():
+                            try:
+                                tmp.unlink()
+                            except Exception:
+                                pass
+                        break
+                    os.replace(tmp, src)
+                    item["duration"] = round(float(probe_media_duration(src, default=float(item["duration"]))), 2)
+                raw_total = sum(float(item["duration"]) for item in audio_meta)
+                print(f"[IG-PRODUCER] Fitted voice tempo={tempo:.4f} (ok={fit_ok}, total={raw_total:.1f}s)")
             pad = max(0.08, min(0.95, (target_total - raw_total) / n_scenes))
             if raw_total + pad * n_scenes < IG_MIN_DURATION_SEC + 0.05:
                 pad = max(pad, min(1.20, (IG_MIN_DURATION_SEC + 0.6 - raw_total) / n_scenes))
