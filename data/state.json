@@ -1,6 +1,18 @@
 {
-  "updated_at": "2026-12-28T15:17:08+05:30",
+  "updated_at": "2026-12-29T16:01:00+05:30",
   "alerts": [
+    {
+      "level": "yellow",
+      "title": "Skipped publishing 2026-12-29_v2 (Failed QA)",
+      "fix": "QA reasons: LLM script generation failed guardrails; boilerplate fallback is disabled. Writer notes: Attempt 1 guardrail critique: Spoken script has 113 words; target is 78-112 words for 28-38s.; Attempt 2: Response was not valid JSON (offline-fallback).",
+      "timestamp": "2026-12-29T15:58:01+05:30"
+    },
+    {
+      "level": "yellow",
+      "title": "Skipped publishing 2026-12-29_v1 (Failed QA)",
+      "fix": "QA reasons: Critic score 4/10 is below required gate 8/10; script rejected.",
+      "timestamp": "2026-12-29T15:57:18+05:30"
+    },
     {
       "level": "yellow",
       "title": "Skipped publishing 2026-12-27_v3 (Failed QA)",
@@ -32,70 +44,70 @@
       "name": "Manager Agent",
       "role": "Boss of the office",
       "status": "done",
-      "last_task": "Coordinated 2026-12-28 office",
-      "time_taken_sec": 716.3,
+      "last_task": "Coordinated 2026-12-29 office",
+      "time_taken_sec": 235.3,
       "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
-      "updated_at": "2026-12-28T15:17:08+05:30"
+      "updated_at": "2026-12-29T16:01:00+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
       "name": "Employee 1: Trend Researcher",
-      "role": "Finds focused India viral topics & angles",
+      "role": "Scans fresh all-topic live trends per slot",
       "status": "done",
-      "last_task": "Found 4 focused topics",
-      "time_taken_sec": 49.2,
-      "message": "Pillars: Hidden Tech & Science Truths (focused-pillar-engine).",
-      "updated_at": "2026-12-28T15:06:02+05:30"
+      "last_task": "Found 1 live trend topic(s)",
+      "time_taken_sec": 3.5,
+      "message": "Categories: AI Life Hacks & Tools (gemini:gemini-3.1-flash-lite). Scanned 109 live signals.",
+      "updated_at": "2026-12-29T15:58:04+05:30"
     },
     "script_writer": {
       "id": "script_writer",
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-28_v1 (groq:openai/gpt-oss-120b)",
-      "time_taken_sec": 6.2,
-      "message": "8 micro-beats · Critic 6/10 · Hook: Honda ki ABS bike mein kya chhupa hai?",
-      "updated_at": "2026-12-28T15:06:08+05:30"
+      "last_task": "Scripted 2026-12-29_v3 (gemini:gemini-3.1-flash-lite+gemini:gemini-3.1-flash-lite)",
+      "time_taken_sec": 8.7,
+      "message": "8 micro-beats · 78 words · Critic 9.0/10 · Hook: Himachal mein ye dashcam footage dekhi kya?",
+      "updated_at": "2026-12-29T15:58:13+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
       "name": "Employee 3: Visual & Voice Producer",
-      "role": "FLUX art, thumbnails & WordBoundary TTS",
+      "role": "Agnes hero clips, AI art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 539.0,
-      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-28T15:15:07+05:30"
+      "time_taken_sec": 79.3,
+      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural,edge-tts:hi-IN-SwaraNeural.",
+      "updated_at": "2026-12-29T15:59:32+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-28_v1",
-      "time_taken_sec": 57.8,
-      "message": "Rendered crisp 1080x1920 30FPS (56.5s) with synced captions & SFX.",
-      "updated_at": "2026-12-28T15:16:05+05:30"
+      "last_task": "Edited 2026-12-29_v3",
+      "time_taken_sec": 24.5,
+      "message": "Rendered crisp 1080x1920 30FPS (36.3s) with synced captions & SFX.",
+      "updated_at": "2026-12-29T15:59:57+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-28_v1",
+      "last_task": "QA passed 2026-12-29_v3",
       "time_taken_sec": 0.0,
-      "message": "Approved (56.5s, 1080x1920, 8 beats).",
-      "updated_at": "2026-12-28T15:16:05+05:30"
+      "message": "Approved (36.3s, 1080x1920, 8 beats, critic 9/10).",
+      "updated_at": "2026-12-29T15:59:57+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
       "status": "done",
-      "last_task": "Published 2026-12-28_v1",
-      "time_taken_sec": 62.9,
-      "message": "YouTube=https://youtube.com/shorts/hYtU-WkrA1o, Instagram=skipped",
-      "updated_at": "2026-12-28T15:17:08+05:30"
+      "last_task": "Published 2026-12-29_v3",
+      "time_taken_sec": 62.7,
+      "message": "YouTube=https://youtube.com/shorts/eILwPUImU-0, Instagram=skipped",
+      "updated_at": "2026-12-29T16:00:59+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
@@ -103,20 +115,20 @@
       "role": "Auto-syncs channel views & teaches brain",
       "status": "done",
       "last_task": "Pre-run Brain synced",
-      "time_taken_sec": 0.3,
-      "message": "Tracked 25 live Shorts (imported 0, avg 20 views).",
-      "updated_at": "2026-12-28T15:05:12+05:30"
+      "time_taken_sec": 0.2,
+      "message": "Tracked 26 live Shorts (imported 0, avg 17 views).",
+      "updated_at": "2026-12-29T15:57:05+05:30"
     }
   },
   "upload_counter_24h": {
-    "count": 2,
+    "count": 1,
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-28T15:17:08+05:30"
+    "updated_at": "2026-12-29T16:01:00+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-28T15:17:08+05:30",
+    "time": "2026-12-29T16:01:00+05:30",
     "videos_made": 1,
     "published": 1,
     "dry_run": false,

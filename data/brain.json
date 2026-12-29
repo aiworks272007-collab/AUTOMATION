@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T15:16:05+05:30",
+  "updated_at": "2026-12-29T15:59:57+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -36,12 +36,18 @@
         "genre": "Hidden Tech & Science Truths",
         "hook": "Itne chhote JBL speaker me itna heavy bass kaise?",
         "scenes_summary": "Itne chhote JBL speaker me itna heavy bass kaise? -> Agar aapko lagta hai ki bass sirf bade speakers se aata -> Asal me, iske andar ek chhota sa acoustic pipe hota hai -> Yeh bass reflex port air pressure ko compress kar",
-        "yt_views": 97
+        "yt_views": 99
       }
     ],
-    "channel_baseline_views": 19.7
+    "channel_baseline_views": 16.6
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-29T15:57:05+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 25 live YT videos (imported 0 channel uploads). Avg views=16.6.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-28T15:05:12+05:30",
       "trigger": "low_views_pivot",
@@ -199,6 +205,78 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "AI vs Black Ice: Mountain Driving Hack #Shorts",
+      "reason": "Passed strict trend/script/visual/audio/thumbnail checks",
+      "score": 90,
+      "timestamp": "2026-12-29T15:59:57+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "Dashcam Footage se AI Accident Analysis",
+      "reason": "Critic score=9/10: The original draft was too slow and lacked urgency. The revised script tightens the hook, uses more ",
+      "score": 90.0,
+      "timestamp": "2026-12-29T15:58:13+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "retry",
+      "topic": "Write an 8-scene trend-grounded micro-beat script for 'Dashc",
+      "reason": "Spoken script has 77 words; target is 78-112 words for 28-38s.",
+      "score": 40,
+      "timestamp": "2026-12-29T15:58:08+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Dashcam Footage se AI Accident Analysis",
+      "reason": "Live anchor=GoogleNewsIndiaTop (gemini:gemini-3.1-flash-lite)",
+      "score": 85,
+      "timestamp": "2026-12-29T15:58:04+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "retry",
+      "topic": "Write an 8-scene trend-grounded micro-beat script for 'Claud",
+      "reason": "Spoken script has 113 words; target is 78-112 words for 28-38s.",
+      "score": 40,
+      "timestamp": "2026-12-29T15:57:42+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Claude AI ka fraud prevention test kaise hataayein – Free Hack!",
+      "reason": "Live anchor=HackerNews (groq:openai/gpt-oss-120b)",
+      "score": 85,
+      "timestamp": "2026-12-29T15:57:28+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "rejected",
+      "topic": "Minecraft XP ko Real Wealth me badalne wala AI hack",
+      "reason": "Critic score=4/10: Hook is generic and sounds like clickbait without a clear curiosity gap. Trend claim is vague – ProB",
+      "score": 40.0,
+      "timestamp": "2026-12-29T15:57:18+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "retry",
+      "topic": "Minecraft XP ko Real Wealth me badalne wala AI hack",
+      "reason": "Critic revised_script missed word-count window; kept validated draft.",
+      "score": 40.0,
+      "timestamp": "2026-12-29T15:57:18+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Minecraft XP ko Real Wealth me badalne wala AI hack",
+      "reason": "Live anchor=YouTubeTrendingIN (gemini:gemini-3.1-flash-lite)",
+      "score": 85,
+      "timestamp": "2026-12-29T15:57:13+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -366,79 +444,9 @@
       "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
       "score": 40,
       "timestamp": "2026-12-27T01:09:46+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "retry",
-      "topic": "Generate 4 cohesive, high-curiosity topics for the focused c",
-      "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
-      "score": 40,
-      "timestamp": "2026-12-27T01:09:08+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "Miss Universe 2026 ka hidden tech secret #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-26T21:06:07+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "approved",
-      "topic": "miss universe 2026",
-      "reason": "Critic score=7/10: Hook is intriguing but could be punchier. Hinglish is okay but a few lines feel scripted (e.g., \"AI‑",
-      "score": 70,
-      "timestamp": "2026-12-26T20:55:41+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
-      "reason": "Critic score=4/10: Hook is generic and lacks immediate curiosity; the Hinglish feels stiff and reads like a promo. Visu",
-      "score": 40,
-      "timestamp": "2026-12-26T20:55:08+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "दक्षिण आफ्रिका वि इंग्लंड",
-      "reason": "Critic score=4/10: Hook is decent but too wordy; narration sounds robotic and repeats 'AI prediction' without punch. Hi",
-      "score": 40,
-      "timestamp": "2026-12-26T20:48:06+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "south africa national cricket team",
-      "reason": "Critic score=4/10: Hook is catchy but too long; Hinglish feels forced and overly technical, losing casual vibe. Visual ",
-      "score": 40,
-      "timestamp": "2026-12-26T20:47:37+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "south africa national cricket team",
-      "reason": "Critic score=6/10: Hook is decent but feels like clickbait without a clear promise. Hinglish is okay but many lines sou",
-      "score": 60,
-      "timestamp": "2026-12-26T20:42:38+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "Nara Chandrababu ka Future Tech Secret #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-26T14:07:17+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "approved",
-      "topic": "నారా చంద్రబాబునాయుడు",
-      "reason": "Critic score=7/10: Hook is decent but sounds like a clickbait question without a punchy visual cue. The Hinglish is a b",
-      "score": 70,
-      "timestamp": "2026-12-26T13:58:01+05:30"
     }
   ],
-  "rejected_topics": []
+  "rejected_topics": [
+    "Minecraft XP ko Real Wealth me badalne wala AI hack"
+  ]
 }

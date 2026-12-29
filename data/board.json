@@ -903,6 +903,102 @@
       "text": "YouTube=https://youtube.com/shorts/hYtU-WkrA1o, Instagram=skipped",
       "video_id": "2026-12-28_v1",
       "timestamp": "2026-12-28T15:17:08+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 25 live YT videos (imported 0 channel uploads). Avg views=16.6. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-29T15:57:05+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Today's trend-first plan (2026-12-29): 4 slots at ['00:45', '06:29', '12:13', '17:57'] IST. A fresh live trend scan runs immediately before each slot.",
+      "video_id": "",
+      "timestamp": "2026-12-29T15:57:05+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-29_v1 (gemini:gemini-3.1-flash-lite): ['Minecraft XP ko Real Wealth me badalne'].",
+      "video_id": "",
+      "timestamp": "2026-12-29T15:57:13+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-29_v1: Critic score 4/10 is below required gate 8/10; script rejected.. Retrying...",
+      "video_id": "2026-12-29_v1",
+      "timestamp": "2026-12-29T15:57:18+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-29_v2 (groq:openai/gpt-oss-120b): ['Claude AI ka fraud prevention test kai'].",
+      "video_id": "",
+      "timestamp": "2026-12-29T15:57:28+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-29_v2: LLM script generation failed guardrails; boilerplate fallback is disabled. Writer notes: Attempt 1 guardrail critique: Spoken script has 113 words; target is 78-112 words for 28-38s.; Attempt 2: Response was not valid JSON (offline-fallback).. Retrying...",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T15:58:01+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-29_v3 (gemini:gemini-3.1-flash-lite): ['Dashcam Footage se AI Accident Analysi'].",
+      "video_id": "",
+      "timestamp": "2026-12-29T15:58:04+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-29_v3 (gemini:gemini-3.1-flash-lite+gemini:gemini-3.1-flash-lite, critic=9.0/10, words=78, scenes=8): 'Himachal mein ye dashcam footage dekhi kya?'.",
+      "video_id": "2026-12-29_v3",
+      "timestamp": "2026-12-29T15:58:13+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-29_v3: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=78, thumb=2026-12-29_v3_thumb.jpg.",
+      "video_id": "2026-12-29_v3",
+      "timestamp": "2026-12-29T15:59:32+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-29_v3 (36.3s, WordBoundary captions + SFX; Assets ready for 2026-12-29_v3: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-29_v3",
+      "timestamp": "2026-12-29T15:59:57+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-29_v3 (36.3s, 1080x1920, scenes=8, critic=9/10, thumb=yes).",
+      "video_id": "2026-12-29_v3",
+      "timestamp": "2026-12-29T15:59:57+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/eILwPUImU-0, Instagram=skipped",
+      "video_id": "2026-12-29_v3",
+      "timestamp": "2026-12-29T16:00:59+05:30"
     }
   ]
 }

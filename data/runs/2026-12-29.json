@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-29",
+  "updated_at": "2026-12-29T16:01:00+05:30",
+  "dry_run": false,
+  "videos_planned": 4,
+  "videos_rendered": 1,
+  "qa_passed": 1,
+  "published": 1,
+  "summary": "In progress at 15:57 IST.",
+  "videos": [
+    {
+      "video_id": "2026-12-29_v1",
+      "slot_time": "00:45",
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "",
+      "topic": "Minecraft XP ko Real Wealth me badalne wala AI hack",
+      "title": "",
+      "critic_score": 0,
+      "trend_source": "YouTubeTrendingIN",
+      "trend_signal_title": "Minecraft But Your XP = Wealth!",
+      "trend_url": "https://www.youtube.com/watch?v=XGfpNJFqJWE",
+      "trend_evidence": "YouTubeTrendingIN: Minecraft But Your XP = Wealth! (https://www.youtube.com/watch?v=XGfpNJFqJWE)",
+      "trend_fetched_at": "2026-12-29T10:27:05+00:00",
+      "trend_research_slot_id": "2026-12-29_v1",
+      "visual_sources": [],
+      "agnes_clips": [],
+      "rendered": false,
+      "qa_passed": false,
+      "qa_reasons": [
+        "Critic score 4/10 is below required gate 8/10; script rejected."
+      ],
+      "published": false,
+      "youtube_url": "",
+      "instagram_url": "",
+      "video_file": "",
+      "thumb_file": ""
+    },
+    {
+      "video_id": "2026-12-29_v2",
+      "slot_time": "06:29",
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "",
+      "topic": "Claude AI ka fraud prevention test kaise hataayein – Free Hack!",
+      "title": "",
+      "critic_score": 0,
+      "trend_source": "HackerNews",
+      "trend_signal_title": "Removing a fraud prevention test from Claude",
+      "trend_url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+      "trend_evidence": "HackerNews: Removing a fraud prevention test from Claude (https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude)",
+      "trend_fetched_at": "2026-12-29T10:27:18+00:00",
+      "trend_research_slot_id": "2026-12-29_v2",
+      "visual_sources": [],
+      "agnes_clips": [],
+      "rendered": false,
+      "qa_passed": false,
+      "qa_reasons": [
+        "LLM script generation failed guardrails; boilerplate fallback is disabled. Writer notes: Attempt 1 guardrail critique: Spoken script has 113 words; target is 78-112 words for 28-38s.; Attempt 2: Response was not valid JSON (offline-fallback)."
+      ],
+      "published": false,
+      "youtube_url": "",
+      "instagram_url": "",
+      "video_file": "",
+      "thumb_file": ""
+    },
+    {
+      "video_id": "2026-12-29_v3",
+      "slot_time": "12:13",
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "narrator",
+      "topic": "Dashcam Footage se AI Accident Analysis",
+      "title": "AI vs Black Ice: Mountain Driving Hack #Shorts",
+      "critic_score": 9.0,
+      "trend_source": "GoogleNewsIndiaTop",
+      "trend_signal_title": "Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy",
+      "trend_url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV",
+      "trend_evidence": "GoogleNewsIndiaTop: Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy (https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV)",
+      "trend_fetched_at": "2026-12-29T10:28:01+00:00",
+      "trend_research_slot_id": "2026-12-29_v3",
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229102816413468710oSLmNH8o) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 202612291029254437264p72xzY5E) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "rendered": true,
+      "qa_passed": true,
+      "qa_reasons": [],
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/eILwPUImU-0",
+      "instagram_url": "",
+      "video_file": "data/work/2026-12-29_v3/2026-12-29_v3_final.mp4",
+      "thumb_file": "data/work/2026-12-29_v3/2026-12-29_v3_thumb.jpg"
+    },
+    {
+      "video_id": "2026-12-29_v4",
+      "slot_time": "17:57",
+      "genre": "",
+      "character_name": "",
+      "topic": "",
+      "title": "",
+      "critic_score": 0,
+      "trend_source": "",
+      "trend_signal_title": "",
+      "trend_url": "",
+      "trend_evidence": "",
+      "trend_fetched_at": "",
+      "trend_research_slot_id": "",
+      "visual_sources": [],
+      "agnes_clips": [],
+      "rendered": false,
+      "qa_passed": false,
+      "qa_reasons": [],
+      "published": false,
+      "youtube_url": "",
+      "instagram_url": "",
+      "video_file": "",
+      "thumb_file": ""
+    }
+  ]
+}

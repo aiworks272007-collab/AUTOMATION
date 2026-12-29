@@ -1,33 +1,35 @@
 {
-  "date": "2026-12-28",
-  "niche": "AI, Future Tech & Mind-Blowing Real Facts",
-  "content_mix": "focused",
+  "date": "2026-12-29",
+  "fetched_at": "2026-12-29T10:28:01+00:00",
+  "fresh_for_slot": "2026-12-29_v3",
+  "slot_time": "12:13",
+  "platform": "youtube",
+  "mode": "trend_first_all_topics",
+  "content_mix": "trend_first",
   "genres_found": [
-    "Hidden Tech & Science Truths",
-    "Hidden Tech & Science Truths",
-    "Hidden Tech & Science Truths",
-    "Hidden Tech & Science Truths"
+    "AI Life Hacks & Tools"
   ],
-  "provider": "focused-pillar-engine",
+  "provider": "gemini:gemini-3.1-flash-lite",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 56,
+    "total_signals_scanned": 109,
+    "live_signals_safe": 107,
+    "live_signals_kept": 59,
+    "unsafe_signals_rejected": 2,
     "sources_breakdown": {
+      "GoogleNewsIndiaEN": 12,
+      "GoogleNewsIndiaHI": 12,
+      "GoogleNewsIndiaTop": 12,
+      "GoogleNewsWorld": 12,
+      "YouTubeTrendingIN": 20,
       "GoogleTrendsIndia": 10,
-      "YouTubeTechIN": 8,
-      "YouTubeIndiaTrendingShorts": 16,
-      "GoogleNewsHindiTech": 6,
-      "GoogleNewsNiche": 6,
-      "IndiaTechDiscovery": 6,
-      "HackerNews": 4
+      "HackerNews": 7,
+      "YouTubeTrendingShorts": 24
     },
+    "source_errors": {},
     "rejected_duplicates": [
-      "harry potter series hbo max",
-      "honda commuter bikes abs 2027",
-      "iMac Dropped In Public? Reaction🤯 #shorts",
-      "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeThef",
-      "Moon VS DSLR Smartphone",
-      "JBl mini speakers bass throw pipe"
+      "Minecraft But Your XP = Wealth!",
+      "Removing a fraud prevention test from Claude"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
@@ -35,111 +37,76 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "গুরনুর ব্রার",
+        "title": "shashi tharoor",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "கிரிக்கெட்",
+        "title": "glenn maxwell",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "हार्दिक पांड्या",
+        "title": "harry brook",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "क्राइम थ्रिलर",
+        "title": "kagiso rabada",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "लखनऊ",
+        "title": "उत्तर प्रदेश",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "पुलिस",
+        "title": "pf withdrawal via upi atm",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "harry potter series hbo max",
+        "title": "best tamil movies 2026",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "honda commuter bikes abs 2027",
-        "source": "GoogleTrendsIndia"
+        "title": "#Video | #नथुनी बेच के राइफल खरीदबै | #Chanda Raj | #Nathuni Bech Ke Raifal Kharidbe | #Ma",
+        "source": "YouTubeTrendingIN"
       },
       {
-        "title": "आज़म खान",
-        "source": "GoogleTrendsIndia"
+        "title": "Monster Title Glimpse - Salman Khan | Nayanthara | Vamshi Paidipally | Vishal Mishra | Dil",
+        "source": "YouTubeTrendingIN"
       },
       {
-        "title": "মোহাম্মদ শামি",
-        "source": "GoogleTrendsIndia"
+        "title": "#Video | अंगूरी में पेनहले बानी | #Pramod Premi Yadav | Anguri Me Penhale Bani | New Bhojp",
+        "source": "YouTubeTrendingIN"
       },
       {
-        "title": "iMac Dropped In Public? Reaction🤯 #shorts",
-        "source": "YouTubeTechIN"
+        "title": "Operation Tral - Official Trailer Malayalam | Jayasurya | Ritika Singh | Ratheesh Vega | J",
+        "source": "YouTubeTrendingIN"
       },
       {
-        "title": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft",
-        "source": "YouTubeTechIN"
+        "title": "GTA 5 LIVE Plane Checking",
+        "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "genre": "Hidden Tech & Science Truths",
-      "visual_mode": "ai_art",
-      "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of honda commuter bikes abs 2027, dramatic lighting",
-      "tone": "Curious, sharp, engaging",
-      "pacing": "8 fast 3s cuts",
-      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "honda commuter bikes abs 2027",
-      "hook_style": "Curiosity opener under 8 words",
+      "topic": "Dashcam Footage se AI Accident Analysis",
+      "fact_context": "Recent reports show a couple killed after their SUV skidded on icy Himachal roads. Dashcam footage captured the tragedy. AI tools are now being used to analyze such dashcam data to identify black ice patterns and warn drivers in real-time.",
+      "trend_signal_title": "Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy",
+      "genre": "AI Life Hacks & Tools",
+      "category": "Tech & Safety",
+      "category_key": "tech_safety",
+      "visual_mode": "stock_mix",
+      "visual_style": "High-contrast cinematic dashcam footage mixed with AI overlay graphics",
+      "tone": "Urgent and informative",
+      "pacing": "Fast-paced",
+      "hashtag_pattern": "#SafetyTech #AI #RoadSafety #Himachal #Shorts",
+      "hook_style": "Sirf Ek AI Tool, Himachal Ki Barfili Sadko Par Aapki Jaan Bacha Sakta Hai!",
       "target_length_sec": 32,
-      "reason": "Live signal from GoogleTrendsIndia",
-      "fact_context": "Trending in India today: honda commuter bikes abs 2027"
-    },
-    {
-      "genre": "Hidden Tech & Science Truths",
-      "visual_mode": "ai_art",
-      "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of iMac Dropped In Public? Reaction🤯 #short, dramatic lighting",
-      "tone": "Curious, sharp, engaging",
-      "pacing": "8 fast 3s cuts",
-      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "iMac Dropped In Public? Reaction🤯 #shorts",
-      "hook_style": "Curiosity opener under 8 words",
-      "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "iMac Dropped In Public? Reaction🤯 #shorts"
-    },
-    {
-      "genre": "Hidden Tech & Science Truths",
-      "visual_mode": "ai_art",
-      "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of 99% log is gadget ke bareme jante hi nah, dramatic lighting",
-      "tone": "Curious, sharp, engaging",
-      "pacing": "8 fast 3s cuts",
-      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft",
-      "hook_style": "Curiosity opener under 8 words",
-      "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "99% log is gadget ke bareme jante hi nahi hai 💀🙄 #BikeSafety #TechTips #BikeTheft"
-    },
-    {
-      "genre": "Hidden Tech & Science Truths",
-      "visual_mode": "ai_art",
-      "category_key": "tech",
-      "visual_style": "Cinematic 9:16 futuristic illustration of Moon VS DSLR Smartphone, dramatic lighting",
-      "tone": "Curious, sharp, engaging",
-      "pacing": "8 fast 3s cuts",
-      "hashtag_pattern": "#Shorts #TechFacts #AI #HindiTech #India",
-      "topic": "Moon VS DSLR Smartphone",
-      "hook_style": "Curiosity opener under 8 words",
-      "target_length_sec": 32,
-      "reason": "Live signal from YouTubeTechIN",
-      "fact_context": "Moon VS DSLR Smartphone"
+      "reason": "Uses a high-interest, tragic news event to provide a practical, life-saving tech application, fitting the AI niche perfectly while addressing a real-world safety concern.",
+      "trend_evidence": "GoogleNewsIndiaTop: Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy (https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV)",
+      "trend_source": "GoogleNewsIndiaTop",
+      "trend_url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV",
+      "trend_fetched_at": "2026-12-29T10:28:01+00:00",
+      "trend_match_score": 3.87
     }
   ]
 }
