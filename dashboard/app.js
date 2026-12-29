@@ -141,7 +141,7 @@ function inspectBrain(pipe, key, btn) {
       tagEl.textContent = "ig_data/ig_brain.json";
       bodyEl.innerHTML = `
         <div><strong>Mission:</strong> ${esc(cs.mission || "-")}</div>
-        <div style="margin-top:8px;"><strong>Active Niche:</strong> ${esc(cs.active_niche)} | <strong>Active Skill:</strong> ${esc(cs.active_editing_skill)} | <strong>Target Dur:</strong> ${esc(cs.active_duration_target_sec)}s</div>
+        <div style="margin-top:8px;"><strong>Topic Mode:</strong> ${esc(cs.topic_mode || "trend_first_all_topics")} | <strong>Active Skill:</strong> ${esc(cs.active_editing_skill)} | <strong>Target Dur:</strong> ${esc(cs.active_duration_target_sec)}s</div>
         <div style="margin-top:6px;"><strong>Hypothesis:</strong> ${esc(cs.active_hypothesis || "-")}</div>
       `;
     } else {
@@ -187,7 +187,7 @@ async function loadAll() {
 
     const igCs = (igBrain && igBrain.central_strategy_brain) || {};
     document.getElementById("kpi-ig-skill").textContent = igCs.active_editing_skill || "-";
-    document.getElementById("kpi-ig-niche").textContent = `Niche: ${igCs.active_niche || "-"} · ${igCs.daily_reel_target || 2}/day`;
+    document.getElementById("kpi-ig-mode").textContent = `${igCs.topic_mode || "trend_first_all_topics"} · ${igCs.daily_reel_target || 2}/day`;
 
     const lrr = state.last_real_run || { time: state.updated_at || "-", videos_made: 0, published: 0, dry_run: true, summary: "" };
     const lrrBox = document.getElementById("last-run-box");
@@ -238,7 +238,7 @@ async function loadAll() {
         <small>${esc(((brain.agent_brains[k] || {}).focus || "").slice(0, 48))}</small>
       </button>`).join("");
 
-    const igModules = ["trend_brain", "niche_brain", "editor_brain", "hashtag_brain"];
+    const igModules = ["trend_brain", "topic_brain", "editor_brain", "hashtag_brain"];
     document.getElementById("ig-brain-nodes").innerHTML = igModules.map(k => `
       <button class="brain-node" onclick="inspectBrain('ig','${esc(k)}', this)">
         <span class="node-tag">IG MODULE</span>
@@ -275,6 +275,7 @@ async function loadAll() {
       <div class="sub-row">
         <strong>#${i + 1} [${esc(t.genre)}]</strong> ${esc(t.topic)}
         <div class="muted" style="margin-top:3px;">Hook Style: ${esc(t.hook_style || "-")} · Reason: ${esc(t.reason || "-")}</div>
+        <div class="muted" style="margin-top:2px;">Live signal: ${esc(t.trend_source || "-")} · ${t.trend_url ? `<a href="${esc(t.trend_url)}" target="_blank">${esc(t.trend_signal_title || "source")}</a>` : esc(t.trend_signal_title || "-")}</div>
       </div>`).join("") || `<div class="muted">No research brief yet.</div>`;
     document.getElementById("res-signals").innerHTML = (tel.sample_signals || []).map(s => `
       <div class="sub-row"><span class="badge">${esc(s.source)}</span> ${esc(s.title)}</div>`).join("") || `<div class="muted">No raw signals logged yet.</div>`;
@@ -302,7 +303,7 @@ async function loadAll() {
       <div class="card">
         <div class="card-head">
           <strong>${esc(p.topic || p.clip_id)}</strong>
-          <span class="badge badge-pass">${esc(p.niche || "original")} · ${esc(p.edit_skill || "-")}</span>
+          <span class="badge badge-pass">${esc(p.category || p.niche || "trending")} · ${esc(p.edit_skill || "-")}</span>
         </div>
         <div class="muted" style="margin-top:4px;">Plays: <strong>${esc(p.ig_plays ?? 0)}</strong> · Saves: <strong>${esc(p.ig_saved ?? 0)}</strong> · Likes: <strong>${esc(p.ig_likes ?? 0)}</strong> · ${esc(p.published_at || p.date)}</div>
         <div style="margin-top:6px;font-size:12px;">${p.instagram_url ? `<a href="${esc(p.instagram_url)}" target="_blank">${esc(p.instagram_url)}</a>` : "Posted"}</div>

@@ -25,6 +25,7 @@ from .state import (
     STATE_FILE,
     add_dashboard_alert,
     get_uploads_last_24h,
+    isolated_dry_run_state,
     iso_ist,
     load_config,
     load_performance,
@@ -37,7 +38,7 @@ from .state import (
     update_agent_state,
     write_json,
 )
-from .trend_researcher import TREND_BRIEF_FILE, run_trend_research
+from .trend_researcher import run_trend_research
 from .visual_voice_producer import produce_visuals_and_voice
 
 
@@ -101,6 +102,14 @@ def _save_run_log(
                 "topic": s["topic"],
                 "title": s.get("title", ""),
                 "critic_score": s.get("critic_score", 0),
+                "trend_source": s.get("trend_source", ""),
+                "trend_signal_title": s.get("trend_signal_title", ""),
+                "trend_url": s.get("trend_url", ""),
+                "trend_evidence": s.get("trend_evidence", ""),
+                "trend_fetched_at": s.get("trend_fetched_at", ""),
+                "trend_research_slot_id": s.get("trend_research_slot_id", ""),
+                "visual_sources": s.get("visual_sources", []),
+                "agnes_clips": s.get("agnes_clips", []),
                 "rendered": slot_was_rendered(s),
                 "qa_passed": s.get("qa_passed", False),
                 "qa_reasons": s.get("qa_reasons", []),
@@ -175,6 +184,7 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
                 video_path,
                 video_id,
                 visual_sources=assets.get("visual_sources", []),
+                visual_source_counts=assets.get("visual_source_counts", {}),
                 thumb_path=thumb_path,
             )
 
@@ -185,6 +195,8 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
             slot["critic_score"] = script_data.get("critic_score", 0)
             slot["duration_sec"] = qa["duration_sec"]
             slot["visual_sources"] = assets.get("visual_sources", [])
+            slot["visual_source_counts"] = assets.get("visual_source_counts", {})
+            slot["agnes_clips"] = assets.get("agnes_clips", [])
             slot["voice_sources"] = assets.get("voice_sources", [])
             slot["scenes_preview"] = [
                 {"caption": sc.get("caption", ""), "visual": sc.get("scene_visual", "")[:65]}
@@ -231,9 +243,79 @@ def edit_short_video_safe(cfg: dict[str, Any], script_data: dict[str, Any], asse
     return edit_short_video(cfg, script_data, assets, video_id)
 
 
+SLOT_TREND_FIELDS = (
+    "genre",
+    "category",
+    "category_key",
+    "visual_mode",
+    "visual_style",
+    "tone",
+    "pacing",
+    "hashtag_pattern",
+    "hook_style",
+    "target_length_sec",
+    "fact_context",
+    "trend_source",
+    "trend_signal_title",
+    "trend_url",
+    "trend_evidence",
+    "trend_fetched_at",
+    "trend_match_score",
+)
+
+
+def _research_slot_topic(
+    cfg: dict[str, Any],
+    slot: dict[str, Any],
+    extra_avoid: list[str] | None = None,
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Run a fresh live all-topic trend scan immediately before producing one slot."""
+    brief = run_trend_research(
+        cfg,
+        count=1,
+        slot_id=str(slot.get("video_id", "")),
+        slot_time=str(slot.get("slot_time", "")),
+        platform="youtube",
+        extra_avoid=extra_avoid,
+    )
+    topics = brief.get("topics") or []
+    if not topics:
+        return None, brief
+    t_info = dict(topics[0])
+    if not str(t_info.get("topic", "")).strip() or not str(t_info.get("trend_fetched_at", "")).strip():
+        return None, brief
+    if not str(t_info.get("trend_evidence", "")).strip():
+        t_info["trend_evidence"] = (
+            f"{t_info.get('trend_source', 'LiveTrend')}: {t_info.get('trend_signal_title', '')}"
+            + (f" ({t_info['trend_url']})" if t_info.get("trend_url") else "")
+        )
+    slot["topic"] = t_info["topic"]
+    for key in SLOT_TREND_FIELDS:
+        if key in t_info and t_info[key] not in (None, ""):
+            slot[key] = t_info[key]
+    slot["trend_anchor"] = {
+        "source": t_info.get("trend_source", ""),
+        "signal_title": t_info.get("trend_signal_title", ""),
+        "url": t_info.get("trend_url", ""),
+        "evidence": t_info.get("trend_evidence", ""),
+        "fetched_at": t_info.get("trend_fetched_at", ""),
+    }
+    slot["trend_research_slot_id"] = str(slot.get("video_id", ""))
+    slot["trend_research_at"] = str(brief.get("fetched_at", t_info.get("trend_fetched_at", "")))
+    slot["trend_provider"] = str(brief.get("provider", ""))
+    return t_info, brief
+
+
 def run_office_tick(force_all: bool = False) -> dict[str, Any]:
+    # Peek mode without ensure_data_files() so a dry-run cannot create/modify tracked state.
+    if load_config(ensure_state=False).get("dry_run", True):
+        with isolated_dry_run_state():
+            return _run_office_tick(load_config(), force_all)
+    return _run_office_tick(load_config(), force_all)
+
+
+def _run_office_tick(cfg: dict[str, Any], force_all: bool = False) -> dict[str, Any]:
     start = time.perf_counter()
-    cfg = load_config()
     today = today_ist()
     now_hhmm = now_ist().strftime("%H:%M")
     max_24h = int(cfg.get("max_posts_24h", cfg.get("videos_per_day", 4)))
@@ -253,45 +335,49 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
 
     schedule = read_json(SCHEDULE_FILE, {})
 
-    if schedule.get("date") != today:
+    if schedule.get("date") != today or bool(schedule.get("dry_run", False)) != bool(cfg["dry_run"]):
         yt_count = int(cfg.get("videos_per_day", 4))
         ig_count = int(cfg.get("instagram_reels_per_day", 4))
         total_slots = max(yt_count, ig_count)
-        brief = run_trend_research(cfg, count=total_slots)
         perf = load_performance()
         slot_times = compute_smart_schedule_slots(cfg, perf.get("videos", []))
 
         slots = []
         for idx in range(total_slots):
-            t_info = brief["topics"][idx % len(brief["topics"])]
             slots.append(
                 {
                     "video_id": f"{today}_v{idx + 1}",
                     "slot_index": idx + 1,
                     "slot_time": slot_times[idx % len(slot_times)],
-                    "genre": t_info.get("genre", "AI & Future Tech"),
-                    "topic": t_info["topic"],
-                    "hook_style": t_info.get("hook_style", ""),
+                    "genre": "",
+                    "topic": "",
+                    "hook_style": "",
                     "allow_instagram": idx < ig_count,
                     "qa_passed": False,
                     "published": False,
+                    "stage": "awaiting_live_trend_research",
                 }
             )
-        schedule = {"date": today, "dry_run": cfg["dry_run"], "slots": slots, "evening_done": False}
+        schedule = {
+            "date": today,
+            "dry_run": cfg["dry_run"],
+            "mode": "trend_first_all_topics",
+            "slots": slots,
+            "evening_done": False,
+        }
         write_json(SCHEDULE_FILE, schedule)
         post_board_message(
             "manager",
             "ALL",
             "info",
-            f"Today's focused plan ({today}): {len(slots)} videos at {[s['slot_time'] for s in slots]} IST.",
+            f"Today's trend-first plan ({today}): {len(slots)} slots at {[s['slot_time'] for s in slots]} IST. "
+            "A fresh live trend scan runs immediately before each slot.",
         )
-
-    brief = read_json(TREND_BRIEF_FILE, {"topics": []})
-    topic_map = {t["topic"]: t for t in brief.get("topics", [])}
 
     published_this_tick = 0
     min_gap_mins = float(cfg.get("min_gap_hours", 3.5)) * 60.0
     ig_enabled = bool((cfg.get("platforms") or {}).get("instagram", False))
+    dry_run_cap = int(cfg.get("dry_run_max_slots", 0) or 0) if cfg["dry_run"] else 0
 
     for slot in schedule.get("slots", []):
         if not cfg["dry_run"] and live_24h >= max_24h:
@@ -314,8 +400,32 @@ def run_office_tick(force_all: bool = False) -> dict[str, Any]:
                 print(f"[SPACING] Only {mins_since:.0f}m since last upload (min {min_gap_mins:.0f}m); waiting before producing {slot['video_id']}.")
                 continue
 
-        t_info = topic_map.get(slot["topic"], {"topic": slot["topic"], "fact_context": slot["topic"]})
-        if not slot.get("qa_passed") or not (slot.get("video_file") and Path(slot["video_file"]).exists()):
+        needs_produce = not slot.get("qa_passed") or not (slot.get("video_file") and Path(slot["video_file"]).exists())
+        if needs_produce:
+            if dry_run_cap > 0 and count_rendered_slots(schedule.get("slots", [])) >= dry_run_cap:
+                print(
+                    f"[DRY-RUN CAP] dry_run_max_slots={dry_run_cap} reached; skipping production for {slot['video_id']}."
+                )
+                continue
+            used_topics = [
+                str(other.get("topic", "")).strip()
+                for other in schedule.get("slots", [])
+                if other is not slot and str(other.get("topic", "")).strip()
+            ]
+            t_info, _brief = _research_slot_topic(cfg, slot, extra_avoid=used_topics)
+            write_json(SCHEDULE_FILE, schedule)
+            if t_info is None:
+                slot["qa_passed"] = False
+                slot["stage"] = "trend_research_failed"
+                slot["qa_reasons"] = ["Fresh live trend research returned no safe live signal; static fallback is disabled."]
+                write_json(SCHEDULE_FILE, schedule)
+                if due_now:
+                    add_dashboard_alert(
+                        "yellow",
+                        f"{slot['video_id']}: no fresh live trend",
+                        "Live trend sources returned no safe usable signal for this slot; nothing was fabricated.",
+                    )
+                continue
             _produce_slot_with_retries(cfg, slot, t_info)
             write_json(SCHEDULE_FILE, schedule)
 

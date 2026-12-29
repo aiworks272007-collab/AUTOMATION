@@ -87,53 +87,35 @@ SKILL_CONFIGS: dict[str, dict[str, Any]] = {
     },
 }
 
-DEFAULT_NICHES: dict[str, dict[str, Any]] = {
-    "ai_tech_explained": {
-        "display_name": "AI & Future Tech",
-        "banner_text": "TECH BREAKDOWN",
-        "accent_rgb": [56, 189, 248],
-        "news_queries": ["AI breakthrough technology viral", "new AI tool tech update"],
-        "reddit_subs": ["technology", "artificial", "singularity"],
-        "default_hashtags": ["#AITech", "#TechTok", "#FutureTech", "#TechExplained", "#Reels", "#TechFacts"],
-        "angle": "Break down wild AI or tech updates like telling your best friend why it matters today.",
-    },
-    "gst_money_tips": {
-        "display_name": "GST & Smart Money",
-        "banner_text": "MONEY & TAX TIPS",
-        "accent_rgb": [34, 197, 94],
-        "news_queries": ["GST tax rule India personal finance", "smart money saving tax tips"],
-        "reddit_subs": ["personalfinance", "IndiaInvestments", "frugal"],
-        "default_hashtags": ["#MoneyTips", "#FinanceReels", "#TaxTips", "#SmartMoney", "#Reels", "#PersonalFinance"],
-        "angle": "Explain practical GST, tax, or money habits simply like a smart friend saving you cash.",
-    },
-    "wild_real_facts": {
-        "display_name": "Wild Real Facts",
-        "banner_text": "MIND BLOWN",
-        "accent_rgb": [250, 204, 21],
-        "news_queries": ["weird science discovery study", "mind blowing space history fact"],
-        "reddit_subs": ["todayilearned", "Damnthatsinteresting", "science"],
-        "default_hashtags": ["#DidYouKnow", "#MindBlown", "#CrazyFacts", "#ScienceReels", "#Reels", "#LearnOnReels"],
-        "angle": "Share unbelievable verified science, space, or history facts with casual friend energy.",
-    },
-    "genz_psychology": {
-        "display_name": "Gen Z Psychology & Mindset",
-        "banner_text": "MINDSET CHECK",
-        "accent_rgb": [168, 85, 247],
-        "news_queries": ["psychology human behavior habit study", "gen z productivity mindset trick"],
-        "reddit_subs": ["psychology", "socialskills", "productivity"],
-        "default_hashtags": ["#PsychologyFacts", "#MindsetShift", "#GenZ", "#SelfGrowth", "#Reels", "#RealTalk"],
-        "angle": "Talk about relatable psychology tricks and mindset shifts like a midnight best-friend chat.",
-    },
-    "trending_breakdowns": {
-        "display_name": "Trending Internet Breakdowns",
-        "banner_text": "TRENDING NOW",
-        "accent_rgb": [239, 68, 68],
-        "news_queries": ["viral internet trend explained", "trending startup social media news"],
-        "reddit_subs": ["OutOfTheLoop", "technology", "news"],
-        "default_hashtags": ["#TrendingNow", "#InternetCulture", "#RealTalk", "#DailyBreakdown", "#Reels", "#ViralTopics"],
-        "angle": "Catch your friend up in 25 seconds on why everyone is talking about a viral topic today.",
-    },
+# No fixed niche, pillar, category allowlist, or evergreen topic pool lives here.
+# Every Reel topic is chosen from fresh live trend signals collected per run.
+DEFAULT_ACCENT_RGB = [56, 189, 248]
+DEFAULT_BANNER_TEXT = "TRENDING NOW"
+
+CATEGORY_ACCENTS: dict[str, list[int]] = {
+    "sports": [34, 197, 94],
+    "politics": [239, 68, 68],
+    "business": [250, 204, 21],
+    "tech": [56, 189, 248],
+    "science": [168, 85, 247],
+    "health": [16, 185, 129],
+    "entertainment": [236, 72, 153],
+    "weather": [14, 165, 233],
+    "education": [99, 102, 241],
+    "crime": [249, 115, 22],
+    "world": [59, 130, 246],
+    "culture": [217, 70, 239],
+    "general": [56, 189, 248],
 }
+
+IG_MIN_DURATION_SEC = 28.0
+IG_MAX_DURATION_SEC = 38.0
+IG_MIN_WORDS = 78
+IG_MAX_WORDS = 112
+IG_MICRO_BEATS = 8
+IG_MIN_STOCK_QUERIES = 6
+IG_CRITIC_MIN_SCORE = 8
+IG_TREND_MAX_AGE_HOURS = 12
 
 # Hard safety blocklist: prevents external creator clipping or reupload references from ever slipping in.
 BANNED_CREATOR_TERMS: tuple[str, ...] = (
@@ -239,6 +221,62 @@ def probe_media_duration(path: Path, default: float = 4.0) -> float:
     return default
 
 
+def probe_media_info(path: Path) -> dict[str, Any]:
+    """Return duration/width/height/has_audio via ffprobe (fallback: ffmpeg -i log parse)."""
+    info: dict[str, Any] = {"duration_sec": 0.0, "width": 0, "height": 0, "has_audio": False}
+    if not path.exists():
+        return info
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe:
+        try:
+            proc = subprocess.run(
+                [
+                    ffprobe,
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration:stream=codec_type,width,height",
+                    "-of",
+                    "json",
+                    str(path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            data = json.loads(proc.stdout or "{}")
+            dur = float((data.get("format") or {}).get("duration") or 0.0)
+            info["duration_sec"] = dur
+            for st in data.get("streams") or []:
+                ctype = str(st.get("codec_type", ""))
+                if ctype == "video" and not info["width"]:
+                    info["width"] = int(st.get("width") or 0)
+                    info["height"] = int(st.get("height") or 0)
+                elif ctype == "audio":
+                    info["has_audio"] = True
+            if info["duration_sec"] > 0:
+                return info
+        except Exception:
+            pass
+    try:
+        ff = get_ffmpeg_bin()
+        proc = subprocess.run([ff, "-hide_banner", "-i", str(path)], capture_output=True, text=True, check=False)
+        log = proc.stderr or ""
+        m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", log)
+        if m:
+            h, mn, ssec = m.groups()
+            info["duration_sec"] = int(h) * 3600 + int(mn) * 60 + float(ssec)
+        vm = re.search(r"Video:.*?(\d{2,5})x(\d{2,5})", log)
+        if vm:
+            info["width"] = int(vm.group(1))
+            info["height"] = int(vm.group(2))
+        info["has_audio"] = bool(re.search(r"Audio:\s", log))
+    except Exception:
+        pass
+    return info
+
+
 def has_banned_clip_reference(text: str) -> str | None:
     low = re.sub(r"\s+", " ", str(text or "")).lower()
     for term in BANNED_CREATOR_TERMS:
@@ -249,7 +287,7 @@ def has_banned_clip_reference(text: str) -> str | None:
 
 def clean_hashtags(tags: list[str] | None, fallback: list[str] | None = None) -> list[str]:
     """Normalize and keep 5 to 8 unique hashtags."""
-    merged = list(tags or []) + list(fallback or []) + ["#Reels", "#Explore", "#DailyLearn", "#RealTalk", "#OriginalContent"]
+    merged = list(tags or []) + list(fallback or []) + ["#TrendingNow", "#Reels", "#Explained", "#DidYouKnow", "#OriginalContent"]
     out: list[str] = []
     seen: set[str] = set()
     for raw in merged:

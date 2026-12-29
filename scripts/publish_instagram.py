@@ -189,7 +189,8 @@ def _publish_to_ig_graph(video_path: Path, clip_id: str, caption: str) -> tuple[
 
 
 def run_publish(dry_run: bool = False) -> dict[str, Any]:
-    ensure_ig_dirs()
+    if not dry_run:
+        ensure_ig_dirs()
     today = today_ist_str()
     history = read_json(POSTED_HISTORY_FILE, {"posts": []})
     posts = list(history.get("posts") or [])
@@ -209,19 +210,22 @@ def run_publish(dry_run: bool = False) -> dict[str, Any]:
 
     chosen: dict[str, Any] | None = None
     chosen_path: Path | None = None
+    chosen_metrics: dict[str, Any] = {}
 
     for cand in rendered:
         cid = str(cand.get("clip_id", ""))
         sid = str(cand.get("source_id", ""))
         mp4_path = ROOT_DIR / str(cand.get("rendered_mp4", ""))
-        if not dry_run and (cid in posted_clip_ids or (sid and sid in posted_source_ids)):
+        # Mirror live duplicate history even in dry-run so previews match real eligibility.
+        if cid in posted_clip_ids or (sid and sid in posted_source_ids):
             print(f"[IG-PUBLISH] Skipping duplicate candidate {cid} (source={sid}).")
             continue
 
-        approved, reasons, _ = audit_reel_candidate(cand, mp4_path, dry_run=dry_run)
+        approved, reasons, metrics = audit_reel_candidate(cand, mp4_path, dry_run=dry_run)
         if approved:
             chosen = cand
             chosen_path = mp4_path
+            chosen_metrics = metrics
             break
         print(f"[IG-PUBLISH] Rejected candidate {cid}: {reasons}")
 
@@ -230,22 +234,55 @@ def run_publish(dry_run: bool = False) -> dict[str, Any]:
         return {"status": "all_held"}
 
     caption = _build_original_caption(chosen)
+    anchor = chosen.get("trend_anchor") if isinstance(chosen.get("trend_anchor"), dict) else {}
     if dry_run:
         print(f"[IG-PUBLISH][DRY-RUN] Approved original Reel: {chosen['clip_id']} -> {chosen_path}")
+        print(f"[IG-PUBLISH][DRY-RUN] Trend: {chosen.get('trend_source') or anchor.get('source', '')} | "
+              f"Critic: {chosen.get('critic_score', 0)}/10 | Production score: {chosen_metrics.get('production_score', 0)}/100")
         print(f"[IG-PUBLISH][DRY-RUN] Caption preview:\n{caption}")
-        return {"status": "dry_run_approved", "clip_id": chosen["clip_id"], "file": str(chosen_path), "caption": caption}
+        # Dry-run is strictly read-only for published-post history.
+        return {
+            "status": "dry_run_approved",
+            "clip_id": chosen["clip_id"],
+            "file": str(chosen_path),
+            "caption": caption,
+            "policy_metrics": chosen_metrics,
+            "trend_anchor": anchor,
+            "history_mutated": False,
+        }
 
     ig_id, ig_url = _publish_to_ig_graph(chosen_path, chosen["clip_id"], caption)
+    category = str(chosen.get("category") or chosen.get("niche") or anchor.get("category") or "trending")
     record = {
         "date": today,
         "published_at": now_ist_iso(),
-        "niche": chosen.get("niche", "original"),
+        "mode": "trend_first_all_topics",
+        "source_type": chosen.get("source_type", "original_ai"),
+        "category": category,
+        "genre": chosen.get("genre", ""),
+        # Legacy compatibility field: derived dynamically from the live trend, never a fixed niche.
+        "niche": category,
         "topic": chosen.get("topic", ""),
         "edit_skill": chosen.get("edit_skill", "kinetic_broll_pulse"),
         "hook_caption": chosen.get("hook_caption", ""),
+        "post_caption": chosen.get("post_caption") or chosen.get("caption", ""),
         "hashtags": chosen.get("hashtags", []),
         "clip_id": chosen["clip_id"],
         "source_id": chosen.get("source_id", ""),
+        "trend_source": chosen.get("trend_source") or anchor.get("source", ""),
+        "trend_signal_title": chosen.get("trend_signal_title") or anchor.get("signal_title", ""),
+        "trend_url": chosen.get("trend_url") or anchor.get("url", ""),
+        "trend_evidence": chosen.get("trend_evidence") or anchor.get("evidence", ""),
+        "trend_fetched_at": chosen.get("trend_fetched_at") or anchor.get("fetched_at", ""),
+        "trend_anchor": anchor,
+        "critic_score": chosen.get("critic_score", chosen_metrics.get("critic_score", 0)),
+        "critic_critique": chosen.get("critic_critique", ""),
+        "agnes_enabled": bool(chosen.get("agnes_enabled", False)),
+        "agnes_clips": chosen.get("agnes_clips", []),
+        "visual_sources": chosen.get("visual_sources", []),
+        "visual_source_counts": chosen.get("visual_source_counts", {}),
+        "production_score": chosen_metrics.get("production_score", 0),
+        "duration_sec": chosen_metrics.get("duration_sec", chosen.get("duration_sec", 0)),
         "instagram_id": ig_id,
         "instagram_url": ig_url,
         "dry_run": False,

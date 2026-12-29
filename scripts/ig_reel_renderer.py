@@ -24,18 +24,22 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.ig_common import (  # noqa: E402
     ASSETS_MUSIC_DIR,
+    DEFAULT_BANNER_TEXT,
     EDIT_PLAN_FILE,
+    IG_MAX_DURATION_SEC,
+    IG_MIN_DURATION_SEC,
     OUTPUT_DIR,
     RENDERED_FILE,
     SKILL_CONFIGS,
     get_ffmpeg_bin,
+    probe_media_info,
     read_json,
     run_ffmpeg_cmd,
     write_json,
 )
 
 WIDTH, HEIGHT = 1080, 1920
-FPS = 24
+FPS = 30
 
 
 def _require_pil() -> None:
@@ -152,10 +156,11 @@ def _render_scene_caption_png(
     overlay.save(out_path, format="PNG")
 
 
-def _select_bgm_path(niche: str) -> Path | None:
+def _select_bgm_path(category: str) -> Path | None:
     if not ASSETS_MUSIC_DIR.exists():
         return None
-    preferred = "calm_tech.wav" if niche in {"ai_tech_explained", "gst_money_tips"} else "upbeat_pulse.wav"
+    calm_categories = {"tech", "science", "education", "business", "health"}
+    preferred = "calm_tech.wav" if category in calm_categories else "upbeat_pulse.wav"
     cand = ASSETS_MUSIC_DIR / preferred
     if cand.exists() and cand.stat().st_size > 10_000:
         return cand
@@ -163,28 +168,72 @@ def _select_bgm_path(niche: str) -> Path | None:
     return wavs[0] if wavs else None
 
 
+def _video_media_filter(grade_f: str) -> str:
+    return (
+        f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={WIDTH}:{HEIGHT},{grade_f},fps={FPS},format=yuv420p"
+    )
+
+
 def _ken_burns_filter(idx: int, frames: int, grade_f: str) -> str:
     mode = idx % 4
+    out_size = f"{WIDTH}x{HEIGHT}"
+    scale_in = "scale=1620:-2:flags=lanczos"
     if mode == 0:
-        zp = f"zoompan=z='min(zoom+0.0009,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS}"
-        scale_in = "scale=620:-1"
+        zp = f"zoompan=z='min(zoom+0.0009,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={out_size}:fps={FPS}"
     elif mode == 1:
-        zp = f"zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS}"
-        scale_in = "scale=650:-1"
+        zp = f"zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={out_size}:fps={FPS}"
     elif mode == 2:
-        zp = f"zoompan=z='max(1.15-0.0009*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS}"
-        scale_in = "scale=620:-1"
+        zp = f"zoompan=z='max(1.15-0.0009*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={out_size}:fps={FPS}"
     else:
-        zp = f"zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={FPS}"
-        scale_in = "scale=650:-1"
-    return f"[0:v]{scale_in},{zp},scale={WIDTH}:{HEIGHT}:flags=bilinear,{grade_f},format=yuv420p[bg]"
+        zp = f"zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={out_size}:fps={FPS}"
+    return (
+        f"[0:v]{scale_in},{zp},scale={WIDTH}:{HEIGHT}:flags=lanczos,"
+        f"{grade_f},fps={FPS},format=yuv420p[bg]"
+    )
+
+
+def validate_rendered_info(info: dict[str, Any]) -> list[str]:
+    """Pure spec check for the final rendered Reel (also used by tests)."""
+    reasons: list[str] = []
+    try:
+        dur = float(info.get("duration_sec") or 0.0)
+    except (TypeError, ValueError):
+        dur = 0.0
+    width = int(info.get("width") or 0)
+    height = int(info.get("height") or 0)
+    if dur <= 0:
+        reasons.append("Rendered MP4 duration could not be probed.")
+    elif dur < IG_MIN_DURATION_SEC or dur > IG_MAX_DURATION_SEC:
+        reasons.append(
+            f"Rendered duration {dur:.2f}s outside strict {IG_MIN_DURATION_SEC:g}-{IG_MAX_DURATION_SEC:g}s Reel window."
+        )
+    if width != WIDTH or height != HEIGHT:
+        reasons.append(f"Rendered resolution {width}x{height} is not {WIDTH}x{HEIGHT}.")
+    if not bool(info.get("has_audio")):
+        reasons.append("Rendered MP4 has no audio stream.")
+    return reasons
+
+
+def verify_rendered_reel(path: Path) -> dict[str, Any]:
+    info = probe_media_info(path)
+    reasons = validate_rendered_info(info)
+    if reasons:
+        raise RuntimeError("Final Reel failed render verification: " + "; ".join(reasons))
+    return info
+
+
+def _output_slug(candidate: dict[str, Any]) -> str:
+    raw = str(candidate.get("category") or candidate.get("niche") or "trending").strip().lower()
+    slug = re.sub(r"[^a-z0-9_]+", "_", raw).strip("_")
+    return slug or "trending"
 
 
 def render_candidate_reel(candidate: dict[str, Any]) -> Path:
     ff = get_ffmpeg_bin()
-    niche = str(candidate.get("niche", "original"))
+    category = str(candidate.get("category") or candidate.get("niche") or "trending")
     clip_id = str(candidate["clip_id"])
-    out_dir = OUTPUT_DIR / niche
+    out_dir = OUTPUT_DIR / _output_slug(candidate)
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp_dir = out_dir / f".tmp_{clip_id}"
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -203,7 +252,7 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
     banner_png = tmp_dir / "banner.png"
     _render_top_banner_png(
         banner_png,
-        str(candidate.get("banner_text", niche.upper())),
+        str(candidate.get("banner_text") or DEFAULT_BANNER_TEXT),
         str(candidate.get("hook_caption", "WAIT FOR THIS")),
         accent,
         edit_skill,
@@ -221,19 +270,17 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
             audio_path = ROOT_DIR / str(sc["audio_path"])
             sc_dur = float(sc.get("audio_duration_sec", 4.5))
             pad = float(sc.get("pad_sec", 0.12))
-            dur = max(2.2, sc_dur + pad)
+            slot_dur = sc.get("slot_duration_sec")
+            dur = max(2.2, float(slot_dur) if slot_dur else (sc_dur + pad))
             total_dur += dur
-            frames = max(24, int(math.ceil(dur * FPS)))
+            frames = max(1, int(math.ceil(dur * FPS)))
 
             cap_png = tmp_dir / f"cap_{idx}.png"
             _render_scene_caption_png(cap_png, str(sc.get("caption", "WATCH THIS")), accent, hi_mode, idx)
 
             if media.get("type") == "video":
                 in_args = ["-stream_loop", "-1", "-i", str(media_path)]
-                bg_filter = (
-                    f"[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-                    f"crop={WIDTH}:{HEIGHT},{grade_f},fps={FPS},format=yuv420p[bg]"
-                )
+                bg_filter = f"[0:v]{_video_media_filter(grade_f)}[bg]"
             else:
                 in_args = ["-i", str(media_path)]
                 bg_filter = _ken_burns_filter(idx, frames, grade_f)
@@ -259,14 +306,18 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
                     "libx264",
                     "-preset",
                     "veryfast",
+                    "-crf",
+                    "20",
                     "-pix_fmt",
                     "yuv420p",
+                    "-r",
+                    str(FPS),
                     "-c:a",
                     "aac",
                     "-b:a",
                     "192k",
                     "-ar",
-                    "24000",
+                    "48000",
                     str(seg_mp4),
                 ],
             )
@@ -277,7 +328,7 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
         merged_mp4 = tmp_dir / "merged.mp4"
         _run_ffmpeg(ff, ["-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(merged_mp4)])
 
-        bgm_path = _select_bgm_path(niche)
+        bgm_path = _select_bgm_path(category.lower())
         bar_expr = f"-{WIDTH}+{WIDTH}*(t/{max(1.0, total_dur):.2f})"
         final_inputs = ["-i", str(merged_mp4), "-i", str(banner_png), "-i", str(bar_png)]
         video_chain = f"[0:v][1:v]overlay=0:0[vban];[vban][2:v]overlay=x='{bar_expr}':y=0[vout]"
@@ -303,9 +354,11 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
                 "-preset",
                 "veryfast",
                 "-crf",
-                "22",
+                "20",
                 "-pix_fmt",
                 "yuv420p",
+                "-r",
+                str(FPS),
                 "-c:a",
                 "aac",
                 "-b:a",
@@ -320,6 +373,14 @@ def render_candidate_reel(candidate: dict[str, Any]) -> Path:
                 str(final_mp4),
             ],
         )
+        try:
+            verify_rendered_reel(final_mp4)
+        except Exception:
+            try:
+                final_mp4.unlink()
+            except Exception:
+                pass
+            raise
         return final_mp4
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -330,16 +391,41 @@ def render_all_planned_reels() -> list[dict[str, Any]]:
     if not plan:
         raise FileNotFoundError("ig_data/edit_plan.json not found. Run ig_original_producer.py first.")
 
+    candidates = list(plan.get("candidates", []))
     rendered: list[dict[str, Any]] = []
-    for cand in plan.get("candidates", []):
-        mp4_path = render_candidate_reel(cand)
-        item = dict(cand)
-        item["rendered_mp4"] = str(mp4_path.relative_to(ROOT_DIR)).replace("\\", "/")
-        item["file_bytes"] = mp4_path.stat().st_size
-        rendered.append(item)
-        print(f"[IG-RENDER] Rendered {item['rendered_mp4']} ({item['file_bytes']} bytes)")
+    render_failures: list[dict[str, Any]] = []
+    for idx, cand in enumerate(candidates, start=1):
+        clip_id = str(cand.get("clip_id", ""))
+        try:
+            mp4_path = render_candidate_reel(cand)
+            item = dict(cand)
+            item["rendered_mp4"] = str(mp4_path.relative_to(ROOT_DIR)).replace("\\", "/")
+            item["file_bytes"] = mp4_path.stat().st_size
+            info = probe_media_info(mp4_path)
+            item["rendered_duration_sec"] = round(float(info.get("duration_sec", 0.0)), 2)
+            item["rendered_width"] = int(info.get("width", 0) or 0)
+            item["rendered_height"] = int(info.get("height", 0) or 0)
+            item["rendered_has_audio"] = bool(info.get("has_audio"))
+            item["render_fps"] = FPS
+            rendered.append(item)
+            print(
+                f"[IG-RENDER] Rendered {item['rendered_mp4']} "
+                f"({item['file_bytes']} bytes, {item['rendered_width']}x{item['rendered_height']} "
+                f"@ {FPS}fps, {item['rendered_duration_sec']}s)"
+            )
+        except Exception as exc:
+            msg = re.sub(r"\s+", " ", str(exc))[:300]
+            render_failures.append(
+                {"candidate": idx, "clip_id": clip_id, "error": f"{type(exc).__name__}: {msg}"}
+            )
+            print(f"[IG-RENDER] Candidate {clip_id or idx} failed: {type(exc).__name__}: {msg}", file=sys.stderr)
+            continue
 
-    write_json(RENDERED_FILE, {"rendered": rendered})
+    write_json(RENDERED_FILE, {"rendered": rendered, "render_failures": render_failures})
+    if candidates and not rendered:
+        raise RuntimeError(
+            f"All {len(candidates)} Reel candidate(s) failed rendering; see render_failures in rendered_candidates.json."
+        )
     return rendered
 
 

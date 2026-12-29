@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import re
@@ -32,6 +33,8 @@ PLAYBOOK_FILE = DATA_DIR / "team_playbook.md"
 BRAIN_FILE = DATA_DIR / "brain.json"
 UPLOAD_COUNTER_FILE = DATA_DIR / "upload_counter.json"
 LLM_USAGE_FILE = DATA_DIR / "llm_usage.json"
+DRY_RUN_DIR = DATA_DIR / "dry_run"
+_DRY_RUN_ISOLATED = False
 
 load_dotenv(ROOT_DIR / ".env")
 try:
@@ -41,9 +44,9 @@ except Exception:
 
 AGENT_DIRECTORY = [
     ("manager", "Manager Agent", "Boss of the office"),
-    ("trend_researcher", "Employee 1: Trend Researcher", "Finds focused India viral topics & angles"),
+    ("trend_researcher", "Employee 1: Trend Researcher", "Scans fresh all-topic live trends per slot"),
     ("script_writer", "Employee 2: Script Writer", "3-agent Hinglish hook & micro-beat room"),
-    ("visual_producer", "Employee 3: Visual & Voice Producer", "FLUX art, thumbnails & WordBoundary TTS"),
+    ("visual_producer", "Employee 3: Visual & Voice Producer", "Agnes hero clips, AI art, thumbnails & WordBoundary TTS"),
     ("video_editor", "Employee 4: Video Editor", "1080p30 FFmpeg motion, synced captions & SFX"),
     ("quality_checker", "Employee 5: Quality Checker", "Strict hook, visual, sync & safety gatekeeper"),
     ("publisher", "Employee 6: Publisher", "YouTube Shorts + thumbnail & IG Reels upload"),
@@ -98,6 +101,59 @@ def sanitize_public_text(text: str) -> str:
     return cleaned
 
 
+@contextlib.contextmanager
+def isolated_dry_run_state():
+    """Redirect all persisted office state into an untracked data/dry_run sandbox.
+
+    Dry-runs still render media into the gitignored data/work folder for artifact
+    inspection, but never modify tracked state, brain, playbook, board, schedule,
+    run history, performance, upload counters, or the optional private brain repo.
+    """
+    global _DRY_RUN_ISOLATED
+    import sys
+
+    from .dry_run_sandbox import prepare_dry_run_sandbox
+
+    mapping = prepare_dry_run_sandbox(DATA_DIR, RUNS_DIR, DRY_RUN_DIR)
+    sandbox = mapping["sandbox"]
+
+    state_mod = sys.modules[__name__]
+    patches: list[tuple[Any, str, Any]] = []
+
+    def _patch(mod: Any, attr: str, value: Any) -> None:
+        if mod is not None and hasattr(mod, attr):
+            patches.append((mod, attr, getattr(mod, attr)))
+            setattr(mod, attr, value)
+
+    for attr in (
+        "STATE_FILE",
+        "BOARD_FILE",
+        "SCHEDULE_FILE",
+        "PERF_FILE",
+        "PLAYBOOK_FILE",
+        "BRAIN_FILE",
+        "UPLOAD_COUNTER_FILE",
+        "LLM_USAGE_FILE",
+        "RUNS_DIR",
+    ):
+        _patch(state_mod, attr, mapping[attr])
+    for mod_name in ("src.manager", "src.trend_researcher"):
+        mod = sys.modules.get(mod_name)
+        if mod is None:
+            continue
+        for attr in ("STATE_FILE", "SCHEDULE_FILE", "RUNS_DIR", "TREND_BRIEF_FILE"):
+            _patch(mod, attr, mapping[attr])
+
+    old_isolated = _DRY_RUN_ISOLATED
+    _DRY_RUN_ISOLATED = True
+    try:
+        yield sandbox
+    finally:
+        _DRY_RUN_ISOLATED = old_isolated
+        for mod, attr, old in reversed(patches):
+            setattr(mod, attr, old)
+
+
 def ensure_data_files() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
@@ -134,9 +190,10 @@ def ensure_data_files() -> None:
         PLAYBOOK_FILE.write_text(
             "# Team Playbook\n\n"
             "## Current Best Rules\n"
-            "- **Hook:** Start in the first 1.5 seconds with a concrete pattern-interrupt question or twist (under 8 words).\n"
-            "- **Structure:** 8 micro-beats (~28-36s total) -> Hook, Stakes, Escalation, Twist Payoff, Loop CTA.\n"
-            "- **Visuals:** Sharp 1080x1920 AI art / matched clips with zero 540p blur.\n"
+            "- **Topics:** Trend-first all-topic — every slot uses a fresh live signal with source/evidence/timestamp; no fixed niche or evergreen pool.\n"
+            "- **Hook:** Start in the first 1.5 seconds with a concrete pattern-interrupt question or twist (3-8 words).\n"
+            "- **Structure:** 8 micro-beats (28-38s total, ~78-112 spoken words) -> Hook, Stakes, Escalation, Twist Payoff, Loop CTA.\n"
+            "- **Visuals:** Sharp 1080x1920 Agnes hero clips + AI art / matched clips with zero 540p blur.\n"
             "- **Captions:** 2-3 word WordBoundary synced pop captions in mobile safe zone.\n"
             "- **Avoid:** Boilerplate lines, dry English news headlines, random unrelated genres.\n\n"
             "## Changelog\n"
@@ -162,11 +219,10 @@ def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def load_config() -> dict[str, Any]:
-    ensure_data_files()
+def load_config(ensure_state: bool = True) -> dict[str, Any]:
+    if ensure_state:
+        ensure_data_files()
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
-    if os.getenv("OFFICE_NICHE", "").strip():
-        cfg["niche"] = os.environ["OFFICE_NICHE"].strip()
     if os.getenv("OFFICE_LANGUAGE", "").strip():
         cfg["language"] = os.environ["OFFICE_LANGUAGE"].strip()
     if os.getenv("DRY_RUN", "").strip():
@@ -255,6 +311,8 @@ def read_board_messages(receiver: str, days: int = 7) -> list[dict[str, Any]]:
 
 def _private_brain_sync(filename: str, content: str | None = None) -> str | None:
     """Optional free private-repo storage for playbook & performance when PRIVATE_BRAIN_REPO is set."""
+    if _DRY_RUN_ISOLATED:
+        return None
     repo = os.getenv("PRIVATE_BRAIN_REPO", "").strip()
     token = os.getenv("PRIVATE_BRAIN_TOKEN", "").strip()
     if not repo or not token:
@@ -299,20 +357,16 @@ def _default_brain() -> dict[str, Any]:
     return {
         "updated_at": iso_ist(),
         "central_brain": {
-            "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
+            "mission": "Trend-first, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
             "monetization_guardrails": [
-                "Keep channel focused on cohesive AI/Future Tech & Mind-Blowing Real Facts pillars.",
-                "Target 26-38s runtime across 8 fast micro-beats with zero dead air.",
+                "No fixed niche, pillar, category allowlist, or static topic pool: live trend signals decide every slot.",
+                "Refresh live trend research before each scheduled slot; never use static/evergreen fallback as trending.",
+                "Target 28-38s runtime across exactly 8 fast micro-beats and 78-112 spoken words with zero dead air.",
                 "Never repeat a topic or story angle within 14 days (Unicode Hindi + English check).",
-                "Require real crisp 1080p AI art or matched vertical clips—reject fallback boilerplate in live mode.",
-                "Enforce 2-3 word WordBoundary synced captions in mobile safe zone + custom thumbnail.",
+                "Require crisp 1080p Agnes hero clips or matched real visuals plus custom thumbnail; reject placeholders.",
+                "Enforce 2-3 word WordBoundary synced captions in mobile safe zone and critic score >= 8/10.",
             ],
-            "high_rpm_themes": [
-                "Everyday AI Life Hacks & Tools",
-                "Mind-Blowing Future Tech Scenarios",
-                "Hidden Tech & Science Truths",
-                "Smart Tech & Digital Psychology",
-            ],
+            "high_rpm_themes": [],
             "winning_genres": [],
             "probation_genres": [],
             "winning_hooks": [],
@@ -330,11 +384,11 @@ def _default_brain() -> dict[str, Any]:
         ],
         "agent_brains": {
             "trend_researcher": {
-                "focus": "India viral trends + visualizable story-worthy topics within focused channel niche",
+                "focus": "Fresh live all-topic India trend discovery across Google Trends/News, YouTube Trending/Shorts and public signals",
                 "guardrails": [
                     "Must pass Unicode Hindi + English non-repeat check",
-                    "Must have clear stakes, conflict, or concrete curiosity gap",
-                    "Reject vague abstract concepts without visual payoff",
+                    "Must carry a real live source, evidence, URL and fresh fetched_at timestamp",
+                    "Reject vague labels, unsafe/illegal signals, and unanchored topics",
                 ],
                 "learned_rules": [],
             },
@@ -348,9 +402,10 @@ def _default_brain() -> dict[str, Any]:
                 "learned_rules": [],
             },
             "visual_producer": {
-                "focus": "Sharp FLUX AI art / matched stock video + WordBoundary timing + Pillow custom thumbnail",
+                "focus": "Agnes cinematic/illustrative hero clips (1-2 max) + sharp AI art/stock fallback + WordBoundary timing + thumbnail",
                 "guardrails": [
-                    "Consistent style seed across all 8 scenes",
+                    "Agnes prompts stay illustrative and never fake real people's likeness or real events",
+                    "Fallback cleanly to AI art/stock on Agnes timeout or error",
                     "Never pass gradient fallback as real visuals in live mode",
                 ],
                 "learned_rules": [],
@@ -364,10 +419,10 @@ def _default_brain() -> dict[str, Any]:
                 "learned_rules": [],
             },
             "quality_checker": {
-                "focus": "Strict monetization, originality, visual sharpness & script critic gatekeeper",
+                "focus": "Strict trend anchor, 28-38s/8-beat/78-112-word script, critic >=8, visuals, audio & safety gatekeeper",
                 "guardrails": [
-                    "Reject offline topic-template fallback in live mode",
-                    "Require >= 6 scenes, valid thumbnail, and zero boilerplate phrases",
+                    "Reject missing/stale trend anchors, fallback scripts and placeholder-heavy visuals",
+                    "Require 1080x1920, audio stream, valid thumbnail, and zero boilerplate phrases",
                 ],
                 "learned_rules": [],
             },

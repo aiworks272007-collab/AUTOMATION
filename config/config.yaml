@@ -1,21 +1,23 @@
 # AI Shorts & Reels Office Configuration
-# Note: To keep your niche private in a public repo, you can override these
-# via GitHub Repository Variables (OFFICE_NICHE, OFFICE_LANGUAGE) without editing this file.
+# Trend-first, all-topic pipeline: live trend signals decide every slot's topic.
+# There is NO fixed niche, pillar, category allowlist, or static topic pool.
 
-niche: "AI, Future Tech & Mind-Blowing Real Facts"
+mode: "trend_first_all_topics"
 language: "Hindi"
 voice: "hi-IN-MadhurNeural"
-content_mix: "focused"
+content_mix: "trend_first"
 
-# Rolling 24-hour YouTube limit (4 posts per 24h window, spaced >= 3.5h apart -> ~10.5-15h span)
+# Rolling 24-hour YouTube limit (4 posts per 24h window, spaced >= 3.5h apart)
 # Instagram is handled separately by daily_ig_reels.yml (2 Original Gen Z Reels/day)
 max_posts_24h: 4
 min_gap_hours: 3.5
 videos_per_day: 4
 instagram_reels_per_day: 0
 
-# Live publishing enabled (set true to test without uploading)
-dry_run: false
+# Safe default: dry-run ON. Live runs require explicit DRY_RUN=false (approved workflows pass it).
+dry_run: true
+# Safety pilot cap when running dry-run with force_all (1 video x 2 Agnes clips first)
+dry_run_max_slots: 1
 
 # Platforms enabled (YouTube-only here; IG runs in isolated daily_ig_reels.yml)
 platforms:
@@ -28,20 +30,36 @@ timezone: "Asia/Kolkata"
 work_start: "00:00"
 work_end: "23:59"
 
-# Quality & safety limits (max_retries: 1 protects free Groq/Gemini daily quotas)
-min_duration_seconds: 15
-max_duration_seconds: 90
+# Strict quality gates: 28-38s pacing, 78-112 spoken words, 8 micro-beats, critic >= 8/10
+min_duration_seconds: 28
+max_duration_seconds: 38
 target_duration_seconds: 32
+min_script_words: 78
+max_script_words: 112
+critic_min_score: 8
+trend_max_age_hours: 12
 max_retries: 1
+
+# Agnes AI video clips (cinematic/illustrative hero clips only; fallback on timeout/error)
+# AGNES_API_KEY comes ONLY from GitHub Secrets / runtime env — never commit keys.
+use_agnes: true
+agnes_model: "agnes-video-2.5-flash"
+agnes_size: "720P"
+agnes_clips_per_video: 2
+agnes_clips_per_reel: 1
+agnes_clip_seconds: 5
+agnes_poll_timeout_sec: 150
+agnes_poll_interval_sec: 5
+agnes_submit_attempts: 2
 
 # Which AI each agent tries first (left -> right). Providers: gemini, groq, openrouter
 # Any provider you leave out is still used as the last fallback.
 llm_routing:
-  research: [gemini, groq, openrouter]   # trend researcher
-  creative: [gemini, groq, openrouter]   # script writer
-  critic: [groq, gemini, openrouter]     # script checker
-  fast: [gemini, groq, openrouter]       # improvement agent
-  default: [gemini, groq, openrouter]    # any other agent
+  research: [gemini, groq, openrouter]
+  creative: [gemini, groq, openrouter]
+  critic: [groq, gemini, openrouter]
+  fast: [gemini, groq, openrouter]
+  default: [gemini, groq, openrouter]
 
 # OpenRouter free router (needs OPENROUTER_API_KEY secret; skipped if the secret is empty)
 openrouter_model: "openrouter/free"

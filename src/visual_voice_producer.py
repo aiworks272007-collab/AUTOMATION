@@ -22,6 +22,13 @@ import edge_tts
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 import requests
 
+from .agnes_provider import (
+    agnes_clip_budget,
+    build_agnes_prompt,
+    generate_agnes_clip,
+    is_agnes_available,
+    pick_agnes_scene_indices,
+)
 from .ffmpeg_engine import get_ffmpeg_bin, probe_media
 from .tts_fallback import synthesize_scene_with_fallbacks, synthesize_windows_sapi
 from .state import (
@@ -605,11 +612,18 @@ def produce_visuals_and_voice(
     media_items: list[dict[str, str]] = []
     voice_sources: set[str] = set()
     visual_sources: set[str] = set()
+    visual_source_counts: dict[str, int] = {}
+    agnes_clips: list[dict[str, Any]] = []
 
     consistent_seed = (zlib.crc32(video_id.encode("utf-8")) % 90000) + 1000
     visual_mode = str(script_data.get("visual_mode", "ai_art"))
     keywords = list(script_data.get("visual_keywords") or [script_data.get("genre", "technology")])
     language = str(cfg.get("language", "Hindi"))
+
+    agnes_budget = agnes_clip_budget(cfg, "youtube")
+    agnes_scene_indices = set(pick_agnes_scene_indices(len(scenes), agnes_budget, "youtube"))
+    agnes_cache_dir = WORK_DIR / "_agnes_cache"
+    topic_for_visual = str(script_data.get("topic") or script_data.get("title") or "")
 
     for idx, sc in enumerate(scenes):
         sc_mp3 = job_dir / f"voice_{idx}.mp3"
@@ -631,17 +645,54 @@ def produce_visuals_and_voice(
         scene_word_timings.append(timings)
 
         fb_kw = str(keywords[idx % len(keywords)])
-        m_item, src_tag = _produce_scene_visual(
-            sc=sc,
-            idx=idx,
-            visual_mode=visual_mode,
-            seed=consistent_seed,
-            fallback_kw=fb_kw,
-            job_dir=job_dir,
-            title=str(script_data.get("title", "")),
-        )
+        m_item: dict[str, str] | None = None
+        src_tag = ""
+
+        if idx in agnes_scene_indices:
+            agnes_prompt = build_agnes_prompt(
+                topic=topic_for_visual,
+                scene_visual=str(sc.get("scene_visual", "")),
+                scene_line=line_txt,
+                platform="youtube",
+            )
+            agnes_path = job_dir / f"agnes_hero_{idx}.mp4"
+            agnes_res = generate_agnes_clip(
+                prompt=agnes_prompt,
+                out_path=agnes_path,
+                cfg=cfg,
+                cache_dir=agnes_cache_dir,
+                seed=consistent_seed + idx,
+            )
+            agnes_ok = bool(agnes_res.get("ok")) and Path(str(agnes_res.get("path", ""))).exists()
+            agnes_clips.append(
+                {
+                    "scene_index": idx,
+                    "ok": agnes_ok,
+                    "cached": bool(agnes_res.get("cached")),
+                    "error": str(agnes_res.get("error", ""))[:180],
+                }
+            )
+            if agnes_ok:
+                m_item = {
+                    "type": "video",
+                    "path": str(agnes_res["path"]),
+                    "source": "agnes-video",
+                }
+                src_tag = "agnes-video"
+
+        if m_item is None:
+            m_item, src_tag = _produce_scene_visual(
+                sc=sc,
+                idx=idx,
+                visual_mode=visual_mode,
+                seed=consistent_seed,
+                fallback_kw=fb_kw,
+                job_dir=job_dir,
+                title=str(script_data.get("title", "")),
+            )
         media_items.append(m_item)
         visual_sources.add(src_tag)
+        visual_source_counts[src_tag] = visual_source_counts.get(src_tag, 0) + 1
 
     # Custom Thumbnail (1280x720 JPG) & Opening Hook Cover Overlay (1080x1920 PNG)
     thumb_prompt = str(script_data.get("thumbnail_prompt") or scenes[0].get("scene_visual") or script_data["title"])
@@ -695,5 +746,8 @@ def produce_visuals_and_voice(
         "thumb_path": str(thumb_jpg),
         "cover_overlay_path": str(cover_png),
         "visual_sources": sorted(visual_sources),
+        "visual_source_counts": visual_source_counts,
+        "agnes_clips": agnes_clips,
+        "agnes_enabled": is_agnes_available(cfg),
         "voice_sources": sorted(voice_sources),
     }

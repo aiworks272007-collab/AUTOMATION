@@ -22,12 +22,22 @@ YT_SCOPES = [
 ]
 IG_GRAPH_BASE = "https://graph.facebook.com/v21.0"
 
+# YouTube Data API category IDs for dynamic trend-inferred categories.
 CATEGORY_MAP = {
     "tech": "28",
     "science": "28",
     "education": "27",
+    "business": "27",
     "psychology": "27",
     "entertainment": "24",
+    "sports": "17",
+    "news": "25",
+    "politics": "25",
+    "world": "25",
+    "weather": "25",
+    "crime": "25",
+    "health": "26",
+    "general": "22",
     "comedy": "24",
     "mystery": "24",
 }

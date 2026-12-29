@@ -18,6 +18,9 @@ __pycache__/
 # Generated media (kept out of git repo; R2/artifacts hold videos)
 data/tmp/
 data/work/
+data/dry_run/
+ig_data/edit_plan.json
+ig_data/rendered_candidates.json
 *.mp4
 *.mp3
 !assets/music/*.mp3

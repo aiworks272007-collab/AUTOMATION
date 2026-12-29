@@ -1,39 +1,56 @@
-"""Standalone Original IG Reel Producer — trends, Gen Z English friend scripts, edge-tts voice, Pexels/Pixabay visuals."""
+"""Standalone Trend-First Original IG Reel Producer.
+
+Every Reel topic comes from fresh live trend signals (Google Trends/News India,
+YouTube Trending/Shorts, optional public signals). There is NO fixed niche,
+pillar, category allowlist, evergreen topic pool, or offline script fallback.
+
+Output contract: 8 micro-beats, 78-112 spoken words, 28-38s pacing, concrete
+distinct visuals, >=6 stock queries, critic >=8/10, and one Agnes hero clip
+(cinematic/illustrative only, with automatic fallback to stock visuals).
+"""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import html
 import json
+import math
 import os
 import re
 import struct
+import sys
 import wave
-import xml.etree.ElementTree as ET
 import zlib
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote_plus
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-import sys
-
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.ig_brain_improver import load_ig_brain  # noqa: E402
 from scripts.ig_common import (  # noqa: E402
+    CATEGORY_ACCENTS,
+    DEFAULT_ACCENT_RGB,
+    DEFAULT_BANNER_TEXT,
     DEFAULT_IG_VOICE,
-    DEFAULT_NICHES,
     EDIT_PLAN_FILE,
+    IG_CRITIC_MIN_SCORE,
+    IG_MAX_DURATION_SEC,
+    IG_MAX_WORDS,
+    IG_MICRO_BEATS,
+    IG_MIN_DURATION_SEC,
+    IG_MIN_STOCK_QUERIES,
+    IG_MIN_WORDS,
+    IG_TREND_MAX_AGE_HOURS,
     IST,
     POLICY_LOGS_FILE,
     POSTED_HISTORY_FILE,
+    SKILL_CONFIGS,
     WORK_ASSETS_DIR,
-    call_ig_llm,
     call_ig_llm_guarded,
     clean_hashtags,
     ensure_ig_dirs,
@@ -45,104 +62,31 @@ from scripts.ig_common import (  # noqa: E402
     read_json,
     write_json,
 )
+from src.agnes_provider import (  # noqa: E402
+    agnes_clip_budget,
+    build_agnes_prompt,
+    generate_agnes_clip,
+    is_agnes_available,
+    pick_agnes_scene_indices,
+)
+from src.quality_rules import validate_ig_script_quality  # noqa: E402
+from src.trend_logic import (  # noqa: E402
+    category_meta,
+    filter_live_signals,
+    infer_category,
+    select_diverse_signals,
+    synthesize_topic_from_signal,
+)
+from src.trend_sources import collect_live_trend_signals  # noqa: E402
 from src.tts_fallback import synthesize_scene_with_fallbacks  # noqa: E402
 
 WIDTH, HEIGHT = 1080, 1920
-
-EVERGREEN_TOPIC_POOL: dict[str, list[dict[str, str]]] = {
-    "ai_tech_explained": [
-        {
-            "topic": "Why tiny AI models on your phone are beating giant cloud bots",
-            "context": "On-device AI runs faster with zero server delay and keeps your private chats off external clouds.",
-        },
-        {
-            "topic": "The quiet reason your phone battery drains fast after updates",
-            "context": "Background indexing and neural photo tagging run silently for days right after major OS updates.",
-        },
-        {
-            "topic": "How voice clones fool people in 3 seconds of audio",
-            "context": "Modern speech models only need three clean seconds of voice audio to copy tone and cadence.",
-        },
-    ],
-    "gst_money_tips": [
-        {
-            "topic": "The GST invoice mistake freelancers make on their first client",
-            "context": "Charging or skipping tax registration thresholds without tracking aggregate turnover triggers penalties later.",
-        },
-        {
-            "topic": "Why keeping all savings in one bank account quietly costs you money",
-            "context": "Splitting emergency cash into sweep-in or liquid options beats standard savings interest without locking funds.",
-        },
-        {
-            "topic": "Three expenses people forget to track before tax filing season",
-            "context": "Software tools, internet bills, and workspace receipts disappear if you wait until year-end.",
-        },
-    ],
-    "wild_real_facts": [
-        {
-            "topic": "Why sharks are older than both trees and Saturn's rings",
-            "context": "Sharks evolved over 400 million years ago, long before forests or Saturn's icy ring system formed.",
-        },
-        {
-            "topic": "How a 2000-year-old bronze shipwreck turned out to be an analog computer",
-            "context": "The Antikythera mechanism used precision bronze gears to predict eclipses centuries ahead.",
-        },
-        {
-            "topic": "Why deep-ocean creatures glow neon blue in pitch darkness",
-            "context": "Bioluminescence works like underwater Morse code for hunting, warning, and hiding from predators below.",
-        },
-    ],
-    "genz_psychology": [
-        {
-            "topic": "Why waiting two seconds before replying changes an argument instantly",
-            "context": "A calm pause breaks reactive tension and makes the other person rethink what they just said.",
-        },
-        {
-            "topic": "The Zeigarnik effect: why unfinished tasks hijack your sleep",
-            "context": "Your brain keeps looping incomplete tasks until you write down the exact first step for tomorrow.",
-        },
-        {
-            "topic": "Why fake urgency makes you buy stuff you never wanted at 2 AM",
-            "context": "Countdown timers trigger scarcity panic in the brain so you skip checking whether you need it.",
-        },
-    ],
-    "trending_breakdowns": [
-        {
-            "topic": "Why short 25-second videos feel longer when the hook lands in frame one",
-            "context": "Pattern interrupts in the first second stop thumb scroll before your brain even decides to skip.",
-        },
-        {
-            "topic": "Why every app is switching to AI summaries instead of blue links",
-            "context": "Users want instant answers in plain language rather than opening ten tabs full of popups.",
-        },
-        {
-            "topic": "The real reason brands now test weird micro-trends in 48 hours",
-            "context": "Attention cycles move so fast online that small daily experiments beat slow polished campaigns.",
-        },
-    ],
-}
+TARGET_DURATION_SEC = 32.0
+_ALLOWED_EDIT_SKILLS = set(SKILL_CONFIGS.keys())
 
 
 def _clean_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
-
-
-def _niche_meta(brain: dict[str, Any], niche_key: str) -> dict[str, Any]:
-    custom = (brain.get("niche_brain") or {}).get("custom_niches") or {}
-    if niche_key in custom:
-        return custom[niche_key]
-    return DEFAULT_NICHES.get(niche_key, DEFAULT_NICHES["ai_tech_explained"])
-
-
-def _select_niche(brain: dict[str, Any], niche_arg: str) -> str:
-    req = niche_arg.strip().lower()
-    active = (brain.get("niche_brain") or {}).get("active_niches") or list(DEFAULT_NICHES.keys())
-    if req and req != "auto":
-        if has_banned_clip_reference(req):
-            raise ValueError(f"Rejected non-original niche '{niche_arg}'.")
-        return req if (req in DEFAULT_NICHES or req in active) else "ai_tech_explained"
-    chosen = str((brain.get("central_strategy_brain") or {}).get("active_niche", "")).strip()
-    return chosen if chosen in active else active[0]
 
 
 def _recent_used_topics() -> set[str]:
@@ -150,94 +94,105 @@ def _recent_used_topics() -> set[str]:
     hist = read_json(POSTED_HISTORY_FILE, {"posts": []})
     pol = read_json(POLICY_LOGS_FILE, {"logs": []})
     for row in hist.get("posts", [])[-60:] + pol.get("logs", [])[-40:]:
-        for key in ("topic", "source_id"):
+        for key in ("topic", "source_id", "trend_signal_title"):
             val = str(row.get(key, "")).strip().lower()
             if val:
                 seen.add(val)
     return seen
 
 
-def _fetch_google_news_rss(queries: list[str]) -> list[dict[str, str]]:
-    items: list[dict[str, str]] = []
-    for q in queries[:2]:
-        url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
-        try:
-            code, raw = http_request("GET", url, headers={"User-Agent": "Mozilla/5.0"}, timeout=7)
-            if code != 200:
-                continue
-            root = ET.fromstring(raw.decode("utf-8", errors="ignore"))
-            for elem in root.findall(".//item")[:6]:
-                title = _clean_text(elem.findtext("title") or "").split(" - ")[0].strip()
-                desc = _clean_text(elem.findtext("description") or "")
-                if len(title) >= 15 and not has_banned_clip_reference(title):
-                    items.append({"title": title[:110], "context": (desc or title)[:240], "source": "GoogleNewsRSS"})
-        except Exception:
-            continue
-    return items
+def _build_trend_anchor(topic_obj: dict[str, Any]) -> dict[str, str]:
+    existing = topic_obj.get("trend_anchor")
+    if isinstance(existing, dict):
+        source = str(existing.get("source") or topic_obj.get("trend_source") or "").strip()
+        signal_title = str(
+            existing.get("signal_title") or topic_obj.get("trend_signal_title") or topic_obj.get("topic") or ""
+        ).strip()
+        url = str(existing.get("url") or topic_obj.get("trend_url") or "").strip()
+        evidence = str(
+            existing.get("evidence")
+            or topic_obj.get("trend_evidence")
+            or f"{source}: {signal_title}"
+        ).strip()
+        fetched_at = str(existing.get("fetched_at") or topic_obj.get("trend_fetched_at") or "").strip()
+    else:
+        source = str(topic_obj.get("trend_source") or topic_obj.get("signal_source") or "").strip()
+        signal_title = str(topic_obj.get("trend_signal_title") or topic_obj.get("topic") or "").strip()
+        url = str(topic_obj.get("trend_url") or "").strip()
+        evidence = str(topic_obj.get("trend_evidence") or "").strip()
+        fetched_at = str(topic_obj.get("trend_fetched_at") or "").strip()
+    if not evidence and (source or signal_title):
+        evidence = f"{source}: {signal_title}" + (f" ({url})" if url else "")
+    return {
+        "source": source,
+        "signal_title": signal_title,
+        "url": url,
+        "evidence": evidence,
+        "fetched_at": fetched_at,
+    }
 
 
-def _fetch_reddit_public(subs: list[str]) -> list[dict[str, str]]:
-    items: list[dict[str, str]] = []
-    for sub in subs[:3]:
-        try:
-            code, raw = http_request(
-                "GET",
-                f"https://www.reddit.com/r/{sub}/hot.json?limit=5",
-                headers={"User-Agent": "ig-original-brain/1.0"},
-                timeout=6,
-            )
-            if code != 200:
-                continue
-            data = json.loads(raw.decode("utf-8", errors="ignore"))
-            for child in (data.get("data") or {}).get("children", []):
-                post = child.get("data") or {}
-                title = _clean_text(post.get("title", ""))
-                if len(title) >= 15 and not post.get("over_18") and not has_banned_clip_reference(title):
-                    items.append({"title": title[:110], "context": title[:220], "source": f"Reddit:{sub}"})
-        except Exception:
-            continue
-    return items
-
-
-def _gather_trend_signals(meta: dict[str, Any]) -> list[dict[str, str]]:
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        f_news = pool.submit(_fetch_google_news_rss, list(meta.get("news_queries") or ["viral tech fact"]))
-        f_red = pool.submit(_fetch_reddit_public, list(meta.get("reddit_subs") or ["todayilearned"]))
-        return f_news.result() + f_red.result()
-
-
-def _pick_topics(
-    niche_key: str,
-    meta: dict[str, Any],
-    signals: list[dict[str, str]],
-    used_topics: set[str],
+def _select_live_topics(
     max_candidates: int,
-) -> list[dict[str, str]]:
-    picked: list[dict[str, str]] = []
-    seen_local = set(used_topics)
+    used_topics: set[str] | list[str] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Fetch fresh broad live signals and build anchored topics. Never uses a static pool."""
+    raw_signals, source_counts, source_errors = collect_live_trend_signals(
+        include_youtube=True,
+        include_optional_public=True,
+    )
+    telemetry: dict[str, Any] = {
+        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "raw_signals": len(raw_signals),
+        "source_counts": dict(source_counts or {}),
+        "source_errors": dict(source_errors or {}),
+        "safe_signals": 0,
+        "selected_signals": 0,
+    }
+    if not raw_signals:
+        raise RuntimeError(
+            "No live trend signals returned by any source; static/evergreen fallback is disabled."
+        )
 
-    for sig in signals:
-        if len(picked) >= max_candidates:
-            break
-        t_low = sig["title"].lower()
-        if t_low not in seen_local:
-            seen_local.add(t_low)
-            picked.append({"topic": sig["title"], "context": sig["context"], "signal_source": sig["source"]})
+    avoid = list(used_topics or [])
+    filtered = filter_live_signals(
+        raw_signals,
+        avoid_topics=avoid,
+        per_source_limit=max(8, max_candidates * 4),
+    )
+    if not filtered:
+        # Live signals existed, but recent-topic dedupe emptied the list. Keep safety
+        # and concrete-anchor filtering; never fabricate a fallback topic.
+        filtered = filter_live_signals(raw_signals, avoid_topics=[], per_source_limit=max(8, max_candidates * 4))
 
-    pool = EVERGREEN_TOPIC_POOL.get(niche_key, EVERGREEN_TOPIC_POOL["ai_tech_explained"])
-    day_shift = datetime.now(IST).timetuple().tm_yday % len(pool)
-    rotated = pool[day_shift:] + pool[:day_shift]
-    for item in rotated:
-        if len(picked) >= max_candidates:
-            break
-        if item["topic"].lower() not in seen_local:
-            seen_local.add(item["topic"].lower())
-            picked.append({"topic": item["topic"], "context": item["context"], "signal_source": "evergreen-niche-pool"})
+    with_url = [s for s in filtered if str(s.get("url", "")).strip()]
+    if with_url:
+        filtered = with_url
+    telemetry["safe_signals"] = len(filtered)
+    if not filtered:
+        raise RuntimeError(
+            "Live trend sources returned no safe, concrete, URL-backed signals; static fallback is disabled."
+        )
 
-    while len(picked) < max_candidates:
-        item = rotated[len(picked) % len(rotated)]
-        picked.append({"topic": item["topic"], "context": item["context"], "signal_source": "evergreen-niche-pool"})
-    return picked[:max_candidates]
+    picked = select_diverse_signals(filtered, max(1, max_candidates + 3))
+    telemetry["selected_signals"] = len(picked)
+    topics: list[dict[str, Any]] = []
+    for idx, sig in enumerate(picked):
+        topic_obj = synthesize_topic_from_signal(sig, index=idx)
+        anchor = _build_trend_anchor(topic_obj)
+        topic_obj.update(
+            {
+                "trend_anchor": anchor,
+                "signal_source": anchor["source"],
+                "trend_source": anchor["source"],
+                "trend_signal_title": anchor["signal_title"],
+                "trend_url": anchor["url"],
+                "trend_evidence": anchor["evidence"],
+                "trend_fetched_at": anchor["fetched_at"],
+            }
+        )
+        topics.append(topic_obj)
+    return topics, telemetry
 
 
 def _trim_whole_words(text: str, max_chars: int = 44) -> str:
@@ -248,83 +203,110 @@ def _trim_whole_words(text: str, max_chars: int = 44) -> str:
     return trimmed or clean[:max_chars]
 
 
-def _build_offline_genz_script(
-    topic_obj: dict[str, str],
-    niche_key: str,
-    meta: dict[str, Any],
-    cand_idx: int,
-    top_hashtags: list[str],
+def _with_anchor(payload: dict[str, Any], topic_obj: dict[str, Any], anchor: dict[str, str]) -> dict[str, Any]:
+    out = dict(payload)
+    out["topic"] = str(topic_obj.get("topic", ""))
+    out["trend_evidence"] = anchor.get("evidence", "")
+    out["trend_anchor"] = anchor
+    return out
+
+
+def _sanitize_script_payload(
+    payload: dict[str, Any],
+    topic_obj: dict[str, Any],
+    anchor: dict[str, str],
+    fallback_hashtags: list[str],
 ) -> dict[str, Any]:
-    topic = topic_obj["topic"]
-    ctx = topic_obj["context"]
-    short_topic = _trim_whole_words(topic, 72)
-    openers = [
-        (f"Okay wait, hear me out on {short_topic}—this actually blew my mind.", "WAIT HEAR ME OUT ON THIS"),
-        (f"Bro stop scrolling for 20 seconds, nobody talks about {short_topic}.", "NOBODY TALKS ABOUT THIS"),
-        (f"Lowkey, once you hear the truth behind {short_topic}, you cannot unsee it.", "YOU CANNOT UNSEE THIS"),
-    ]
-    hook, hook_banner = openers[cand_idx % len(openers)]
-    scenes = [
-        {
-            "line": hook,
-            "visual_query": f"{meta['display_name']} neon aesthetic",
-            "caption": "WAIT HEAR ME OUT",
-        },
-        {
-            "line": f"So here is the real tea: {ctx[:135]}",
-            "visual_query": f"{_trim_whole_words(topic, 32)} close up",
-            "caption": "HERE IS THE TEA",
-        },
-        {
-            "line": "Most people scroll right past that part, and that is literally why they get caught off guard later.",
-            "visual_query": "person thinking smartphone night",
-            "caption": "MOST PEOPLE MISS THIS",
-        },
-        {
-            "line": "Save this so you remember it next time, and send it to that one friend who always asks.",
-            "visual_query": "friends laughing city lights",
-            "caption": "SEND TO A FRIEND",
-        },
-    ]
-    tags = clean_hashtags(top_hashtags[:3], meta.get("default_hashtags"))
-    spoken = " ".join(s["line"] for s in scenes)
+    raw_scenes = payload.get("scenes") if isinstance(payload.get("scenes"), list) else []
+    scenes: list[dict[str, str]] = []
+    for sc in raw_scenes:
+        if not isinstance(sc, dict):
+            continue
+        line = re.sub(r"\s+", " ", str(sc.get("line", ""))).strip()
+        scene_visual = re.sub(r"\s+", " ", str(sc.get("scene_visual") or sc.get("visual") or "")).strip()
+        visual_query = re.sub(r"\s+", " ", str(sc.get("visual_query") or sc.get("stock_query") or "")).strip()
+        caption = re.sub(r"\s+", " ", str(sc.get("caption", ""))).strip().upper()
+        scenes.append(
+            {
+                "line": line,
+                "scene_visual": scene_visual,
+                "visual_query": visual_query,
+                "stock_query": visual_query,
+                "caption": caption,
+            }
+        )
+    hook_caption = _trim_whole_words(
+        re.sub(r"\s+", " ", str(payload.get("hook_caption") or payload.get("hook") or "")).strip(),
+        44,
+    )
+    post_caption = str(payload.get("post_caption") or payload.get("caption") or "").strip()
+    if len(post_caption) > 2100:
+        post_caption = post_caption[:2100].rsplit(" ", 1)[0].strip()
+    hashtags = clean_hashtags(list(payload.get("hashtags") or []), fallback_hashtags)
+    spoken = " ".join(str(sc.get("line", "")).strip() for sc in scenes if str(sc.get("line", "")).strip())
     return {
-        "hook_caption": hook_banner,
-        "caption": f"{hook}\n\n{ctx[:160]}\n\nSave & share with your friend 👀",
-        "hashtags": tags,
+        "hook_caption": hook_caption,
+        "post_caption": post_caption,
+        "caption": post_caption,
+        "hashtags": hashtags,
         "scenes": scenes,
         "spoken_script": spoken,
-        "provider": "genz-offline-fallback",
+        "topic": str(topic_obj.get("topic", "")),
+        "trend_evidence": anchor.get("evidence", ""),
+        "trend_anchor": anchor,
+        "is_fallback": False,
     }
 
 
-def _write_genz_script(
-    topic_obj: dict[str, str],
-    niche_key: str,
-    meta: dict[str, Any],
+def _write_and_critique_genz_script(
+    topic_obj: dict[str, Any],
     brain: dict[str, Any],
-    cand_idx: int,
+    idx: int,
 ) -> dict[str, Any]:
+    """Write an 8-beat trend-grounded script, then pass a real >=8/10 critic gate."""
     cs = brain.get("central_strategy_brain", {})
     tb = brain.get("trend_brain", {})
     top_tags = (brain.get("hashtag_brain") or {}).get("top_hashtags") or []
-    target_dur = int(cs.get("active_duration_target_sec", 26) or 26)
+    try:
+        target_dur = int(cs.get("active_duration_target_sec", TARGET_DURATION_SEC) or TARGET_DURATION_SEC)
+    except (TypeError, ValueError):
+        target_dur = int(TARGET_DURATION_SEC)
+    target_dur = max(int(IG_MIN_DURATION_SEC), min(int(IG_MAX_DURATION_SEC), target_dur))
+
+    anchor = _build_trend_anchor(topic_obj)
+    category = str(topic_obj.get("category") or "").strip() or infer_category(
+        f"{topic_obj.get('topic', '')} {topic_obj.get('fact_context', '')}"
+    )
+    meta = category_meta(category)
+    fallback_hashtags = [f"#{re.sub(r'[^A-Za-z0-9]', '', meta['genre'])}", "#TrendingNow", "#Reels"]
 
     sys_prompt = (
-        "You write viral Instagram Reels scripts in casual, natural English with a Gen Z best-friend vibe. "
-        "Talk like a sharp friend spilling wild, actually useful info—never stiff, never news-anchor robotic. "
+        "You write viral original Instagram Reels scripts in casual, natural English with a sharp "
+        "Gen Z best-friend vibe. Talk like a friend spilling something wild and genuinely useful — "
+        "never stiff, never a news anchor, never clickbait. "
         "STRICT ORIGINAL RULE: 100% original script only; never mention or clip external YouTubers/streamers. "
-        "Write 4 punchy scenes totaling 58-82 spoken words so the Reel runs ~22-30 seconds. "
-        "Return strict JSON: {\"hook_caption\": str (<=44 chars), \"caption\": str (IG post caption with friend CTA), "
-        "\"hashtags\": [5 to 8 strings starting with #], "
-        "\"scenes\": [{\"line\": str, \"visual_query\": str (2-4 stock search words), \"caption\": str (2-4 uppercase words)}]}."
+        f"Use ONLY facts from the live trend context; never invent statistics, quotes, dates, medical cures, "
+        f"or financial guarantees. Write EXACTLY {IG_MICRO_BEATS} fast micro-beats totaling "
+        f"{IG_MIN_WORDS}-{IG_MAX_WORDS} spoken words so the Reel lands at 28-38 seconds. "
+        "Every scene needs: line (3-22 spoken words), scene_visual (12+ chars concrete cinematic visual prompt, "
+        "no text/watermarks), visual_query (2-4 literal English stock search words, <=42 chars), "
+        "caption (1-6 punchy uppercase words). Use at least 6 distinct concrete visuals and 6 concrete stock queries. "
+        "Open in <1.5s with a 3-8 word scroll-stopping hook; close with a loopable friend-style share/save line. "
+        "Return strict JSON only: {\"hook_caption\": str (8-44 chars, 3-8 words), "
+        "\"post_caption\": str (IG caption with context + friend CTA, not equal to hook), "
+        "\"hashtags\": [5-8 strings starting with #, topic-specific], "
+        "\"scenes\": [8 objects: {\"line\": str, \"scene_visual\": str, \"visual_query\": str, \"caption\": str}]}."
     )
     user_prompt = json.dumps(
         {
-            "niche": niche_key,
-            "niche_angle": meta.get("angle", ""),
-            "topic": topic_obj["topic"],
-            "context": topic_obj["context"],
+            "live_topic": topic_obj.get("topic", ""),
+            "live_fact_context": topic_obj.get("fact_context", ""),
+            "live_trend_source": anchor.get("source", ""),
+            "live_signal_title": anchor.get("signal_title", ""),
+            "live_trend_evidence": anchor.get("evidence", ""),
+            "live_trend_fetched_at": anchor.get("fetched_at", ""),
+            "category": category,
+            "genre": meta["genre"],
             "target_duration_sec": target_dur,
             "brain_hypothesis": cs.get("active_hypothesis", ""),
             "hook_rules": tb.get("hook_rules", []),
@@ -334,61 +316,169 @@ def _write_genz_script(
         ensure_ascii=False,
     )
 
-    def _ig_script_guardrail(cand: dict[str, Any]) -> tuple[bool, str]:
-        sc_list = cand.get("scenes")
-        if not isinstance(sc_list, list) or len(sc_list) < 3:
-            return False, "Need at least 3 scene objects in 'scenes'."
-        if not all(isinstance(s, dict) and str(s.get("line", "")).strip() for s in sc_list):
-            return False, "Every scene needs non-empty spoken 'line'."
-        spoken_chk = " ".join(str(s["line"]) for s in sc_list)
-        banned = has_banned_clip_reference(spoken_chk)
+    def _script_guardrail(cand: dict[str, Any]) -> tuple[bool, str]:
+        check_payload = _with_anchor(cand, topic_obj, anchor)
+        reasons = validate_ig_script_quality(
+            check_payload,
+            max_age_hours=IG_TREND_MAX_AGE_HOURS,
+            critic_min=IG_CRITIC_MIN_SCORE,
+            require_critic=False,
+        )
+        blob = " ".join(
+            [
+                str(cand.get("hook_caption", "")),
+                str(cand.get("post_caption", "") or cand.get("caption", "")),
+                " ".join(
+                    str(sc.get("line", ""))
+                    for sc in (cand.get("scenes") or [])
+                    if isinstance(sc, dict)
+                ),
+            ]
+        )
+        banned = has_banned_clip_reference(blob)
         if banned:
-            return False, f"Original-content violation: remove '{banned}' reference."
+            reasons.append(f"Original-content violation: remove '{banned}' reference.")
+        if reasons:
+            return False, " ".join(reasons[:4])
         return True, "OK"
 
-    parsed, provider = call_ig_llm_guarded(
-        role="Gen Z Original IG Reels Scriptwriter",
-        goal="Write natural 100% original Gen Z English scripts optimized for Reel saves and shares.",
+    draft, writer_provider = call_ig_llm_guarded(
+        role="Gen Z Trend-First Original IG Reels Scriptwriter",
+        goal="Write natural 100% original Gen Z English scripts grounded in the live trend for saves and shares.",
         sys_prompt=sys_prompt,
         user_prompt=user_prompt,
-        guardrail_fn=_ig_script_guardrail,
+        guardrail_fn=_script_guardrail,
         max_retries=1,
         temperature=0.65,
-        max_tokens=1000,
+        max_tokens=2000,
     )
-    scenes = parsed.get("scenes") if isinstance(parsed, dict) else None
-    valid = (
-        isinstance(parsed, dict)
-        and isinstance(scenes, list)
-        and len(scenes) >= 3
-        and all(isinstance(s, dict) and str(s.get("line", "")).strip() for s in scenes)
+    if not isinstance(draft, dict):
+        raise RuntimeError("IG scriptwriter failed strict guardrails; evergreen fallback is disabled.")
+
+    critic_sys = (
+        "You are a ruthless Instagram Reels Retention & Accuracy Critic. Review the draft script in the user payload. "
+        "Score 0-10 (integer or half-point) on: hook_strength, trend_accuracy (every claim must match the live "
+        "fact_context), gen_z_naturalness, visual_clarity, twist_payoff, pacing_28_38s. overall_score is the score "
+        "of the final script you return. "
+        f"If overall_score < {IG_CRITIC_MIN_SCORE} OR any line feels robotic/generic/preachy/unsupported, rewrite and "
+        "return a complete upgraded 8-scene script inside 'revised_script' using the same schema (8 scenes, "
+        f"{IG_MIN_WORDS}-{IG_MAX_WORDS} spoken words, 3-8 word hook, concrete distinct visuals, 6+ stock queries, "
+        "fresh caption not equal to hook), and set overall_score to your honest score for that revised script. "
+        "Never invent facts, numbers, quotes, or guarantees. Return ONLY valid JSON: "
+        "{\"overall_score\": number 0-10, \"critique\": str, \"approved\": bool, \"revised_script\": dict | null}."
     )
-    if not valid:
-        return _build_offline_genz_script(topic_obj, niche_key, meta, cand_idx, top_tags)
+    critic_user = json.dumps(
+        {
+            "live_topic": topic_obj.get("topic", ""),
+            "live_fact_context": topic_obj.get("fact_context", ""),
+            "live_signal_title": anchor.get("signal_title", ""),
+            "live_trend_evidence": anchor.get("evidence", ""),
+            "gate": f"overall_score must be {IG_CRITIC_MIN_SCORE}+ to pass",
+            "draft_script": draft,
+        },
+        ensure_ascii=False,
+    )
 
-    cleaned_scenes = []
-    for sc in scenes[:5]:
-        line = re.sub(r"\s+", " ", str(sc["line"])).strip()
-        vq = re.sub(r"\s+", " ", str(sc.get("visual_query") or meta["display_name"])).strip()[:42]
-        cap = re.sub(r"\s+", " ", str(sc.get("caption") or "WATCH THIS")).strip().upper()[:28]
-        cleaned_scenes.append({"line": line, "visual_query": vq, "caption": cap})
+    def _critic_guardrail(data: dict[str, Any]) -> tuple[bool, str]:
+        try:
+            score = float(data.get("overall_score"))
+        except (TypeError, ValueError):
+            return False, "overall_score must be a number from 0 to 10."
+        if not (0.0 <= score <= 10.0):
+            return False, "overall_score must be between 0 and 10."
+        return True, "OK"
 
-    spoken = " ".join(s["line"] for s in cleaned_scenes)
-    if has_banned_clip_reference(spoken):
-        return _build_offline_genz_script(topic_obj, niche_key, meta, cand_idx, top_tags)
+    critique, critic_provider = call_ig_llm_guarded(
+        role="IG Reels Retention Critic & Fact/Punch-Up Editor",
+        goal="Score the draft honestly and rewrite weak scripts so only >=8/10 Reels pass.",
+        sys_prompt=critic_sys,
+        user_prompt=critic_user,
+        guardrail_fn=_critic_guardrail,
+        max_retries=1,
+        temperature=0.25,
+        max_tokens=2200,
+    )
+    if not isinstance(critique, dict):
+        raise RuntimeError("IG retention critic unavailable; refusing to publish an unverified score.")
 
-    tags = clean_hashtags(list(parsed.get("hashtags") or []), list(meta.get("default_hashtags") or []) + top_tags[:3])
-    return {
-        "hook_caption": _trim_whole_words(str(parsed.get("hook_caption") or cleaned_scenes[0]["caption"]), 44),
-        "caption": str(parsed.get("caption") or f"{cleaned_scenes[0]['line']} 👀").strip()[:1600],
-        "hashtags": tags,
-        "scenes": cleaned_scenes,
-        "spoken_script": spoken,
-        "provider": provider,
-    }
+    revised = critique.get("revised_script")
+    final_payload: dict[str, Any] = draft
+    if isinstance(revised, dict):
+        revised_reasons = validate_ig_script_quality(
+            _with_anchor(revised, topic_obj, anchor),
+            max_age_hours=IG_TREND_MAX_AGE_HOURS,
+            critic_min=IG_CRITIC_MIN_SCORE,
+            require_critic=False,
+        )
+        revised_blob = " ".join(
+            [
+                str(revised.get("hook_caption", "")),
+                str(revised.get("post_caption", "") or revised.get("caption", "")),
+                " ".join(
+                    str(sc.get("line", ""))
+                    for sc in (revised.get("scenes") or [])
+                    if isinstance(sc, dict)
+                ),
+            ]
+        )
+        banned = has_banned_clip_reference(revised_blob)
+        if banned:
+            revised_reasons.append(f"Original-content violation: remove '{banned}' reference.")
+        if revised_reasons:
+            raise RuntimeError(
+                "IG critic revision failed strict validation: " + "; ".join(revised_reasons[:3])
+            )
+        final_payload = revised
+
+    try:
+        raw_critic_score = float(critique.get("overall_score", 0))
+    except (TypeError, ValueError):
+        raw_critic_score = 0.0
+    if not math.isfinite(raw_critic_score):
+        raw_critic_score = 0.0
+    raw_critic_score = max(0.0, min(10.0, raw_critic_score))
+    # Gate on the honest raw score before storing; never round a sub-8 score upward.
+    if raw_critic_score < IG_CRITIC_MIN_SCORE:
+        raise RuntimeError(
+            f"IG critic score {raw_critic_score:g}/10 is below required gate {IG_CRITIC_MIN_SCORE}/10; script rejected."
+        )
+    critic_score = round(raw_critic_score, 1)
+    critic_critique = re.sub(r"\s+", " ", str(critique.get("critique", ""))).strip()[:240]
+
+    final_script = _sanitize_script_payload(final_payload, topic_obj, anchor, fallback_hashtags)
+    final_script.update(
+        {
+            "provider": f"{writer_provider}+{critic_provider}",
+            "critic_score": critic_score,
+            "critic_critique": critic_critique,
+            "category": category,
+            "genre": meta["genre"],
+            "category_key": meta["category_key"],
+            "target_length_sec": target_dur,
+        }
+    )
+    final_blob = " ".join(
+        [
+            str(final_script.get("hook_caption", "")),
+            str(final_script.get("post_caption", "")),
+            str(final_script.get("spoken_script", "")),
+        ]
+    )
+    banned = has_banned_clip_reference(final_blob)
+    final_reasons = validate_ig_script_quality(
+        final_script,
+        max_age_hours=IG_TREND_MAX_AGE_HOURS,
+        critic_min=IG_CRITIC_MIN_SCORE,
+        require_critic=True,
+    )
+    if banned:
+        final_reasons.append(f"Original-content violation: remove '{banned}' reference.")
+    if final_reasons:
+        raise RuntimeError("Final IG script failed strict validation: " + "; ".join(final_reasons[:3]))
+    return final_script
 
 
-def _write_silent_wav(out_wav: Path, duration_sec: float = 5.5) -> None:
+def _write_silent_wav(out_wav: Path, duration_sec: float = 4.0) -> None:
     sr = 22050
     frames = int(sr * max(2.0, duration_sec))
     with wave.open(str(out_wav), "wb") as wf:
@@ -405,7 +495,7 @@ def _synthesize_scene_voice(text: str, out_base: Path, voice: str, allow_silent_
         import edge_tts  # type: ignore
 
         async def _save() -> None:
-            await edge_tts.Communicate(text=text, voice=candidate_voice, rate="+6%", pitch="-1Hz").save(str(out_mp3))
+            await edge_tts.Communicate(text=text, voice=candidate_voice, rate="+12%", pitch="-1Hz").save(str(out_mp3))
 
         asyncio.run(asyncio.wait_for(_save(), timeout=15.0))
         return None
@@ -434,7 +524,7 @@ def _synthesize_scene_voice(text: str, out_base: Path, voice: str, allow_silent_
             ) from exc
 
     out_wav = out_base.with_suffix(".wav")
-    est_sec = max(4.8, min(9.5, len(text.split()) / 2.4))
+    est_sec = max(3.2, min(6.5, len(text.split()) / 2.9))
     _write_silent_wav(out_wav, est_sec)
     return out_wav, "silent_test"
 
@@ -566,7 +656,7 @@ def _write_gradient_png(out_png: Path, idx: int) -> None:
     except Exception:
         pass
 
-    # Pure-stdlib PNG writer (540x960 scaled by renderer) for minimal test environments without Pillow
+    # Pure-stdlib PNG writer for minimal test environments without Pillow.
     w, h = 540, 960
     rows = bytearray()
     for y in range(h):
@@ -599,8 +689,51 @@ def _fetch_scene_visual(query: str, scene_dir: Path, idx: int) -> dict[str, str]
     return {"type": "image", "path": str(frame_png.relative_to(ROOT_DIR)).replace("\\", "/"), "source": "gradient-fallback"}
 
 
+def _agnes_cfg() -> dict[str, Any]:
+    use = os.getenv("USE_AGNES", "1").strip().lower() not in {"0", "false", "no", "off"}
+    return {"use_agnes": use, "agnes_clips_per_reel": 1}
+
+
+def _try_agnes_hero(
+    scene: dict[str, Any],
+    topic_obj: dict[str, Any],
+    work_dir: Path,
+    scene_idx: int,
+    agnes_cfg: dict[str, Any],
+) -> tuple[dict[str, str] | None, dict[str, Any]]:
+    prompt = build_agnes_prompt(
+        topic=str(topic_obj.get("topic", "")),
+        scene_visual=str(scene.get("scene_visual", "")),
+        scene_line=str(scene.get("line", "")),
+        platform="instagram",
+    )
+    out_path = work_dir / f"agnes_hero_{scene_idx}.mp4"
+    res = generate_agnes_clip(
+        prompt=prompt,
+        out_path=out_path,
+        cfg=agnes_cfg,
+        cache_dir=WORK_ASSETS_DIR / "_agnes_cache",
+    )
+    ok_path = Path(str(res.get("path", ""))) if res.get("ok") else None
+    ok = bool(res.get("ok") and ok_path and ok_path.exists() and ok_path.stat().st_size > 20_000)
+    clip_record = {
+        "scene_index": scene_idx,
+        "ok": ok,
+        "cached": bool(res.get("cached")),
+        "source": "agnes-video",
+        "model": str(res.get("model", "")),
+        "error": "" if ok else str(res.get("error", "clip missing/too small"))[:180],
+    }
+    if not ok or ok_path is None:
+        return None, clip_record
+    try:
+        rel = str(ok_path.relative_to(ROOT_DIR)).replace("\\", "/")
+    except ValueError:
+        rel = str(ok_path)
+    return {"type": "video", "path": rel, "source": "agnes-video"}, clip_record
+
+
 def build_original_edit_plan(
-    niche_arg: str = "auto",
     max_candidates: int = 2,
     allow_silent_fallback: bool = False,
 ) -> dict[str, Any]:
@@ -608,125 +741,233 @@ def build_original_edit_plan(
     brain = load_ig_brain()
     cs = brain.get("central_strategy_brain", {})
 
-    primary_niche = _select_niche(brain, niche_arg)
     active_skill = str(cs.get("active_editing_skill", "kinetic_broll_pulse"))
+    if active_skill not in _ALLOWED_EDIT_SKILLS:
+        active_skill = "kinetic_broll_pulse"
     voice_name = os.getenv("IG_VOICE", "").strip() or str(cs.get("voice_name") or DEFAULT_IG_VOICE)
 
-    active_list = (brain.get("niche_brain") or {}).get("active_niches") or [primary_niche]
+    max_candidates = max(1, int(max_candidates))
     used_topics = _recent_used_topics()
+    live_topics, telemetry = _select_live_topics(max_candidates=max_candidates, used_topics=used_topics)
+    if not live_topics:
+        raise RuntimeError("No safe live trend topics available; static fallback is disabled.")
 
+    agnes_cfg = _agnes_cfg()
+    agnes_budget = agnes_clip_budget(agnes_cfg, "instagram")
+    agnes_enabled = is_agnes_available(agnes_cfg)
     candidates: list[dict[str, Any]] = []
     candidate_failures: list[dict[str, Any]] = []
     ts_tag = datetime.now(IST).strftime("%Y%m%d_%H%M%S")
 
-    for idx in range(max_candidates):
+    attempt_topics = live_topics[: max_candidates + 3]
+    for attempt_idx, topic_obj in enumerate(attempt_topics):
+        if len(candidates) >= max_candidates:
+            break
         try:
-            niche_key = primary_niche if idx == 0 or niche_arg != "auto" else active_list[(active_list.index(primary_niche) + idx) % len(active_list)] if primary_niche in active_list else primary_niche
-            meta = _niche_meta(brain, niche_key)
-            signals = _gather_trend_signals(meta)
-            topic_obj = _pick_topics(niche_key, meta, signals, used_topics, 1)[0]
-            used_topics.add(topic_obj["topic"].lower())
+            anchor = _build_trend_anchor(topic_obj)
+            category = str(topic_obj.get("category") or "").strip() or infer_category(
+                f"{topic_obj.get('topic', '')} {topic_obj.get('fact_context', '')}"
+            )
+            meta = category_meta(category)
 
-            script = _write_genz_script(topic_obj, niche_key, meta, brain, idx)
-            clip_id = f"ig_{niche_key}_{ts_tag}_c{idx + 1}"
+            script = _write_and_critique_genz_script(topic_obj, brain, attempt_idx)
+            target_total = float(script.get("target_length_sec") or TARGET_DURATION_SEC)
+            target_total = max(IG_MIN_DURATION_SEC, min(IG_MAX_DURATION_SEC, target_total))
+            scenes = list(script.get("scenes") or [])
+            if len(scenes) != IG_MICRO_BEATS:
+                raise RuntimeError(f"Expected {IG_MICRO_BEATS} script beats; got {len(scenes)}.")
+
+            clip_ordinal = len(candidates) + 1
+            clip_id = f"ig_{category}_{ts_tag}_c{clip_ordinal}"
             work_dir = WORK_ASSETS_DIR / clip_id
             work_dir.mkdir(parents=True, exist_ok=True)
 
+            # 1) Synthesize all voice beats first so total runtime can be paced into 28-38s.
+            audio_meta: list[dict[str, Any]] = []
+            audio_modes: set[str] = set()
+            for s_idx, sc in enumerate(scenes):
+                audio_path, audio_src = _synthesize_scene_voice(
+                    str(sc["line"]),
+                    work_dir / f"voice_{s_idx}",
+                    voice_name,
+                    allow_silent_fallback,
+                )
+                audio_modes.add(audio_src)
+                sc_dur = float(probe_media_duration(audio_path, default=4.0))
+                audio_meta.append({"path": audio_path, "source": audio_src, "duration": sc_dur})
+
+            raw_total = sum(float(item["duration"]) for item in audio_meta)
+            n_scenes = len(audio_meta)
+            if raw_total <= 0:
+                raise RuntimeError("Voice synthesis produced zero-duration scene audio.")
+            if raw_total + 0.08 * n_scenes > IG_MAX_DURATION_SEC:
+                raise RuntimeError(
+                    f"Voice track is {raw_total:.1f}s before padding; too long for the strict 28-38s Reel window."
+                )
+            pad = max(0.08, min(0.95, (target_total - raw_total) / n_scenes))
+            if raw_total + pad * n_scenes < IG_MIN_DURATION_SEC + 0.05:
+                pad = max(pad, min(1.20, (IG_MIN_DURATION_SEC + 0.6 - raw_total) / n_scenes))
+            planned_total = raw_total + pad * n_scenes
+            if planned_total < IG_MIN_DURATION_SEC or planned_total > IG_MAX_DURATION_SEC:
+                raise RuntimeError(
+                    f"Planned Reel duration {planned_total:.1f}s is outside the strict 28-38s range."
+                )
+
+            # 2) Fetch visuals per beat; hero beat gets the single Agnes clip with automatic fallback.
+            hero_scene_indices = set(pick_agnes_scene_indices(len(scenes), agnes_budget, "instagram"))
             scene_entries: list[dict[str, Any]] = []
             word_captions: list[dict[str, Any]] = []
             reaction_peaks: list[float] = []
-            t_cursor = 0.0
-            audio_modes: set[str] = set()
             visual_sources: set[str] = set()
+            visual_source_counts: dict[str, int] = {}
+            agnes_clips: list[dict[str, Any]] = []
+            t_cursor = 0.0
+            pad_rounded = round(pad, 3)
 
-            for s_idx, sc in enumerate(script["scenes"]):
-                audio_path, audio_src = _synthesize_scene_voice(sc["line"], work_dir / f"voice_{s_idx}", voice_name, allow_silent_fallback)
-                audio_modes.add(audio_src)
-                sc_dur = probe_media_duration(audio_path, default=5.0)
-                pad = 0.30 if s_idx == len(script["scenes"]) - 1 else 0.12
-                slot_dur = round(sc_dur + pad, 2)
+            for s_idx, (sc, audio) in enumerate(zip(scenes, audio_meta)):
+                visual: dict[str, str] | None = None
+                if s_idx in hero_scene_indices:
+                    visual, clip_record = _try_agnes_hero(sc, topic_obj, work_dir, s_idx, agnes_cfg)
+                    agnes_clips.append(clip_record)
+                if visual is None:
+                    visual = _fetch_scene_visual(str(sc["visual_query"]), work_dir, s_idx)
+                visual_sources.add(str(visual["source"]))
+                src_key = str(visual["source"])
+                visual_source_counts[src_key] = visual_source_counts.get(src_key, 0) + 1
 
-                visual = _fetch_scene_visual(sc["visual_query"], work_dir, s_idx)
-                visual_sources.add(visual["source"])
-
-                word_captions.append({"t0": round(t_cursor, 2), "t1": round(t_cursor + slot_dur, 2), "text": sc["caption"]})
-                if s_idx > 0:
-                    reaction_peaks.append(round(t_cursor + 0.15, 2))
-                else:
-                    reaction_peaks.append(0.6)
-
+                slot_dur = round(float(audio["duration"]) + pad, 2)
+                word_captions.append(
+                    {
+                        "t0": round(t_cursor, 2),
+                        "t1": round(t_cursor + slot_dur, 2),
+                        "text": str(sc["caption"]),
+                    }
+                )
+                reaction_peaks.append(round(t_cursor + 0.15 if s_idx > 0 else 0.6, 2))
+                try:
+                    audio_rel = str(Path(audio["path"]).relative_to(ROOT_DIR)).replace("\\", "/")
+                except ValueError:
+                    audio_rel = str(audio["path"])
                 scene_entries.append(
                     {
                         "index": s_idx,
-                        "line": sc["line"],
-                        "caption": sc["caption"],
-                        "visual_query": sc["visual_query"],
-                        "audio_path": str(audio_path.relative_to(ROOT_DIR)).replace("\\", "/"),
-                        "audio_duration_sec": round(sc_dur, 2),
-                        "pad_sec": pad,
+                        "line": str(sc["line"]),
+                        "scene_visual": str(sc["scene_visual"]),
+                        "visual_query": str(sc["visual_query"]),
+                        "stock_query": str(sc["visual_query"]),
+                        "caption": str(sc["caption"]),
+                        "audio_path": audio_rel,
+                        "audio_duration_sec": round(float(audio["duration"]), 2),
+                        "pad_sec": pad_rounded,
                         "slot_duration_sec": slot_dur,
                         "media": visual,
+                        "visual_source": src_key,
                     }
                 )
                 t_cursor += slot_dur
 
+            total_dur = round(t_cursor, 2)
+            if total_dur < IG_MIN_DURATION_SEC or total_dur > IG_MAX_DURATION_SEC:
+                raise RuntimeError(f"Built Reel timeline {total_dur:.1f}s is outside the strict 28-38s window.")
+
+            category_slug = re.sub(r"[^a-z0-9]+", "_", topic_obj["topic"].lower()).strip("_")[:48]
+            signal_fingerprint = hashlib.sha256(
+                f"{anchor.get('source', '')}|{anchor.get('signal_title', '')}|{anchor.get('url', '')}".encode("utf-8")
+            ).hexdigest()[:10]
             candidates.append(
                 {
                     "clip_id": clip_id,
                     "source_type": "original_ai",
-                    "niche": niche_key,
-                    "niche_display": meta["display_name"],
+                    "category": category,
+                    "genre": meta["genre"],
+                    "category_key": meta["category_key"],
+                    # Legacy compatibility fields; these are derived dynamically from the live signal, not a fixed niche.
+                    "niche": category,
+                    "niche_display": meta["genre"],
                     "topic": topic_obj["topic"],
-                    "source_id": f"orig_{re.sub(r'[^a-z0-9]+', '_', topic_obj['topic'].lower()).strip('_')[:48]}",
-                    "signal_source": topic_obj["signal_source"],
+                    "fact_context": str(topic_obj.get("fact_context", "")),
+                    "source_id": f"orig_{category_slug}_{signal_fingerprint}",
+                    "signal_source": anchor["source"],
+                    "signal_url": anchor["url"],
+                    "trend_source": anchor["source"],
+                    "trend_signal_title": anchor["signal_title"],
+                    "trend_url": anchor["url"],
+                    "trend_evidence": anchor["evidence"],
+                    "trend_fetched_at": anchor["fetched_at"],
+                    "trend_anchor": anchor,
                     "script_provider": script["provider"],
+                    "is_fallback": False,
+                    "critic_score": script["critic_score"],
+                    "critic_critique": script.get("critic_critique", ""),
                     "audio_mode": ",".join(sorted(audio_modes)),
                     "visual_sources": sorted(visual_sources),
-                    "duration_sec": round(t_cursor, 2),
+                    "visual_source_counts": dict(visual_source_counts),
+                    "agnes_enabled": agnes_enabled,
+                    "agnes_clips": agnes_clips,
+                    "duration_sec": round(planned_total, 2),
+                    "target_duration_sec": target_total,
                     "hook_caption": script["hook_caption"],
-                    "post_caption": script["caption"],
+                    "post_caption": script["post_caption"],
+                    "caption": script["post_caption"],
                     "spoken_script": script["spoken_script"],
                     "speech_word_count": len(script["spoken_script"].split()),
                     "hashtags": script["hashtags"],
-                    "banner_text": meta["banner_text"],
-                    "accent_rgb": meta["accent_rgb"],
+                    "banner_text": DEFAULT_BANNER_TEXT,
+                    "accent_rgb": list(CATEGORY_ACCENTS.get(category, DEFAULT_ACCENT_RGB)),
                     "edit_skill": active_skill,
-                    "reaction_peaks": reaction_peaks[:6],
+                    "reaction_peaks": reaction_peaks[:8],
                     "word_captions": word_captions,
                     "scenes": scene_entries,
                 }
             )
-
         except Exception as exc:
-            msg = re.sub(r"\s+", " ", str(exc))[:240]
-            candidate_failures.append({"candidate": idx + 1, "error": f"{type(exc).__name__}: {msg}", "at": now_ist_iso()})
-            print(f"[IG-PRODUCER] Candidate {idx + 1} failed: {type(exc).__name__}: {msg}", file=sys.stderr)
+            msg = re.sub(r"\s+", " ", str(exc))[:300]
+            candidate_failures.append(
+                {
+                    "candidate": attempt_idx + 1,
+                    "topic": str(topic_obj.get("topic", ""))[:100],
+                    "error": f"{type(exc).__name__}: {msg}",
+                    "at": now_ist_iso(),
+                }
+            )
+            print(
+                f"[IG-PRODUCER] Candidate {attempt_idx + 1} failed: {type(exc).__name__}: {msg}",
+                file=sys.stderr,
+            )
             continue
 
     plan = {
         "generated_at": now_ist_iso(),
         "pipeline": "original_ig_reels",
-        "primary_niche": primary_niche,
+        "mode": "trend_first_all_topics",
         "edit_skill": active_skill,
+        "live_research": telemetry,
         "candidates": candidates,
         "candidate_failures": candidate_failures,
     }
     write_json(EDIT_PLAN_FILE, plan)
-    print(f"[IG-PRODUCER] Planned {len(candidates)} original candidate(s) (niche={primary_niche}, skill={active_skill})")
+    print(
+        f"[IG-PRODUCER] Planned {len(candidates)} trend-first candidate(s) "
+        f"(signals={telemetry.get('raw_signals', 0)}, skill={active_skill}, agnes={'on' if agnes_enabled else 'off'})"
+    )
     return plan
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Original IG Reels Producer (Gen Z English + Trends + Voice + Stock Visuals)")
-    parser.add_argument("--niche", default="auto", help="auto or specific niche key")
+    parser = argparse.ArgumentParser(description="Trend-First Original IG Reels Producer (Gen Z English + Live Trends + Agnes)")
     parser.add_argument("--max-candidates", type=int, default=2, help="Number of original Reel candidates to prepare")
     parser.add_argument("--allow-silent-fallback", action="store_true", help="Use silent WAV if edge-tts is unavailable (offline testing only)")
     args = parser.parse_args()
-    build_original_edit_plan(
-        niche_arg=args.niche,
+    plan = build_original_edit_plan(
         max_candidates=max(1, args.max_candidates),
         allow_silent_fallback=args.allow_silent_fallback,
     )
+    if not plan.get("candidates"):
+        print(
+            "[IG-PRODUCER] ERROR: no trend-grounded candidate passed strict gates; nothing will be published.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

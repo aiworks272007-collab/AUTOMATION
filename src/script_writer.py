@@ -1,8 +1,13 @@
-"""Employee 2: Script Writer — 3-step Hinglish Editorial Room (Hook Architect + Storyteller + LLM Critic)."""
+"""Employee 2: Script Writer — trend-grounded 3-step Hinglish Editorial Room.
+
+Draft (Hook Architect + Storyteller) -> ruthless Retention Critic (>=8/10 gate).
+No fixed niche, no boilerplate/offline fallback pretending to be a script.
+"""
 
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from typing import Any
@@ -17,6 +22,13 @@ from .state import (
     record_brain_decision,
     update_agent_state,
 )
+from .trend_logic import (
+    HOOK_STYLE_ROTATION,
+    category_meta,
+    infer_category,
+    parse_iso_utc,
+)
+from .quality_rules import TITLE_CLICHE_PATTERNS
 
 BANNED_CLICHES = {
     "ASLI KAHANI SHURU",
@@ -25,14 +37,19 @@ BANNED_CLICHES = {
     "EK AISI SACHAI JO 99% LOG",
     "ZYADATAR LOG SIRF UPAR",
     "APNA OPINION ZAROOR LIKHNA",
+    "WAIT DID YOU KNOW",
+    "YOU WON'T BELIEVE",
+    "KYA AAPNE SOCHA",
 }
-
-CHARACTER_POOL = [
-    ("Aarav", "3D stylized expressive Indian tech explorer with glowing holographic glasses"),
-    ("Kavi", "3D stylized sleek futuristic AI drone mascot with bright cyan eyes"),
-    ("Tara", "3D stylized bold young inventor in neon cyberpunk lab jacket"),
-    ("Veer", "3D stylized futuristic space-tech analyst in glowing dark studio"),
-]
+RISKY_CLAIM_RES = (
+    r"guaranteed\s+(?:income|profit|money|returns?)",
+    r"get\s+rich\s+quick",
+    r"100\s*%\s*cure",
+    r"cures?\s+(?:cancer|diabetes|disease)",
+    r"financial\s+advice",
+    r"(?:sure[- ]?shot|confirmed)\s+(?:ipo|stock|lottery|profit)",
+)
+ALLOWED_CATEGORY_KEYS = {"tech", "science", "education", "business", "entertainment", "news", "sports", "health", "general"}
 
 
 def _clean_caption(text: str, max_words: int = 4) -> str:
@@ -59,62 +76,137 @@ def _has_banned_cliche(script_data: dict[str, Any]) -> bool:
     return any(b in blob for b in BANNED_CLICHES)
 
 
-def _build_unique_offline_script(topic_info: dict[str, Any], language: str, video_id: str) -> dict[str, Any]:
-    """8-micro-beat dry-run fallback script (blocked from live publishing by QA)."""
-    topic = re.sub(r"\s+", " ", str(topic_info.get("topic", "AI Smart Tech Discovery"))).strip()
-    genre = str(topic_info.get("genre", "AI & Future Tech"))
-    fact = re.sub(r"\s+", " ", str(topic_info.get("fact_context", topic))).strip()
-    vis_style = str(topic_info.get("visual_style", "cinematic futuristic 9:16 scene, dramatic cyan lighting"))
-    char_idx = sum(ord(c) for c in video_id) % len(CHARACTER_POOL)
-    char_name, char_look = CHARACTER_POOL[char_idx]
-    is_hindi = "hindi" in language.lower() or "hinglish" in language.lower()
-    kw_clean = re.sub(r"[^A-Za-z0-9 ]+", " ", topic).strip()[:32] or "futuristic smartphone technology"
-
-    if is_hindi:
-        hook = f"{topic[:46]}?" if "?" not in topic[:46] else topic[:48]
-        scenes = [
-            {"speaker": "narrator", "line": hook, "scene_visual": f"{vis_style}, extreme dramatic close-up, no text", "stock_query": "smartphone neon night", "caption": _clean_caption(topic, 3), "energy": "high"},
-            {"speaker": "narrator", "line": "Pehle sabko lagta tha yeh sirf ek normal feature hai.", "scene_visual": f"{char_look}, curious look at glowing screen, no text", "stock_query": "person phone night", "caption": "NORMAL FEATURE LAGTA THA", "energy": "normal"},
-            {"speaker": "narrator", "line": "Par asli game background mein bilkul alag chal raha hai.", "scene_visual": f"glowing neural data streams inside dark microchip, macro shot, no text", "stock_query": "microchip circuit", "caption": "BACKGROUND KA GAME", "energy": "suspense"},
-            {"speaker": "narrator", "line": f"Sach yeh hai: {fact[:115]}", "scene_visual": f"{vis_style}, glowing hologram breakdown, sharp contrast, no text", "stock_query": "digital hologram tech", "caption": "DEKHO ASLI MECHANISM", "energy": "high"},
-            {"speaker": "narrator", "line": "Matlab bina aapke jaane har second data process hota hai.", "scene_visual": f"futuristic radar waves scanning smartphone in dark room, no text", "stock_query": "digital screen data", "caption": "HAR SECOND SCAN", "energy": "suspense"},
-            {"speaker": "narrator", "line": "Aur smart users isko ek chhoti setting se control kar lete hain.", "scene_visual": f"{char_look}, pressing glowing holographic shield button, no text", "stock_query": "typing laptop dark", "caption": "EK SMART SETTING", "energy": "normal"},
-            {"speaker": "narrator", "line": "Isi ek move se speed aur privacy dono double ho jaati hain.", "scene_visual": f"bright golden and cyan futuristic shield energy burst, 9:16, no text", "stock_query": "neon light abstract", "caption": "PRIVACY DOUBLE!", "energy": "high"},
-            {"speaker": "narrator", "line": "Kya aapne apne phone mein yeh check kiya hai? Batana zaroor!", "scene_visual": f"{char_look}, confident smile holding glowing phone, 9:16, no text", "stock_query": "person smiling phone", "caption": "CHECK KIYA KYA?", "energy": "normal"},
-        ]
-        thumb_hook = "ASLI TECH SACH!"
+def _build_trend_anchor(topic_info: dict[str, Any]) -> dict[str, str]:
+    existing = topic_info.get("trend_anchor")
+    if isinstance(existing, dict):
+        src = str(existing.get("source") or topic_info.get("trend_source") or "").strip()
+        title = str(existing.get("signal_title") or topic_info.get("trend_signal_title") or topic_info.get("topic") or "").strip()
+        url = str(existing.get("url") or topic_info.get("trend_url") or "").strip()
+        evidence = str(existing.get("evidence") or topic_info.get("trend_evidence") or f"{src}: {title}").strip()
+        fetched = str(existing.get("fetched_at") or topic_info.get("trend_fetched_at") or "").strip()
     else:
-        hook = f"Wait—did you know this about {topic[:36]}?"
-        scenes = [
-            {"speaker": "narrator", "line": hook, "scene_visual": f"{vis_style}, dramatic opening close-up, no text", "stock_query": "futuristic technology", "caption": _clean_caption(topic, 3), "energy": "high"},
-            {"speaker": "narrator", "line": "Most people scroll past thinking it is completely harmless.", "scene_visual": f"{char_look}, shocked expression looking at screen, no text", "stock_query": "person smartphone", "caption": "HIDDEN IN PLAIN SIGHT", "energy": "normal"},
-            {"speaker": "narrator", "line": "Yet behind the glass, something wild happens every second.", "scene_visual": "glowing neural circuit closeup, neon cyan and amber, no text", "stock_query": "circuit board glow", "caption": "EVERY SINGLE SECOND", "energy": "suspense"},
-            {"speaker": "narrator", "line": f"Here is the real twist: {fact[:120]}", "scene_visual": f"{vis_style}, vivid hologram reveal, no text", "stock_query": "hologram technology", "caption": "THE REAL TWIST", "energy": "high"},
-            {"speaker": "narrator", "line": "That single detail explains why modern AI feels almost unreal.", "scene_visual": "abstract glowing neural network pulse, 9:16, no text", "stock_query": "artificial intelligence", "caption": "ALMOST UNREAL", "energy": "suspense"},
-            {"speaker": "narrator", "line": "Once you spot the pattern, you cannot unsee it anywhere.", "scene_visual": f"{char_look}, confident discovery moment, no text", "stock_query": "person thinking tech", "caption": "SPOT THE PATTERN", "energy": "normal"},
-            {"speaker": "narrator", "line": "And flipping one habit gives you instant control back.", "scene_visual": "bright futuristic sunrise skyline with glowing digital shield, no text", "stock_query": "city skyline sunrise", "caption": "TAKE CONTROL BACK", "energy": "high"},
-            {"speaker": "narrator", "line": "Would you trust AI with this—yes or no?", "scene_visual": f"{char_look}, direct eye contact dramatic rim light, no text", "stock_query": "futuristic portrait", "caption": "YES OR NO?", "energy": "normal"},
-        ]
-        thumb_hook = "HIDDEN AI TRUTH!"
-
+        src = str(topic_info.get("trend_source") or "").strip()
+        title = str(topic_info.get("trend_signal_title") or topic_info.get("topic") or "").strip()
+        url = str(topic_info.get("trend_url") or "").strip()
+        evidence = str(topic_info.get("trend_evidence") or "").strip()
+        fetched = str(topic_info.get("trend_fetched_at") or "").strip()
+    if not evidence and (src or title):
+        evidence = f"{src}: {title}" + (f" ({url})" if url else "")
     return {
-        "genre": genre,
-        "character_name": char_name,
-        "visual_mode": str(topic_info.get("visual_mode", "ai_art")),
-        "category_key": str(topic_info.get("category_key", "tech")),
-        "title": f"{topic[:62]} #Shorts",
-        "hook": hook,
-        "thumbnail_hook": thumb_hook,
-        "thumbnail_prompt": f"{vis_style}, high-contrast stunned expression, glowing holographic tech, cinematic rim light, no text",
-        "spoken_script": " ".join(s["line"] for s in scenes),
-        "caption": f"{topic} — {genre}. {topic_info.get('hashtag_pattern', '#Shorts #AI #Tech')}",
-        "hashtags": ["#Shorts", "#AI", "#FutureTech", "#HindiTech", "#Facts"],
-        "visual_keywords": [kw_clean, "futuristic technology", "smartphone hologram"],
-        "captions_segments": [s["caption"] for s in scenes],
-        "scenes": scenes,
-        "critic_score": 5,
-        "is_fallback": True,
+        "source": src,
+        "signal_title": title,
+        "url": url,
+        "evidence": evidence,
+        "fetched_at": fetched,
     }
+
+
+def _script_word_count(script_data: dict[str, Any]) -> int:
+    scenes = script_data.get("scenes") if isinstance(script_data.get("scenes"), list) else []
+    lines = [str(sc.get("line", "")).strip() for sc in scenes if isinstance(sc, dict)]
+    spoken = " ".join(x for x in lines if x).strip()
+    if not spoken:
+        spoken = str(script_data.get("spoken_script") or "").strip()
+    return len(spoken.split())
+
+
+def _validate_script_payload(
+    script_data: Any,
+    cfg: dict[str, Any],
+    topic_info: dict[str, Any],
+    *,
+    require_trend_anchor: bool = False,
+) -> list[str]:
+    """Strict pure validation shared by writer guardrail, critic revision & final gate."""
+    reasons: list[str] = []
+    if not isinstance(script_data, dict):
+        return ["Script payload is not a JSON object."]
+
+    required = {"title", "hook", "spoken_script", "caption", "hashtags", "scenes"}
+    missing = sorted(required - set(script_data.keys()))
+    if missing:
+        reasons.append(f"Missing keys: {missing}.")
+
+    scenes = script_data.get("scenes")
+    if not isinstance(scenes, list) or len(scenes) != 8:
+        reasons.append(f"Need exactly 8 micro-beats for 28-38s pacing; found {len(scenes) if isinstance(scenes, list) else 0}.")
+        scenes = scenes if isinstance(scenes, list) else []
+
+    distinct_visuals: set[str] = set()
+    stock_queries = 0
+    for idx, sc in enumerate(scenes):
+        if not isinstance(sc, dict):
+            reasons.append(f"Scene {idx + 1} is not an object.")
+            continue
+        line = str(sc.get("line", "")).strip()
+        vis = str(sc.get("scene_visual", "")).strip()
+        cap = str(sc.get("caption", "")).strip()
+        sq = str(sc.get("stock_query", "")).strip()
+        if not line or not vis or not cap:
+            reasons.append(f"Scene {idx + 1} needs spoken line, concrete scene_visual, and caption.")
+        if len(vis) < 12:
+            reasons.append(f"Scene {idx + 1} scene_visual is too vague (need 12+ chars of concrete visual).")
+        if vis:
+            distinct_visuals.add(vis.lower())
+        if sq:
+            stock_queries += 1
+        wc = len(line.split())
+        if wc < 3 or wc > 22:
+            reasons.append(f"Scene {idx + 1} line has {wc} words; keep every beat 3-22 words.")
+    if len(distinct_visuals) < 6:
+        reasons.append("Scene visual prompts are repeated/generic; need at least 6 distinct concrete visuals.")
+    if scenes and stock_queries < 6:
+        reasons.append("Most scenes lack concrete stock/visual search queries.")
+
+    from .quality_rules import validate_script_quality
+
+    # Build a lightweight synthetic check via the shared quality rules where possible.
+    anchor = _build_trend_anchor(topic_info) if topic_info else {}
+    if require_trend_anchor and not str(anchor.get("fetched_at", "")).strip():
+        reasons.append("Trend anchor timestamp missing for this slot.")
+    if anchor.get("fetched_at") and parse_iso_utc(anchor["fetched_at"]) is None:
+        reasons.append("Trend anchor timestamp is not valid ISO UTC.")
+
+    spoken = " ".join(str(sc.get("line", "")).strip() for sc in scenes if isinstance(sc, dict)).strip()
+    if not spoken:
+        spoken = str(script_data.get("spoken_script") or "").strip()
+    words = spoken.split()
+    min_words = int(cfg.get("min_script_words", 78))
+    max_words = int(cfg.get("max_script_words", 112))
+    if len(words) < min_words or len(words) > max_words:
+        reasons.append(f"Spoken script has {len(words)} words; target is {min_words}-{max_words} words for 28-38s.")
+
+    hook = str(script_data.get("hook", "")).strip()
+    hook_words = hook.split()
+    if len(hook) < 8 or len(hook_words) < 3 or len(hook_words) > 8:
+        reasons.append("Opening hook must be punchy (8+ chars and 3-8 words).")
+
+    title = str(script_data.get("title", "")).strip()
+    if len(title) < 12 or len(title) > 75:
+        reasons.append("Title must be 12-75 characters.")
+    if "#shorts" not in title.lower():
+        reasons.append("Title must include #Shorts.")
+    for pat in TITLE_CLICHE_PATTERNS:
+        if re.search(pat, title, re.I):
+            reasons.append("Title uses a repetitive clickbait cliché template; write a fresh specific title.")
+            break
+    title_without_tag = re.sub(r"#shorts\b", "", title, flags=re.I).strip(" -—|")
+    if title_without_tag and title_without_tag.lower() == hook.lower().strip(" ?!.,"):
+        reasons.append("Title simply repeats the hook; vary the title/hook angle.")
+
+    hashtags = script_data.get("hashtags")
+    if not isinstance(hashtags, list) or len([h for h in hashtags if str(h).strip()]) < 4:
+        reasons.append("At least 4 relevant hashtags are required.")
+
+    if _has_banned_cliche(script_data):
+        reasons.append("Banned cliché/boilerplate phrase detected; write fresh conversational lines.")
+
+    blob = f"{title} {hook} {spoken} {script_data.get('caption', '')}".lower()
+    for pat in RISKY_CLAIM_RES:
+        if re.search(pat, blob):
+            reasons.append("Risky medical/financial guarantee claim detected.")
+            break
+    return reasons
 
 
 def write_video_script(
@@ -124,8 +216,10 @@ def write_video_script(
     qa_feedback: str = "",
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    genre = str(topic_info.get("genre", "AI & Future Tech"))
-    update_agent_state("script_writer", "working", f"3-step script & critic for {video_id}", f"Topic: {topic_info['topic'][:50]}")
+    topic_title = str(topic_info.get("topic", "")).strip()
+    if not topic_title or not str(topic_info.get("trend_fetched_at", "")).strip():
+        raise RuntimeError("Trend-anchored topic metadata missing; refusing to script without a fresh live trend.")
+    update_agent_state("script_writer", "working", f"3-step script & critic for {video_id}", f"Topic: {topic_title[:50]}")
 
     messages = read_board_messages("script_writer", days=7)
     playbook = read_playbook()
@@ -138,64 +232,74 @@ def write_video_script(
     avoid_patterns = central.get("avoid_patterns", [])[:4]
     board_context = "\n".join(f"- {m['sender']}: {m['text']}" for m in messages[-4:]) or "None"
 
-    # Call 1: Hook Architect + Hinglish Storyteller (generates 3 hooks + 8 fast micro-beats + thumbnail spec)
+    category = str(topic_info.get("category", "")).strip() or infer_category(
+        f"{topic_title} {topic_info.get('fact_context', '')}"
+    )
+    meta = category_meta(category)
+    genre = str(topic_info.get("genre") or meta["genre"])
+    category_key = str(topic_info.get("category_key") or meta["category_key"])
+    if category_key not in ALLOWED_CATEGORY_KEYS:
+        category_key = str(meta["category_key"])
+    hook_style = str(topic_info.get("hook_style") or HOOK_STYLE_ROTATION[len(video_id) % len(HOOK_STYLE_ROTATION)])
+    min_words = int(cfg.get("min_script_words", 78))
+    max_words = int(cfg.get("max_script_words", 112))
+    critic_min = int(cfg.get("critic_min_score", 8))
+    trend_anchor = _build_trend_anchor(topic_info)
+
     writer_agent = CrewAgent(
         agent_id="script_writer",
         role="Hook Architect & Viral Hinglish Shorts Storyteller",
-        goal="Write an addictive 28-36s, 8-micro-beat Hinglish/Hindi Short with a scroll-stopping 1.5s hook and twist payoff.",
-        backstory="Crafts crisp spoken Hindi/Hinglish Shorts that feel like a smart friend revealing an insane secret—never textbook or generic.",
+        goal="Write an addictive 28-38s, 8-micro-beat Hinglish/Hindi Short grounded in the live trend, with a scroll-stopping 3-8 word hook and a clear payoff.",
+        backstory="Crafts crisp spoken Hinglish/Hindi Shorts that feel like a smart friend explaining a live story — never textbook, generic, or clickbait.",
     )
     writer_sys = (
-        "You are an elite YouTube Shorts Hook Architect & Script Writer optimizing for retention & subscriber growth. "
-        "First brainstorm 3 hooks internally and pick the sharpest <= 8-word pattern-interrupt opener. "
-        "Write 8 FAST micro-scenes (75-100 spoken words TOTAL, ~3-4.5s per scene) following: "
-        "Scene 1: Shocking/curiosity hook (0-2s, NO greetings, NO '99% log ignore karte hain') -> "
-        "Scenes 2-3: Relatable everyday stakes -> "
-        "Scenes 4-6: Escalation & concrete proof/hack -> "
-        "Scene 7: Unexpected twist / payoff -> "
-        "Scene 8: Loopable ending + topic-specific debate question. "
-        "If Language is Hindi, write natural spoken Hinglish/Hindi (Latin Hinglish or clean everyday Hindi—never awkward translated headlines). "
-        "Return ONLY valid JSON with keys: "
-        "hook_candidates (3 strings), character_name, title (<=65 chars ending with #Shorts), hook (<=8 words), "
-        "thumbnail_hook (2-4 punchy uppercase/Hindi words for cover), thumbnail_prompt (vivid English AI image prompt, no text), "
-        "visual_mode ('ai_art' or 'stock_mix'), category_key ('tech'|'education'|'entertainment'), "
-        "spoken_script, caption, hashtags (6 relevant strings), visual_keywords (3 concrete 2-word English queries), "
+        "You are an elite YouTube Shorts Hook Architect & Script Writer optimizing for retention, accuracy and shares. "
+        "There is NO fixed niche: the provided live trend topic can belong to any safe category (sports, weather, politics, movies, "
+        "money, science, tech, culture, exams, etc.). Stay 100% faithful to the live fact_context; never invent numbers, quotes, dates, "
+        "cures, or guarantees. First brainstorm 3 hooks internally and pick the sharpest 3-8 word pattern-interrupt opener. "
+        f"Write EXACTLY 8 fast micro-beats ({min_words}-{max_words} spoken words TOTAL, natural pace ~28-38s). "
+        "Structure: Scene 1 = hook (no greetings, no '99% log ignore karte hain'); Scenes 2-3 = relatable stake/details; "
+        "Scenes 4-6 = escalation with concrete facts/practical takeaway; Scene 7 = twist/payoff; Scene 8 = loopable ending + topic-specific question. "
+        "Language: natural spoken Hinglish/Hindi (Latin Hinglish or clean everyday Hindi, never awkward translated headlines). "
+        "Every scene must have a concrete, practical/visual scene_visual (>=12 chars, no text in image) and a literal stock_query. "
+        "Titles must be fresh and specific (12-70 chars, end with #Shorts, NEVER equal the hook, no clickbait clichés). "
+        "Return ONLY valid JSON with keys: hook_candidates (3 strings), character_name, title, hook, thumbnail_hook (2-4 punchy words), "
+        "thumbnail_prompt (vivid English image prompt, no text), visual_mode ('ai_art' or 'stock_mix'), category_key "
+        "('tech'|'science'|'education'|'business'|'entertainment'|'news'|'sports'|'health'|'general'), "
+        "spoken_script, caption, hashtags (6 relevant strings), visual_keywords (3 concrete English queries), "
         "scenes (8 objects, each: speaker ['narrator'], line, scene_visual [concrete English visual prompt, no text], "
-        "stock_query [2-3 literal English nouns], caption [2-4 words], energy ['high'|'suspense'|'normal'])."
+        "stock_query [2-4 literal English nouns], caption [2-4 words], energy ['high'|'suspense'|'normal'])."
     )
     fix_note = f"\nMUST FIX FROM QA: {qa_feedback}" if qa_feedback else ""
     writer_payload = (
-        f"Language: {cfg['language']} (natural conversational Hinglish/Hindi)\n"
-        f"Focused Pillar: {genre}\n"
-        f"Topic: {topic_info['topic']}\n"
-        f"Verified Context: {topic_info.get('fact_context', '')}\n"
-        f"Visual Style: {topic_info.get('visual_style', '')}\n"
+        f"Language: {cfg.get('language', 'Hindi')} (natural conversational Hinglish/Hindi)\n"
+        f"Live Trend Category: {genre} (dynamic, not a niche restriction)\n"
+        f"Live Topic: {topic_title}\n"
+        f"Live Fact Context (only source of truth): {topic_info.get('fact_context', '')}\n"
+        f"Live Trend Source: {trend_anchor.get('source', '')}\n"
+        f"Live Signal Title: {trend_anchor.get('signal_title', '')}\n"
+        f"Trend Evidence: {trend_anchor.get('evidence', '')}\n"
+        f"Trend Fetched At: {trend_anchor.get('fetched_at', '')}\n"
+        f"Suggested Hook Style: {hook_style}\n"
+        f"Visual Style Direction: {topic_info.get('visual_style', '')}\n"
+        f"Tone: {topic_info.get('tone', '')}\n"
+        f"Suggested Category Key: {category_key}\n"
         f"Winning Hooks on Channel: {winning_hooks}\n"
-        f"Top Performing Reference Scripts: {json.dumps(best_scripts, ensure_ascii=False)[:550]}\n"
+        f"Top Performing Reference Scripts: {json.dumps(best_scripts, ensure_ascii=False)[:520]}\n"
         f"Avoid Weak Patterns: {avoid_patterns}\n"
-        f"Recent Views: {[{'title': v.get('title','')[:40], 'views': v.get('yt_views',0)} for v in perf_videos[-5:]]}\n"
-        f"Guardrails: {guardrails[:5]}\nPlaybook: {playbook[:350]}\nBoard: {board_context}{fix_note}"
+        f"Recent Views: {[{'title': v.get('title', '')[:40], 'views': v.get('yt_views', 0)} for v in perf_videos[-5:]]}\n"
+        f"Guardrails: {guardrails[:5]}\nPlaybook: {playbook[:330]}\nBoard: {board_context}{fix_note}"
     )
 
-    required = {"title", "hook", "spoken_script", "caption", "hashtags", "scenes"}
-
     def _draft_guardrail(data: dict) -> tuple[bool, str]:
-        if not required.issubset(data.keys()):
-            return False, f"Missing keys: {sorted(required - set(data.keys()))}."
-        sc_list = data.get("scenes")
-        if not isinstance(sc_list, list) or len(sc_list) < 6:
-            return False, "Must return at least 6 micro-scenes (target 8)."
-        if not all(isinstance(s, dict) and {"line", "scene_visual", "caption"}.issubset(s.keys()) for s in sc_list):
-            return False, "Each scene must include 'line', 'scene_visual', and 'caption'."
-        if len(str(data.get("hook", "")).split()) > 12:
-            return False, "Hook must stay punchy (<= 12 words)."
-        if _has_banned_cliche(data):
-            return False, "Detected banned cliché phrase; write fresh conversational lines."
+        reasons = _validate_script_payload(data, cfg, topic_info, require_trend_anchor=True)
+        if reasons:
+            return False, " ".join(reasons[:4])
         return True, "OK"
 
     writer_task = CrewTask(
-        description=f"Write an 8-scene viral micro-beat script for '{topic_info['topic']}'.",
-        expected_output="Valid JSON matching viral Shorts schema.",
+        description=f"Write an 8-scene trend-grounded micro-beat script for '{topic_title}'.",
+        expected_output="Valid JSON matching the strict 28-38s Hinglish Shorts schema.",
         agent=writer_agent,
         system_prompt=writer_sys,
         user_payload=writer_payload,
@@ -204,27 +308,43 @@ def write_video_script(
         task_role="creative",
     )
 
-    # Call 2: AI Retention Critic — scores 0-10 and returns revised_script inline if score < 8 (saves quota!)
     critic_agent = CrewAgent(
         agent_id="quality_checker",
-        role="AI Retention Critic & Punch-Up Editor",
-        goal="Score draft scripts ruthlessly (0-10) and upgrade weak hooks, robotic wording, or flat endings inline.",
-        backstory="Knows exactly why Hindi Shorts drop off at second 2 and rewrites flat lines into sharp curiosity beats.",
+        role="AI Retention Critic & Fact/Punch-Up Editor",
+        goal="Score the draft ruthlessly (0-10) on hook, trend accuracy, natural Hinglish, visual clarity, payoff & pacing; rewrite inline if weak.",
+        backstory="Knows exactly why Hinglish Shorts drop off at second 2 and rewrites flat or unsupported lines into sharp, accurate curiosity beats.",
     )
     critic_sys = (
-        "You are a ruthless YouTube Shorts Retention Critic. Review the draft script in PREVIOUS_CREW_OUTPUT. "
-        "Score 0-10 on: hook_strength, natural_hinglish, visual_clarity, twist_payoff, overall_score. "
-        "If overall_score < 8 OR if any line sounds robotic/generic/preachy, rewrite and return an upgraded full script inside 'revised_script' "
-        "(keeping all required schema keys and 8 micro-scenes). "
+        "You are a ruthless YouTube Shorts Retention & Accuracy Critic. Review the draft script in PREVIOUS_CREW_OUTPUT. "
+        f"Score 0-10 on: hook_strength, trend_accuracy (every claim must match the live fact_context), natural_hinglish, "
+        "visual_clarity, twist_payoff, pacing_28_38s. overall_score is the score of the final script you return. "
+        f"If overall_score < {critic_min} OR any line sounds robotic/generic/preachy/unsupported, rewrite and return a full upgraded "
+        "8-scene script inside 'revised_script' (same schema, 78-112 spoken words, concrete visuals, fresh title not equal to hook), "
+        "and set overall_score to your honest score for the revised script. Never invent facts, numbers, quotes or guarantees. "
         "Return ONLY valid JSON: {\"overall_score\": int, \"critique\": str, \"approved\": bool, \"revised_script\": dict | null}."
     )
+    def _critic_guardrail(d: dict) -> tuple[bool, str]:
+        if not isinstance(d, dict):
+            return False, "Critic output must be a JSON object."
+        score = d.get("overall_score")
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            return False, "overall_score must be a number from 0 to 10."
+        score_f = float(score)
+        if not math.isfinite(score_f) or score_f < 0 or score_f > 10:
+            return False, "overall_score must be between 0 and 10."
+        return True, "OK"
+
     critic_task = CrewTask(
-        description="Audit retention, Hinglish naturalness, and hook strength; polish inline if score < 8.",
+        description="Audit retention, live-trend accuracy, Hinglish naturalness and pacing; polish inline if needed.",
         expected_output="JSON with overall_score, critique, approved, and optional revised_script.",
         agent=critic_agent,
         system_prompt=critic_sys,
-        user_payload=f"Topic: {topic_info['topic']}\nLanguage: {cfg['language']}\nEnsure 8 punchy scenes and bold 2-4 word thumbnail_hook.",
-        guardrail_fn=lambda d: ("overall_score" in d, "Need integer overall_score."),
+        user_payload=(
+            f"Live Topic: {topic_title}\nLive Fact Context: {topic_info.get('fact_context', '')}\n"
+            f"Language: {cfg.get('language', 'Hindi')}\nGate: overall_score must be {critic_min}+ to pass; "
+            "ensure exactly 8 scenes and 78-112 spoken words."
+        ),
+        guardrail_fn=_critic_guardrail,
         max_retries=0,
         task_role="critic",
     )
@@ -233,69 +353,124 @@ def write_video_script(
     draft_data = crew_out[0]["output"]
     provider = crew_out[0]["provider"]
     critic_out = crew_out[1]["output"] if len(crew_out) > 1 else None
-    critic_score = 0
 
-    script_data = draft_data
-    if isinstance(critic_out, dict):
-        critic_score = int(critic_out.get("overall_score", 7) or 7)
-        revised = critic_out.get("revised_script")
-        if isinstance(revised, dict) and required.issubset(revised.keys()):
-            sc_rev = revised.get("scenes")
-            if isinstance(sc_rev, list) and len(sc_rev) >= 6 and not _has_banned_cliche(revised):
-                script_data = revised
-                provider = f"{provider}+{crew_out[1]['provider']}"
-                critic_score = max(critic_score, 8)
+    if not draft_data:
+        raise RuntimeError("LLM script generation failed guardrails; boilerplate fallback is disabled.")
+    draft_reasons = _validate_script_payload(draft_data, cfg, topic_info, require_trend_anchor=False)
+    if draft_reasons:
+        raise RuntimeError(f"Draft script failed strict validation: {'; '.join(draft_reasons[:3])}")
+
+    script_data = dict(draft_data)
+    critic_score = 0.0
+    critic_critique = ""
+    if not isinstance(critic_out, dict):
         record_brain_decision(
             "script_writer",
-            "approved" if critic_score >= 7 else "polished",
-            topic_info["topic"],
-            f"Critic score={critic_score}/10: {str(critic_out.get('critique', ''))[:100]}",
-            score=critic_score * 10,
+            "rejected",
+            topic_title,
+            "Critic pass unavailable; strict gate blocks publishing.",
+            score=0,
         )
-
-    valid_scenes = (
-        isinstance(script_data, dict)
-        and isinstance(script_data.get("scenes"), list)
-        and len(script_data["scenes"]) >= 6
-        and all(isinstance(s, dict) and {"line", "scene_visual", "caption"}.issubset(s.keys()) for s in script_data["scenes"])
+        raise RuntimeError("Critic pass unavailable; refusing to return an unverified script.")
+    try:
+        raw_score = float(critic_out.get("overall_score", 0) or 0)
+    except (TypeError, ValueError):
+        raw_score = 0.0
+    if not math.isfinite(raw_score) or raw_score < 0 or raw_score > 10:
+        raw_score = 0.0
+    critic_critique = str(critic_out.get("critique", ""))[:180]
+    revised = critic_out.get("revised_script")
+    if isinstance(revised, dict):
+        revised_reasons = _validate_script_payload(revised, cfg, topic_info, require_trend_anchor=False)
+        if revised_reasons:
+            record_brain_decision(
+                "script_writer",
+                "rejected",
+                topic_title,
+                f"Critic revised_script failed strict validation: {'; '.join(revised_reasons[:2])}",
+                score=0,
+            )
+            raise RuntimeError(
+                "Critic revised_script failed strict validation: " + "; ".join(revised_reasons[:3])
+            )
+        script_data = dict(revised)
+        provider = f"{provider}+{crew_out[1]['provider']}"
+    if raw_score < critic_min:
+        record_brain_decision(
+            "script_writer",
+            "rejected",
+            topic_title,
+            f"Critic score={raw_score:g}/10: {critic_critique[:100]}",
+            score=raw_score * 10,
+        )
+        raise RuntimeError(
+            f"Critic score {raw_score:g}/10 is below required gate {critic_min}/10; script rejected."
+        )
+    critic_score = round(raw_score, 1)
+    record_brain_decision(
+        "script_writer",
+        "approved",
+        topic_title,
+        f"Critic score={critic_score:g}/10: {critic_critique[:100]}",
+        score=critic_score * 10,
     )
-    if not script_data or not required.issubset(script_data.keys()) or not valid_scenes:
-        script_data = _build_unique_offline_script(topic_info, cfg["language"], video_id)
-        provider = "topic-template"
-    else:
-        script_data["genre"] = genre
-        script_data["is_fallback"] = False
-        script_data["critic_score"] = critic_score or 8
-        script_data.setdefault("character_name", "Aarav")
-        script_data.setdefault("visual_mode", str(topic_info.get("visual_mode", "ai_art")))
-        script_data.setdefault("category_key", str(topic_info.get("category_key", "tech")))
-        script_data.setdefault("thumbnail_hook", _clean_caption(script_data.get("hook", "TECH TRUTH"), 3))
-        script_data.setdefault(
-            "thumbnail_prompt",
-            f"{topic_info.get('visual_style', 'cinematic tech close-up')}, stunned expression, neon rim lighting, no text",
-        )
-        script_data.setdefault("visual_keywords", [topic_info["topic"][:32], "futuristic technology", "smartphone screen"])
-        for sc in script_data["scenes"]:
-            sc["caption"] = _clean_caption(sc.get("caption", ""), 4)
-            sc.setdefault("energy", "normal")
-            sc.setdefault("stock_query", "futuristic technology")
-        script_data["captions_segments"] = [s["caption"] for s in script_data["scenes"]]
-        script_data["spoken_script"] = " ".join(str(s["line"]) for s in script_data["scenes"])
-        if "#shorts" not in str(script_data.get("title", "")).lower():
-            script_data["title"] = f"{str(script_data['title'])[:62]} #Shorts"
+
+    # Local hard gates after critic (never fudge the score upward).
+    final_reasons = _validate_script_payload(script_data, cfg, topic_info, require_trend_anchor=True)
+    if final_reasons:
+        raise RuntimeError(f"Final script failed strict validation: {'; '.join(final_reasons[:3])}")
+
+    script_data["genre"] = genre
+    script_data["category"] = category
+    script_data["is_fallback"] = False
+    script_data["critic_score"] = max(0, min(10, critic_score))
+    script_data["critic_critique"] = critic_critique
+    script_data["trend_anchor"] = trend_anchor
+    script_data["topic"] = topic_title
+    script_data["fact_context"] = str(topic_info.get("fact_context", ""))[:900]
+    script_data["hook_style"] = hook_style
+    script_data["target_length_sec"] = max(28, min(36, int(topic_info.get("target_length_sec", 32) or 32)))
+    script_data["character_name"] = str(script_data.get("character_name") or "narrator")
+    script_data["visual_mode"] = str(script_data.get("visual_mode") or topic_info.get("visual_mode") or meta["visual_mode"])
+    chosen_key = str(script_data.get("category_key") or category_key).strip().lower()
+    script_data["category_key"] = chosen_key if chosen_key in ALLOWED_CATEGORY_KEYS else category_key
+    script_data["thumbnail_hook"] = str(
+        script_data.get("thumbnail_hook") or _clean_caption(script_data.get("hook", "LIVE UPDATE"), 3)
+    )
+    script_data["thumbnail_prompt"] = str(
+        script_data.get("thumbnail_prompt")
+        or f"{topic_info.get('visual_style', 'cinematic editorial scene')}, bold high-contrast composition, no text"
+    )
+    script_data["visual_keywords"] = list(
+        script_data.get("visual_keywords") or [topic_info.get("category", "trending story"), "cinematic news visual", "editorial illustration"]
+    )
+    for sc in script_data["scenes"]:
+        sc["caption"] = _clean_caption(sc.get("caption", ""), 4)
+        sc.setdefault("energy", "normal")
+        sc.setdefault("speaker", "narrator")
+    script_data["captions_segments"] = [s["caption"] for s in script_data["scenes"]]
+    script_data["spoken_script"] = " ".join(str(s["line"]) for s in script_data["scenes"])
+    if "#shorts" not in str(script_data.get("title", "")).lower():
+        base_title = str(script_data["title"]).strip()[:65].rstrip(" -—|")
+        script_data["title"] = f"{base_title} #Shorts"[:75]
+    if not any("shorts" in str(h).lower() for h in script_data.get("hashtags", [])):
+        script_data["hashtags"] = list(script_data.get("hashtags", [])) + ["#Shorts"]
 
     post_board_message(
         "script_writer",
         "visual_producer",
         "info",
-        f"Script {video_id} ({provider}, critic={script_data.get('critic_score')}/10, scenes={len(script_data['scenes'])}): '{script_data['hook'][:45]}'.",
+        f"Script {video_id} ({provider}, critic={script_data.get('critic_score')}/10, "
+        f"words={_script_word_count(script_data)}, scenes={len(script_data['scenes'])}): "
+        f"'{script_data['hook'][:45]}'.",
         video_id=video_id,
     )
     update_agent_state(
         "script_writer",
         "done",
         f"Scripted {video_id} ({provider})",
-        f"{len(script_data['scenes'])} micro-beats · Critic {script_data.get('critic_score', '-')}/10 · Hook: {script_data['hook'][:45]}",
+        f"{len(script_data['scenes'])} micro-beats · {_script_word_count(script_data)} words · "
+        f"Critic {script_data.get('critic_score', '-')}/10 · Hook: {script_data['hook'][:45]}",
         time_taken_sec=time.perf_counter() - start,
     )
     return script_data

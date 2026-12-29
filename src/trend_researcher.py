@@ -1,4 +1,8 @@
-"""Employee 1: Trend Researcher — focused India viral topic discovery + Unicode deduplication + story gate."""
+"""Employee 1: Trend Researcher — trend-first all-topic live discovery (no fixed niche/pillars/pool).
+
+Every topic MUST be anchored to a real live trend signal fetched for the current
+slot. No static/evergreen fallback is allowed to pretend to be trending.
+"""
 
 from __future__ import annotations
 
@@ -6,18 +10,11 @@ import html
 import os
 import re
 import time
-import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import quote_plus
-
-import requests
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
 
 from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
-from .niche_rules import is_niche_relevant, is_similar_topic, is_valid_focused_topic, select_focused_fallback
+from .niche_rules import is_safe_trend_signal, is_similar_topic, is_valid_trend_topic
 from .state import (
     DATA_DIR,
     SCHEDULE_FILE,
@@ -32,6 +29,17 @@ from .state import (
     update_agent_state,
     write_json,
 )
+from .trend_logic import (
+    HOOK_STYLE_ROTATION,
+    anchor_topic_to_live_signal,
+    category_meta,
+    filter_live_signals,
+    infer_category,
+    parse_iso_utc,
+    select_diverse_signals,
+    synthesize_topic_from_signal,
+)
+from .trend_sources import collect_live_trend_signals
 
 TREND_BRIEF_FILE = DATA_DIR / "trend_brief.json"
 
@@ -48,6 +56,10 @@ def _fetch_recent_yt_channel_titles() -> list[str]:
     if not (cid and cs and rt) or "your_" in rt:
         return []
     try:
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        from googleapiclient.discovery import build
+
         creds = Credentials(
             token=None,
             refresh_token=rt,
@@ -57,7 +69,7 @@ def _fetch_recent_yt_channel_titles() -> list[str]:
             scopes=["https://www.googleapis.com/auth/youtube.readonly"],
         )
         creds.refresh(Request())
-        yt = build("youtube", "v3", credentials=creds)
+        yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
         ch = yt.channels().list(part="contentDetails", mine=True).execute()
         items = ch.get("items") or []
         if not items:
@@ -65,7 +77,7 @@ def _fetch_recent_yt_channel_titles() -> list[str]:
         uploads_pl = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
         pl = yt.playlistItems().list(part="snippet", playlistId=uploads_pl, maxResults=25).execute()
         return [
-            re.sub(r"#\S+", "", str(it["snippet"].get("title", ""))).strip()
+            _clean(re.sub(r"#\S+", "", str(it["snippet"].get("title", ""))))
             for it in pl.get("items", [])
             if it.get("snippet", {}).get("title")
         ]
@@ -73,304 +85,338 @@ def _fetch_recent_yt_channel_titles() -> list[str]:
         return []
 
 
-def _recent_used_topics(brain: dict | None = None) -> list[str]:
+def _recent_used_topics(brain: dict | None = None, extra_avoid: list[str] | None = None) -> list[str]:
     perf = load_performance()
     sched = read_json(SCHEDULE_FILE, {})
     seen = [str(v.get("topic", "")) for v in perf.get("videos", [])[-40:]]
     seen += [str(v.get("title", "")) for v in perf.get("videos", [])[-25:]]
-    seen += [str(s.get("topic", "")) for s in sched.get("slots", [])]
+    seen += [str(s.get("topic", "")) for s in sched.get("slots", []) if s.get("topic")]
     seen += _fetch_recent_yt_channel_titles()
     if brain:
         seen += list(brain.get("rejected_topics") or [])
         seen += list((brain.get("central") or {}).get("avoid_patterns") or [])
+    if extra_avoid:
+        seen += [str(x) for x in extra_avoid]
     return [t for t in dict.fromkeys(seen) if t]
 
 
-def _score_monetization_fit(topic_obj: dict) -> int:
-    score = 74
-    txt = f"{topic_obj.get('topic', '')} {topic_obj.get('reason', '')} {topic_obj.get('genre', '')}".lower()
-    for kw in ("ai", "trick", "secret", "scam", "phone", "future", "kyun", "kaise", "agar", "3 ", "truth"):
-        if kw in txt:
-            score += 4
-    return min(98, score)
-
-
-def _fetch_google_trends_india() -> list[dict[str, str]]:
-    """Fetch 100% free live Google Trends India daily RSS signals."""
-    items: list[dict[str, str]] = []
+def _enrich_topic_from_signal(topic_obj: dict[str, Any], signal: dict[str, Any], index: int) -> dict[str, Any]:
+    """Fill category/visual/style metadata from the live signal while preserving LLM copy."""
+    out = dict(topic_obj)
+    category = str(out.get("category", "")).strip() or infer_category(
+        f"{out.get('topic', '')} {out.get('fact_context', '')} {signal.get('title', '')} {signal.get('context', '')}"
+    )
+    meta = category_meta(category)
+    base = synthesize_topic_from_signal(signal, index=index)
+    out["category"] = category
+    out["genre"] = str(out.get("genre") or meta["genre"])
+    out["category_key"] = str(out.get("category_key") or meta["category_key"])
+    out["visual_mode"] = str(out.get("visual_mode") or meta["visual_mode"])
+    out["visual_style"] = str(out.get("visual_style") or base["visual_style"])
+    out["tone"] = str(out.get("tone") or meta["tone"])
+    out["pacing"] = str(out.get("pacing") or "8 tight micro-beats, 28-38s total, fresh cut every 3-4s")
+    out["hashtag_pattern"] = str(out.get("hashtag_pattern") or base["hashtag_pattern"])
+    out["hook_style"] = str(out.get("hook_style") or HOOK_STYLE_ROTATION[index % len(HOOK_STYLE_ROTATION)])
     try:
-        r = requests.get(
-            "https://trends.google.com/trending/rss?geo=IN",
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=(4, 6),
-        )
-        if r.status_code != 200:
-            return items
-        root = ET.fromstring(r.text)
-        for elem in root.findall(".//item")[:10]:
-            title = _clean(elem.findtext("title") or "")
-            if title:
-                items.append({"title": title, "context": f"Trending in India today: {title}", "source": "GoogleTrendsIndia"})
-    except Exception:
-        pass
-    return items
-
-
-def _fetch_youtube_viral_patterns() -> list[dict[str, str]]:
-    """Low-quota YouTube India MostPopular check (1 quota unit instead of costly 200-unit search loops)."""
-    cid = os.getenv("YT_CLIENT_ID", "").strip()
-    cs = os.getenv("YT_CLIENT_SECRET", "").strip()
-    rt = os.getenv("YT_REFRESH_TOKEN", "").strip()
-    if not (cid and cs and rt) or "your_" in rt:
-        return []
-    out: list[dict[str, str]] = []
-    try:
-        creds = Credentials(
-            token=None,
-            refresh_token=rt,
-            token_uri="https://oauth2.googleapis.com/token",
-            client_id=cid,
-            client_secret=cs,
-            scopes=["https://www.googleapis.com/auth/youtube.readonly"],
-        )
-        creds.refresh(Request())
-        yt = build("youtube", "v3", credentials=creds)
-        resp = yt.videos().list(part="snippet,statistics", chart="mostPopular", regionCode="IN", videoCategoryId="28", maxResults=8).execute()
-        for item in resp.get("items", []):
-            sn = item.get("snippet", {})
-            st = item.get("statistics", {})
-            out.append({"title": _clean(sn.get("title", "")), "views": str(st.get("viewCount", "0")), "source": "YouTubeTechIN"})
-
-        # India trending Shorts: recent, most-viewed Hindi shorts (adds ~200 quota units per run)
-        try:
-            from datetime import datetime, timedelta, timezone
-            since = (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            for q in ("viral shorts hindi", "trending shorts india"):
-                sr = yt.search().list(
-                    part="snippet", q=q, type="video", videoDuration="short", order="viewCount",
-                    regionCode="IN", relevanceLanguage="hi", publishedAfter=since, maxResults=8,
-                ).execute()
-                ids = [i["id"]["videoId"] for i in sr.get("items", []) if i.get("id", {}).get("videoId")]
-                if not ids:
-                    continue
-                vr = yt.videos().list(part="snippet,statistics", id=",".join(ids)).execute()
-                for item in vr.get("items", []):
-                    sn = item.get("snippet", {})
-                    st = item.get("statistics", {})
-                    out.append({"title": _clean(sn.get("title", "")), "views": str(st.get("viewCount", "0")), "source": "YouTubeIndiaTrendingShorts"})
-        except Exception:
-            pass
-    except Exception:
-        pass
+        out["target_length_sec"] = max(28, min(36, int(out.get("target_length_sec") or (30 + index % 5))))
+    except (TypeError, ValueError):
+        out["target_length_sec"] = 30 + index % 5
+    # Anchor fields always come from the real fetched signal (never model-invented source/url/time).
+    for key in ("trend_source", "trend_signal_title", "trend_url", "trend_evidence", "trend_fetched_at"):
+        out[key] = signal.get(key, out.get(key, ""))
+    if not out.get("reason"):
+        out["reason"] = f"Anchored to live {out['trend_source']} trend signal fetched at {out['trend_fetched_at']}."
     return out
 
 
-def _fetch_rss(niche: str) -> list[dict[str, str]]:
-    items: list[dict[str, str]] = []
-    urls = [
-        ("GoogleNewsHindiTech", "https://news.google.com/rss/search?q=AI+technology+smartphone+india&hl=hi&gl=IN&ceid=IN:hi"),
-        ("GoogleNewsNiche", f"https://news.google.com/rss/search?q={quote_plus(niche)}&hl=en-IN&gl=IN&ceid=IN:en"),
-        ("IndiaTechDiscovery", "https://news.google.com/rss/search?q=AI+tools+cyber+scam+future+tech+India&hl=en-IN&gl=IN&ceid=IN:en"),
-    ]
-    for src, url in urls:
-        try:
-            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=(4, 6))
-            if r.status_code != 200:
-                continue
-            root = ET.fromstring(r.text)
-            for elem in root.findall(".//item")[:6]:
-                title = _clean(elem.findtext("title") or "").split(" - ")[0].strip()
-                desc = _clean(elem.findtext("description") or "")
-                if title and len(title) > 16:
-                    items.append({"title": title, "context": desc[:200] or title, "source": src})
-        except Exception:
-            continue
-    return items
+def _fit_script_beats(topic_obj: dict[str, Any]) -> dict[str, Any]:
+    """Ensure every selected topic carries a concrete live-trend evidence string."""
+    out = dict(topic_obj)
+    src = str(out.get("trend_source") or "LiveTrend")
+    title = str(out.get("trend_signal_title") or out.get("topic") or "").strip()
+    url = str(out.get("trend_url") or "").strip()
+    evidence = f"{src}: {title}"
+    if url:
+        evidence += f" ({url})"
+    out["trend_evidence"] = evidence[:700]
+    return out
 
 
-def _fetch_hackernews_tech() -> list[dict[str, str]]:
-    items: list[dict[str, str]] = []
-    try:
-        top_ids = requests.get("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=(4, 5)).json()[:8]
-        for tid in top_ids[:5]:
-            item = requests.get(f"https://hacker-news.firebaseio.com/v0/item/{tid}.json", timeout=(3, 4)).json() or {}
-            title = _clean(item.get("title", ""))
-            if len(title) > 20:
-                items.append({"title": title[:85], "context": f"High-engagement story ({item.get('score', 0)} pts): {title}", "source": "HackerNews"})
-    except Exception:
-        pass
-    return items
+def _build_live_compact_signals(signals: list[dict[str, Any]], limit: int = 18) -> list[dict[str, Any]]:
+    compact: list[dict[str, Any]] = []
+    for sig in signals[:limit]:
+        compact.append(
+            {
+                "title": str(sig.get("title", ""))[:120],
+                "source": sig.get("source", ""),
+                "context": str(sig.get("context", ""))[:280],
+                "url": sig.get("url", ""),
+                "fetched_at": sig.get("fetched_at", ""),
+            }
+        )
+    return compact
 
 
-def run_trend_research(cfg: dict, count: int = 4) -> dict:
+def run_trend_research(
+    cfg: dict[str, Any],
+    count: int = 1,
+    *,
+    slot_id: str = "",
+    slot_time: str = "",
+    platform: str = "youtube",
+    extra_avoid: list[str] | None = None,
+) -> dict[str, Any]:
+    """Fetch fresh live trends for one production slot and synthesise trend-anchored topics."""
     start = time.perf_counter()
-    update_agent_state("trend_researcher", "working", "Scanning focused India trends", "Collecting Google Trends India, YT & Tech signals...")
+    fresh_ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    update_agent_state(
+        "trend_researcher",
+        "working",
+        f"Scanning live all-topic trends for {slot_id or 'slot'}",
+        "Collecting Google Trends/News, YouTube Trending/Shorts & public signals...",
+    )
 
     messages = read_board_messages("trend_researcher", days=7)
     playbook = read_playbook()
     perf = load_performance()
     brain = get_agent_brain("trend_researcher")
     central = brain.get("central", {})
-    avoid_topics = _recent_used_topics(brain)
+    avoid_topics = _recent_used_topics(brain, extra_avoid=extra_avoid)
     feedback_notes = [m["text"] for m in messages[-4:]]
-    content_mix = str(cfg.get("content_mix", "focused"))
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        f_gt = pool.submit(_fetch_google_trends_india)
-        f_yt = pool.submit(_fetch_youtube_viral_patterns)
-        f_rss = pool.submit(_fetch_rss, cfg["niche"])
-        f_hn = pool.submit(_fetch_hackernews_tech)
-        raw_candidates = f_gt.result() + f_yt.result() + f_rss.result() + f_hn.result()
+    raw_signals, source_counts, source_errors = collect_live_trend_signals(
+        include_youtube=True,
+        include_optional_public=True,
+    )
 
-    topics_out: list[dict] = []
-    provider = "focused-pillar-engine"
+    # Drop recent duplicates first, then keep safe/concrete live signals (no niche filtering).
+    safe_counts: dict[str, int] = {}
+    unsafe_rejected = 0
+    for sig in raw_signals:
+        if not is_safe_trend_signal(f"{sig.get('title', '')} {sig.get('context', '')}"):
+            unsafe_rejected += 1
+            continue
+        src = str(sig.get("source", "LiveTrend"))
+        safe_counts[src] = safe_counts.get(src, 0) + 1
+
+    filtered_signals = filter_live_signals(
+        raw_signals,
+        avoid_topics=avoid_topics,
+        per_source_limit=max(8, min(20, count * 6)),
+    )
+    # If dedupe against recent history left nothing, still prefer live safety over static fallback.
+    if not filtered_signals and raw_signals:
+        filtered_signals = filter_live_signals(raw_signals, avoid_topics=[], per_source_limit=8)
+
+    topics_out: list[dict[str, Any]] = []
+    provider = "live-trend-synthesizer"
     genres_logged: list[str] = []
 
-    sys_prompt = (
-        "You are a Viral Indian YouTube Shorts Trend Strategist. Keep ALL 4 topics strictly inside ONE cohesive channel niche "
-        "(never mix unrelated genres like random luxury animals with ocean facts). "
-        "Instead, create 4 distinct sub-angles within the user's Niche: "
-        "(1) Practical AI Life Hack/Tool, (2) Relatable 'What If'/Scam/Risk Future AI Story, "
-        "(3) Mind-Blowing Hidden Tech/Science Fact, (4) Digital/AI Psychology Trick. "
-        "REJECT vague abstract concepts unless anchored in concrete everyday human stakes and clear visuals. "
-        "Write topic titles in crisp Hinglish/Hindi if Language is Hindi. NEVER repeat avoid_topics. "
-        "Return ONLY valid JSON: {\"genres_found\": [str], \"topics\": [{\"genre\": str, \"visual_mode\": \"ai_art\"|\"stock_mix\", "
-        "\"category_key\": \"tech\"|\"education\"|\"entertainment\", \"visual_style\": str, \"tone\": str, "
-        "\"pacing\": str, \"hashtag_pattern\": str, \"topic\": str, \"hook_style\": str, \"target_length_sec\": int, "
-        "\"reason\": str, \"fact_context\": str}]}."
-    )
-    focused_signals: list[dict[str, str]] = []
-    off_niche_signals: list[dict[str, str]] = []
-    for rc in raw_candidates:
-        signal_blob = f"{rc.get('title', '')} {rc.get('context', '')}"
-        if is_niche_relevant(signal_blob):
-            focused_signals.append(rc)
-        else:
-            off_niche_signals.append(rc)
-    compact_signals = [
-        {"title": rc.get("title", "")[:75], "source": rc.get("source", "")}
-        for rc in focused_signals[:12]
-    ]
-    user_prompt = (
-        f"Niche: {cfg['niche']}\nLanguage: {cfg['language']}\nMode: {content_mix}\n"
-        f"Winning Genres: {central.get('winning_genres', [])}\n"
-        f"Winning Hooks: {central.get('winning_hooks', [])}\n"
-        f"Playbook:\n{playbook[:450]}\nBoard feedback: {feedback_notes}\n"
-        f"Avoid repeating ANY of: {avoid_topics[:18]}\n"
-        f"Recent channel stats: {[{'title': v.get('title','')[:45], 'views': v.get('yt_views',0)} for v in perf.get('videos', [])[-5:]]}\n"
-        f"Live India/Tech signals today:\n{compact_signals}\n"
-        f"Return {count} distinct, visualizable, high-retention topics inside this single niche."
-    )
-    avoid_l = {t.lower() for t in avoid_topics}
+    if filtered_signals:
+        chosen_for_prompt = select_diverse_signals(filtered_signals, max(count + 4, 8))
+        compact_signals = _build_live_compact_signals(chosen_for_prompt, limit=16)
+        sys_prompt = (
+            "You are a trend-first YouTube Shorts / Instagram Reels editorial researcher for India. "
+            "There is NO fixed niche, pillar, category allowlist, or topic pool. Live trend data decides the topic. "
+            "Pick topics strictly from the LIVE SIGNALS provided. Every topic must name the exact live signal it is "
+            "anchored to in trend_signal_title and use only facts present in that signal's title/context. "
+            "Reject vague labels like 'viral news today'; require a concrete entity, event, person, place, number, or claim. "
+            "If a signal context is thin, frame the story honestly around what was reported — never invent statistics, quotes, "
+            "dates, medical cures, or financial guarantees. Prefer topics with clear viewer stakes and practical visual potential. "
+            "Write topic/hook metadata in natural Hinglish/Hindi when language is Hindi, while fact_context can stay factual. "
+            "Return ONLY valid JSON: {\"genres_found\": [str], \"topics\": [{\"topic\": str, \"fact_context\": str, "
+            "\"trend_signal_title\": str, \"genre\": str, \"category\": str, \"category_key\": str, "
+            "\"visual_mode\": \"ai_art\"|\"stock_mix\", \"visual_style\": str, \"tone\": str, \"pacing\": str, "
+            "\"hashtag_pattern\": str, \"hook_style\": str, \"target_length_sec\": int, \"reason\": str}]}."
+        )
+        user_prompt = (
+            f"Language: {cfg.get('language', 'Hindi')}\n"
+            f"Platform: {platform}\nSlot: {slot_id or 'current'} at {slot_time or 'now'} IST\n"
+            f"Mode: trend_first_all_topics (any safe topic category allowed)\n"
+            f"Winning Genres: {central.get('winning_genres', [])}\n"
+            f"Winning Hooks: {central.get('winning_hooks', [])}\n"
+            f"Playbook:\n{playbook[:400]}\nBoard feedback: {feedback_notes}\n"
+            f"Avoid repeating ANY of: {avoid_topics[:22]}\n"
+            f"Recent channel stats: {[{'title': v.get('title', '')[:45], 'views': v.get('yt_views', 0)} for v in perf.get('videos', [])[-5:]]}\n"
+            f"LIVE SIGNALS fetched at {fresh_ts}:\n{compact_signals}\n"
+            f"Return {count} distinct, visualizable, high-retention topics; each anchored to one exact live signal title."
+        )
 
-    def _focused_topic_ok(t: Any) -> bool:
-        if not isinstance(t, dict):
-            return False
-        return is_valid_focused_topic(str(t.get("topic", "")), str(t.get("fact_context", "")), avoid_l)
+        def _anchored_ok(t: Any) -> tuple[dict[str, Any] | None, str]:
+            if not isinstance(t, dict):
+                return None, "Topic item is not an object."
+            topic_txt = str(t.get("topic", "")).strip()
+            fact_txt = str(t.get("fact_context", "")).strip()
+            if not is_valid_trend_topic(topic_txt, fact_txt, avoid_topics):
+                return None, "Topic/fact is vague, unsafe, duplicate, or lacks concrete fact_context."
+            anchored = anchor_topic_to_live_signal(t, filtered_signals)
+            if anchored is None:
+                return None, "Topic is not grounded in any live signal fetched for this slot."
+            return anchored, "OK"
 
-    def _topic_guardrail(data: dict) -> tuple[bool, str]:
-        cand = data.get("topics")
-        if not isinstance(cand, list) or len(cand) < count:
-            return False, f"Need at least {count} distinct topic objects in 'topics'."
-        fresh = [t for t in cand if _focused_topic_ok(t)]
-        unique: list[dict] = []
-        for t in fresh:
-            if not is_similar_topic(str(t.get("topic", "")), [str(u.get("topic", "")) for u in unique]):
-                unique.append(t)
-        if len(unique) < count:
-            return False, "Topics repeated recent channel titles, were off-niche, or lacked concrete fact_context."
-        return True, "OK"
+        def _topic_guardrail(data: dict) -> tuple[bool, str]:
+            cand = data.get("topics")
+            if not isinstance(cand, list) or len(cand) < count:
+                return False, f"Need at least {count} distinct topic objects in 'topics'."
+            unique: list[dict] = []
+            for t in cand:
+                anchored, reason = _anchored_ok(t)
+                if anchored is None:
+                    continue
+                if is_similar_topic(str(anchored.get("topic", "")), [str(u.get("topic", "")) for u in unique]):
+                    continue
+                unique.append(anchored)
+            if len(unique) < count:
+                return False, "Topics repeated, lacked a live trend anchor/evidence, or had weak fact_context."
+            return True, "OK"
 
-    agent = CrewAgent(
-        agent_id="trend_researcher",
-        role="India Viral Niche Trend Strategist",
-        goal="Discover 4 non-repeating, concrete, visualizable topics inside the channel's focused niche.",
-        backstory="Tracks Google Trends India and Tech signals while blocking vague or repetitive ideas.",
-    )
-    task = CrewTask(
-        description=f"Generate {count} cohesive, high-curiosity topics for the focused channel niche.",
-        expected_output="JSON with genres_found and topics list.",
-        agent=agent,
-        system_prompt=sys_prompt,
-        user_payload=user_prompt,
-        guardrail_fn=_topic_guardrail,
-        max_retries=1,
-        task_role="research",
-    )
-    parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)
-    if parsed and isinstance(parsed.get("topics"), list):
-        fresh: list[dict] = []
-        for t in parsed["topics"]:
-            if not _focused_topic_ok(t):
-                continue
-            if is_similar_topic(str(t.get("topic", "")), [str(u.get("topic", "")) for u in fresh]):
-                continue
-            fresh.append(t)
-        if len(fresh) >= count:
-            topics_out = fresh[:count]
-            genres_logged = list(parsed.get("genres_found") or [])
-            provider = llm_used
+        agent = CrewAgent(
+            agent_id="trend_researcher",
+            role="Trend-First All-Topic Editorial Researcher",
+            goal="Find non-repeating, concrete, visualizable topics anchored to real live trend signals across every safe category.",
+            backstory="Scans broad live Google/YouTube/public trends per slot and blocks vague, unsafe, or unsupported ideas — never restricts to a fixed niche.",
+        )
+        task = CrewTask(
+            description=f"Select {count} live-trend-anchored topic(s) for slot {slot_id or 'current'}.",
+            expected_output="JSON with genres_found and topics list including trend_signal_title and fact_context.",
+            agent=agent,
+            system_prompt=sys_prompt,
+            user_payload=user_prompt,
+            guardrail_fn=_topic_guardrail,
+            max_retries=1,
+            task_role="research",
+        )
+        parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)
+        if parsed and isinstance(parsed.get("topics"), list):
+            fresh: list[dict[str, Any]] = []
+            used_titles: list[str] = []
+            sig_by_title = {str(s.get("title", "")).strip().lower(): s for s in filtered_signals}
+            for idx, t in enumerate(parsed["topics"]):
+                anchored, _ = _anchored_ok(t)
+                if anchored is None:
+                    continue
+                if is_similar_topic(str(anchored.get("topic", "")), used_titles):
+                    continue
+                # Locate the exact matched live signal object to enrich metadata.
+                sig_obj = sig_by_title.get(str(anchored.get("trend_signal_title", "")).strip().lower())
+                if sig_obj is None:
+                    sig_obj = next(
+                        (
+                            s
+                            for s in filtered_signals
+                            if str(s.get("title", "")).strip().lower()
+                            == str(anchored.get("trend_signal_title", "")).strip().lower()
+                        ),
+                        None,
+                    )
+                if sig_obj is None:
+                    continue
+                enriched = _enrich_topic_from_signal(anchored, sig_obj, idx)
+                enriched = _fit_script_beats(enriched)
+                fresh.append(enriched)
+                used_titles.append(str(enriched.get("topic", "")))
+            if len(fresh) >= count:
+                topics_out = fresh[:count]
+                genres_logged = list(parsed.get("genres_found") or [])
+                provider = llm_used
 
     if len(topics_out) < count:
         need = count - len(topics_out)
-        existing_topics = [str(t.get("topic", "")) for t in topics_out]
-        fallback = select_focused_fallback(
-            need,
-            avoid_topics + existing_topics,
-            day_offset=int(time.strftime("%j")),
-        )
-        topics_out.extend(fallback)
-        provider = "focused-pillar-engine"
-        genres_logged = [t.get("genre", "FocusedTech") for t in topics_out]
+        used_titles = [str(t.get("topic", "")) for t in topics_out]
+        remaining = [s for s in filtered_signals if not is_similar_topic(str(s.get("title", "")), used_titles)]
+        picked_signals = select_diverse_signals(remaining, need)
+        for idx, sig in enumerate(picked_signals):
+            topic = synthesize_topic_from_signal(sig, index=len(topics_out) + idx)
+            topics_out.append(_fit_script_beats(topic))
+        if picked_signals:
+            provider = f"{provider}+live-signals" if topics_out and provider != "live-trend-synthesizer" else "live-trend-synthesizer"
+        genres_logged = [t.get("genre", "Trending Now") for t in topics_out]
 
-    source_counts: dict[str, int] = {}
-    for rc in raw_candidates:
-        s_name = str(rc.get("source", "Other"))
-        source_counts[s_name] = source_counts.get(s_name, 0) + 1
+    topics_out = topics_out[:count]
+    source_breakdown: dict[str, int] = {}
+    for sig in raw_signals:
+        s_name = str(sig.get("source", "Other"))
+        source_breakdown[s_name] = source_breakdown.get(s_name, 0) + 1
 
-    rejected_dups = [rc["title"][:80] for rc in raw_candidates if is_similar_topic(rc.get("title", ""), avoid_l)][:12]
+    rejected_dups = [
+        str(sig.get("title", ""))[:80]
+        for sig in raw_signals
+        if is_similar_topic(str(sig.get("title", "")), avoid_topics)
+    ][:12]
 
-    brief = {
+    brief: dict[str, Any] = {
         "date": today_ist(),
-        "niche": cfg["niche"],
-        "content_mix": content_mix,
-        "genres_found": genres_logged or [t.get("genre", "FocusedTech") for t in topics_out],
+        "fetched_at": fresh_ts,
+        "fresh_for_slot": slot_id,
+        "slot_time": slot_time,
+        "platform": platform,
+        "mode": "trend_first_all_topics",
+        "content_mix": "trend_first",
+        "genres_found": genres_logged or [t.get("genre", "Trending Now") for t in topics_out],
         "provider": provider,
         "acted_on_feedback": bool(feedback_notes),
         "research_telemetry": {
-            "total_signals_scanned": len(raw_candidates),
-            "focused_signals_kept": len(focused_signals),
-            "off_niche_signals_rejected": len(off_niche_signals),
-            "rejected_off_niche": [rc.get("title", "")[:80] for rc in off_niche_signals[:12]],
-            "sources_breakdown": source_counts,
+            "total_signals_scanned": len(raw_signals),
+            "live_signals_safe": sum(safe_counts.values()),
+            "live_signals_kept": len(filtered_signals),
+            "unsafe_signals_rejected": unsafe_rejected,
+            "sources_breakdown": source_counts or source_breakdown,
+            "source_errors": source_errors,
             "rejected_duplicates": rejected_dups,
             "winning_genres": central.get("winning_genres", []),
             "probation_genres": central.get("probation_genres", []),
             "sample_signals": [
-                {"title": rc.get("title", "")[:85], "source": rc.get("source", "")}
-                for rc in (focused_signals or raw_candidates)[:12]
+                {"title": str(s.get("title", ""))[:90], "source": s.get("source", "")}
+                for s in filtered_signals[:12]
             ],
         },
-        "topics": topics_out[:count],
+        "topics": topics_out,
     }
+    if not topics_out:
+        brief["error"] = "No safe live trend signals available for this slot; static fallback is disabled."
     write_json(TREND_BRIEF_FILE, brief)
-    for t in brief["topics"]:
-        sc = _score_monetization_fit(t)
-        t["monetization_score"] = sc
-        record_brain_decision("trend_researcher", "approved", t.get("topic", ""), f"Pillar={t.get('genre')} ({provider})", sc)
 
-    genre_summary = ", ".join(dict.fromkeys(t.get("genre", "Short") for t in topics_out))
-    post_board_message(
-        "trend_researcher",
-        "script_writer",
-        "info",
-        f"{len(topics_out)} focused topics ready ({provider}): {[t['topic'][:35] for t in topics_out]}.",
-    )
-    update_agent_state(
-        "trend_researcher",
-        "done",
-        f"Found {len(topics_out)} focused topics",
-        f"Pillars: {genre_summary} ({provider}).",
-        time_taken_sec=time.perf_counter() - start,
-    )
+    for t in topics_out:
+        record_brain_decision(
+            "trend_researcher",
+            "approved",
+            t.get("topic", ""),
+            f"Live anchor={t.get('trend_source', '')} ({provider})",
+            85,
+        )
+
+    for t in topics_out:
+        if not str(t.get("trend_evidence", "")).strip():
+            t["trend_evidence"] = f"{t.get('trend_source', 'LiveTrend')}: {t.get('trend_signal_title', '')}"
+
+    genre_summary = ", ".join(dict.fromkeys(str(t.get("genre", "Trending")) for t in topics_out))
+    if topics_out:
+        post_board_message(
+            "trend_researcher",
+            "script_writer",
+            "info",
+            f"{len(topics_out)} live-trend topic(s) ready for {slot_id or 'slot'} ({provider}): "
+            f"{[t['topic'][:38] for t in topics_out]}.",
+        )
+        update_agent_state(
+            "trend_researcher",
+            "done",
+            f"Found {len(topics_out)} live trend topic(s)",
+            f"Categories: {genre_summary} ({provider}). Scanned {len(raw_signals)} live signals.",
+            time_taken_sec=time.perf_counter() - start,
+        )
+    else:
+        post_board_message(
+            "trend_researcher",
+            "manager",
+            "warning",
+            f"No safe live trends available for {slot_id or 'slot'} (scanned {len(raw_signals)} signals). Static fallback disabled.",
+        )
+        update_agent_state(
+            "trend_researcher",
+            "failed",
+            "No live trend topic",
+            "Live trend sources returned zero usable signals for this slot.",
+            time_taken_sec=time.perf_counter() - start,
+        )
     return brief
