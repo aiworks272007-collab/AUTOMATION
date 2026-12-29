@@ -1,6 +1,40 @@
 {
   "logs": [
     {
+      "clip_id": "ig_world_20261229_155634_c1",
+      "category": "world",
+      "genre": "World News",
+      "niche": "world",
+      "topic": "What does the US stand to gain from attacking Cuba?",
+      "source_id": "orig_what_does_the_us_stand_to_gain_from_attacking_cu_72aeee98b1",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_signal_title": "What does the US stand to gain from attacking Cuba?",
+      "trend_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOeWpwTnl1WEtQWjV5T21meEN6SGJfMEpFVGxia29FLWxHRzlrbEZ5ckoyeTZia1dLRy1mS25VZ1Jfam42c2dLenl3ZVFwM3UxdERaN1NJX3k4Nk9fRTBIVVlIWFlhcXlxbUtPYlBLRFlYbzlFVDlqbFphb2dSOTJOTVpYQk1VaUg5aEZFRG83OWJmLWtOOS0w0gGcAUFVX3lxTE80bXRWcDZaNnRlNzI3M01zYnNfemtmNGtWRFgyOXJqNDd1S0VOTXhGUU5jbVU4djFFSEtYOXdzNHk5WTVwWVd6ZUlISXVFUzFDa0hPRkplemVTV3FtNUhvOWprdnZRdmhRQUExV0lyNldEcW05UzUyZElJM3FzQk9QN2VjZzM5alFodUZHdV96Y0RYV1ZLVGU2RlM0MQ?oc=5",
+      "trend_fetched_at": "2026-12-29T10:26:33+00:00",
+      "critic_score": 8.0,
+      "duration_sec": 32.1,
+      "resolution": "1080x1920",
+      "has_audio": true,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229102820887689149DLyO9AaV) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "production_score": 96,
+      "approved": true,
+      "reasons": [],
+      "dry_run": false,
+      "checked_at": "2026-12-29T16:00:40+05:30"
+    },
+    {
       "clip_id": "ig_wild_real_facts_20261229_044604_c1",
       "niche": "wild_real_facts",
       "topic": "8 questions about dark matter, answered by a physicist",

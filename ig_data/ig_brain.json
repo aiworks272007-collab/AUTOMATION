@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T04:49:33+05:30",
+  "updated_at": "2026-12-29T16:01:39+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -8,248 +8,45 @@
     "voice_language": "English (Gen Z best-friend)",
     "voice_name": "en-US-AndrewNeural",
     "min_target_plays": 1000,
-    "active_niche": "wild_real_facts",
     "active_editing_skill": "split_fact_focus",
-    "active_duration_target_sec": 28,
-    "active_hypothesis": "Testing kinetic typography and dynamic B-roll pulses on trending tech and lifestyle hacks will increase retention and viewer loop rates among Gen Z audiences.",
-    "last_skill_rotation_date": "2026-12-29"
+    "active_duration_target_sec": 32,
+    "active_hypothesis": "Switch to kinetic_broll_pulse to inject high‑energy B‑roll synced to a punchy, trend‑driven hook, leveraging the proven “sharp best‑friend” voice while tightening visual pacing.",
+    "last_skill_rotation_date": "2026-12-29",
+    "topic_mode": "trend_first_all_topics",
+    "quality_gates": {
+      "min_duration_sec": 28,
+      "max_duration_sec": 38,
+      "min_spoken_words": 78,
+      "max_spoken_words": 112,
+      "micro_beats": 8,
+      "min_stock_queries": 6,
+      "critic_min_score": 8,
+      "trend_max_age_hours": 12,
+      "agnes_clips_per_reel": 1,
+      "resolution": "1080x1920",
+      "fps": 30
+    }
   },
   "trend_brain": {
     "sources": [
-      "google_news_rss",
-      "reddit_public_json",
-      "ig_insights_feedback"
+      "GoogleTrendsIndia",
+      "GoogleNewsIndia",
+      "YouTubeTrendingIN",
+      "YouTubeTrendingShorts",
+      "RedditIndiaPublic",
+      "HackerNews"
     ],
     "hook_rules": [
-      "Open with a rapid ‘Did you ever think…?’ question that flips a common belief (<1.5 s), drop a punchy ‘my secret hack’ line by the 3‑second m",
-      "Open with a rapid (<1 s) ‘confession’ that flips a common belief, drop a surprising meme‑style visual or stat by 3 s, tease the payoff at 5 ",
-      "Open with a breathless best-friend confession in <1.2s about an AI tool that feels illegal to know, then immediately deliver the practical s",
-      "Open with a fast best-friend confession about wasting money under 1.2s, immediately drop a wild relatable reality check, and tease the cash-",
-      "Open with a fast best-friend confession about wasting money under 1.2s, immediately drop a wild relatable reality check, and tease the cash-",
-      "Open with a rapid ‘Did you ever think…?’ question in <1 s, flash a bold meme‑style visual by 2 s, then promise a mind‑blowing tip at 4 s bef",
-      "Start with a 0.8‑second best‑friend confession that flips a myth, flash a bold meme‑style visual at 2 s, promise a 5‑second actionable hack,",
-      "Open with a rapid <1.2s best-friend confession that challenges a common everyday belief, drop a striking visual stat by 3s, and tease a mind"
+      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor.",
+      "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
+      "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
+      "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
+      "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
+      "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll"
     ],
-    "avoid_patterns": []
-  },
-  "niche_brain": {
-    "active_niches": [
-      "ai_tech_explained",
-      "gst_money_tips",
-      "wild_real_facts",
-      "genz_psychology",
-      "trending_breakdowns",
-      "eco_hacks_daily",
-      "meme_driven_trend_breakdowns",
-      "future_fashion_trends",
-      "microtrend_memes",
-      "ai_ethical_hacks"
-    ],
-    "dropped_niches": [],
-    "custom_niches": {
-      "eco_hacks_daily": {
-        "display_name": "Eco Hacks Daily",
-        "banner_text": "ECO HACKS DAILY",
-        "accent_rgb": [
-          56,
-          189,
-          248
-        ],
-        "news_queries": [
-          "latest teen‑focused sustainability trends 2024-2025"
-        ],
-        "reddit_subs": [
-          "todayilearned",
-          "technology"
-        ],
-        "default_hashtags": [
-          "#EcoHacksDaily",
-          "#Reels",
-          "#DidYouKnow",
-          "#RealTalk",
-          "#OriginalContent"
-        ],
-        "angle": "Quick, bite‑size sustainable life hacks delivered in a best‑friend chat tone"
-      },
-      "meme_driven_trend_breakdowns": {
-        "display_name": "Meme‑Driven Trend Breakdowns",
-        "banner_text": "MEME‑DRIVEN TREND ",
-        "accent_rgb": [
-          56,
-          189,
-          248
-        ],
-        "news_queries": [
-          "latest TikTok memes 2026"
-        ],
-        "reddit_subs": [
-          "todayilearned",
-          "technology"
-        ],
-        "default_hashtags": [
-          "#MemeDrivenTrendBreakdowns",
-          "#Reels",
-          "#DidYouKnow",
-          "#RealTalk",
-          "#OriginalContent"
-        ],
-        "angle": "Use the hottest TikTok meme format to break down why a trend is blowing up in three snappy points, spoken like a BFF sharing a secret."
-      },
-      "future_fashion_trends": {
-        "display_name": "Future Fashion Trends",
-        "banner_text": "FUTURE FASHION TRE",
-        "accent_rgb": [
-          56,
-          189,
-          248
-        ],
-        "news_queries": [
-          "latest AI‑generated fashion trend reports 2024-2025 Gen Z street style"
-        ],
-        "reddit_subs": [
-          "todayilearned",
-          "technology"
-        ],
-        "default_hashtags": [
-          "#FutureFashionTrends",
-          "#Reels",
-          "#DidYouKnow",
-          "#RealTalk",
-          "#OriginalContent"
-        ],
-        "angle": "Predict Gen Z street style shifts using AI‑generated mood boards and meme culture, delivered as a casual “I just saw the next big thing” chat."
-      },
-      "microtrend_memes": {
-        "display_name": "Micro‑Trend Meme Shorts",
-        "banner_text": "MICRO‑TREND MEME S",
-        "accent_rgb": [
-          56,
-          189,
-          248
-        ],
-        "news_queries": [
-          "latest TikTok trends Gen Z 2026 meme format"
-        ],
-        "reddit_subs": [
-          "todayilearned",
-          "technology"
-        ],
-        "default_hashtags": [
-          "#MicrotrendMemes",
-          "#Reels",
-          "#DidYouKnow",
-          "#RealTalk",
-          "#OriginalContent"
-        ],
-        "angle": "Turn the day’s hottest TikTok/IG trend into a 10‑15 s meme‑styled Reel that frames the trend as a relatable ‘friend‑talk’ secret, using bold text overlays and a punchy caption."
-      },
-      "ai_ethical_hacks": {
-        "display_name": "AI Ethical Hacks",
-        "banner_text": "AI ETHICAL HACKS",
-        "accent_rgb": [
-          56,
-          189,
-          248
-        ],
-        "news_queries": [
-          "latest AI tools for students 2024"
-        ],
-        "reddit_subs": [
-          "todayilearned",
-          "technology"
-        ],
-        "default_hashtags": [
-          "#AiEthicalHacks",
-          "#Reels",
-          "#DidYouKnow",
-          "#RealTalk",
-          "#OriginalContent"
-        ],
-        "angle": "Show quick, legal‑gray AI tools Gen Z can use for school, side‑hustles, and daily life in a playful best‑friend tone"
-      }
-    },
-    "niche_stats": {
-      "ai_tech_explained": {
-        "posts": 1,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "gst_money_tips": {
-        "posts": 1,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "wild_real_facts": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "genz_psychology": {
-        "posts": 1,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "trending_breakdowns": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "eco_hacks_daily": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "meme_driven_trend_breakdowns": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "future_fashion_trends": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "microtrend_memes": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      },
-      "ai_ethical_hacks": {
-        "posts": 0,
-        "total_plays": 0,
-        "total_saves": 0,
-        "total_shares": 0,
-        "avg_plays": 0,
-        "status": "testing"
-      }
-    }
+    "avoid_patterns": [],
+    "schema_version": 2,
+    "fresh_research_per_slot": true
   },
   "editor_brain": {
     "skill_queue": [
@@ -273,7 +70,7 @@
         "status": "probation"
       },
       "split_fact_focus": {
-        "posts": 1,
+        "posts": 2,
         "total_plays": 0,
         "avg_plays": 0,
         "status": "probation"
@@ -294,7 +91,9 @@
     "visual_upgrades": [
       "Animated top retention progress bar",
       "High-contrast Gen Z kinetic captions in mobile-safe zone",
-      "Subtle zoom punches on key moments + -16 LUFS voice over royalty-free BGM"
+      "Subtle zoom punches on key moments + -16 LUFS voice over royalty-free BGM",
+      "1080x1920 @ 30 FPS Lanczos-crisp renders",
+      "One Agnes cinematic/illustrative hero clip per Reel with safe fallback"
     ]
   },
   "hashtag_brain": {
@@ -419,10 +218,46 @@
         "posts": 1,
         "total_plays": 0,
         "avg_plays": 0
+      },
+      "#darkmatter": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#spacefacts": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#astrophysics": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#sciencehacks": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#mindblown": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#universe": {
+        "posts": 1,
+        "total_plays": 0,
+        "avg_plays": 0
       }
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-29T15:56:33+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "All recent reels have zero plays and insight errors, indicating the current split_fact_focus style isn’t resonating yet and the hook isn’t capitalizing on live‑trend momentum.",
+      "action_taken": "Mode=trend_first_all_topics, skill=split_fact_focus, target_dur=32s, categories_seen=['general', 'tech', 'business']"
+    },
     {
       "timestamp": "2026-12-29T04:46:04+05:30",
       "trigger": "daily_pre_run",
@@ -507,5 +342,31 @@
       "diagnosis": "Initialized autonomous original-content IG Brain (2 Reels/day, Gen Z English voice, zero creator clipping).",
       "action_taken": "Enabled niche testing, daily skill rotation, and live IG Insights learning loop."
     }
-  ]
+  ],
+  "topic_brain": {
+    "category_stats": {
+      "general": {
+        "posts": 2,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0
+      },
+      "tech": {
+        "posts": 1,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0
+      },
+      "business": {
+        "posts": 1,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0
+      }
+    },
+    "note": "Dynamic category stats are for learning only; they never restrict live trend topics."
+  }
 }

@@ -91,6 +91,67 @@
       "instagram_id": "18423100216084516",
       "instagram_url": "https://www.instagram.com/reel/18423100216084516/",
       "dry_run": false
+    },
+    {
+      "date": "2026-12-29",
+      "published_at": "2026-12-29T16:01:38+05:30",
+      "mode": "trend_first_all_topics",
+      "source_type": "original_ai",
+      "category": "world",
+      "genre": "World News",
+      "niche": "world",
+      "topic": "What does the US stand to gain from attacking Cuba?",
+      "edit_skill": "split_fact_focus",
+      "hook_caption": "Why the US is eyeing Cuba",
+      "post_caption": "The real reason behind the US‑Cuba tension – it’s not just drones. Save & share to keep your squad informed!",
+      "hashtags": [
+        "#USCubaTension",
+        "#WesternHemisphere",
+        "#GeoPolitics",
+        "#USForeignPolicy",
+        "#CubaNews",
+        "#WorldNews",
+        "#TrendingNow",
+        "#Reels"
+      ],
+      "clip_id": "ig_world_20261229_155634_c1",
+      "source_id": "orig_what_does_the_us_stand_to_gain_from_attacking_cu_72aeee98b1",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_signal_title": "What does the US stand to gain from attacking Cuba?",
+      "trend_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOeWpwTnl1WEtQWjV5T21meEN6SGJfMEpFVGxia29FLWxHRzlrbEZ5ckoyeTZia1dLRy1mS25VZ1Jfam42c2dLenl3ZVFwM3UxdERaN1NJX3k4Nk9fRTBIVVlIWFlhcXlxbUtPYlBLRFlYbzlFVDlqbFphb2dSOTJOTVpYQk1VaUg5aEZFRG83OWJmLWtOOS0w0gGcAUFVX3lxTE80bXRWcDZaNnRlNzI3M01zYnNfemtmNGtWRFgyOXJqNDd1S0VOTXhGUU5jbVU4djFFSEtYOXdzNHk5WTVwWVd6ZUlISXVFUzFDa0hPRkplemVTV3FtNUhvOWprdnZRdmhRQUExV0lyNldEcW05UzUyZElJM3FzQk9QN2VjZzM5alFodUZHdV96Y0RYV1ZLVGU2RlM0MQ?oc=5",
+      "trend_evidence": "GoogleNewsIndiaEN: What does the US stand to gain from attacking Cuba? (https://news.google.com/rss/articles/CBMilwFBVV95cUxOeWpwTnl1WEtQWjV5T21meEN6SGJfMEpFVGxia29FLWxHRzlrbEZ5ckoyeTZia1dLRy1mS25VZ1Jfam42c2dLenl3ZVFwM3UxdERaN1NJX3k4Nk9fRTBIVVlIWFlhcXlxbUtPYlBLRFlYbzlFVDlqbFphb2dSOTJOTVpYQk1VaUg5aEZFRG83OWJmLWtOOS0w0gGcAUFVX3lxTE80bXRWcDZaNnRlNzI3M01zYnNfemtmNGtWRFgyOXJqNDd1S0VOTXhGUU5jbVU4djFFSEtYOXdzNHk5WTVwWVd6ZUlISXVFUzFDa0hPRkplemVTV3FtNUhvOWprdnZRdmhRQUExV0lyNldEcW05UzUyZElJM3FzQk9QN2VjZzM5alFodUZHdV96Y0RYV1ZLVGU2RlM0MQ?oc=5)",
+      "trend_fetched_at": "2026-12-29T10:26:33+00:00",
+      "trend_anchor": {
+        "source": "GoogleNewsIndiaEN",
+        "signal_title": "What does the US stand to gain from attacking Cuba?",
+        "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOeWpwTnl1WEtQWjV5T21meEN6SGJfMEpFVGxia29FLWxHRzlrbEZ5ckoyeTZia1dLRy1mS25VZ1Jfam42c2dLenl3ZVFwM3UxdERaN1NJX3k4Nk9fRTBIVVlIWFlhcXlxbUtPYlBLRFlYbzlFVDlqbFphb2dSOTJOTVpYQk1VaUg5aEZFRG83OWJmLWtOOS0w0gGcAUFVX3lxTE80bXRWcDZaNnRlNzI3M01zYnNfemtmNGtWRFgyOXJqNDd1S0VOTXhGUU5jbVU4djFFSEtYOXdzNHk5WTVwWVd6ZUlISXVFUzFDa0hPRkplemVTV3FtNUhvOWprdnZRdmhRQUExV0lyNldEcW05UzUyZElJM3FzQk9QN2VjZzM5alFodUZHdV96Y0RYV1ZLVGU2RlM0MQ?oc=5",
+        "evidence": "GoogleNewsIndiaEN: What does the US stand to gain from attacking Cuba? (https://news.google.com/rss/articles/CBMilwFBVV95cUxOeWpwTnl1WEtQWjV5T21meEN6SGJfMEpFVGxia29FLWxHRzlrbEZ5ckoyeTZia1dLRy1mS25VZ1Jfam42c2dLenl3ZVFwM3UxdERaN1NJX3k4Nk9fRTBIVVlIWFlhcXlxbUtPYlBLRFlYbzlFVDlqbFphb2dSOTJOTVpYQk1VaUg5aEZFRG83OWJmLWtOOS0w0gGcAUFVX3lxTE80bXRWcDZaNnRlNzI3M01zYnNfemtmNGtWRFgyOXJqNDd1S0VOTXhGUU5jbVU4djFFSEtYOXdzNHk5WTVwWVd6ZUlISXVFUzFDa0hPRkplemVTV3FtNUhvOWprdnZRdmhRQUExV0lyNldEcW05UzUyZElJM3FzQk9QN2VjZzM5alFodUZHdV96Y0RYV1ZLVGU2RlM0MQ?oc=5)",
+        "fetched_at": "2026-12-29T10:26:33+00:00"
+      },
+      "critic_score": 8.0,
+      "critic_critique": "The draft hook is too generic and the script relies on unverified claims about US motives and defense contracts. Visuals are vague and captions feel preachy. The pacing is fine but the narrative lacks a clear twist payoff. I rewrote the scr",
+      "agnes_enabled": true,
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229102820887689149DLyO9AaV) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "pixabay-video": 8
+      },
+      "production_score": 96,
+      "duration_sec": 32.1,
+      "instagram_id": "17982961857176111",
+      "instagram_url": "https://www.instagram.com/reel/17982961857176111/",
+      "dry_run": false
     }
   ]
 }
