@@ -274,6 +274,38 @@ def validate_trend_anchor(
     return reasons
 
 
+def compute_voice_tempo(
+    scene_durations: list[float],
+    pad_secs: list[float] | None = None,
+    *,
+    min_duration: float = 28.0,
+    max_duration: float = 38.0,
+    target_sec: float = 33.0,
+    max_factor: float = 1.45,
+) -> float:
+    """Compute a single atempo factor that fits scene audio into the strict QA window.
+
+    Returns 1.0 when the projected runtime already sits safely inside [min, max].
+    """
+    durations = [max(0.2, float(d)) for d in (scene_durations or [])]
+    if not durations:
+        return 1.0
+    pads = (
+        [float(p) for p in pad_secs]
+        if pad_secs is not None
+        else [0.03] * (len(durations) - 1) + [0.25]
+    )
+    pad_total = sum(max(0.0, p) for p in pads)
+    audio_total = sum(durations)
+    projected = audio_total + pad_total
+    if projected <= max_duration - 1.5 and projected >= min_duration + 1.5:
+        return 1.0
+    desired_audio = max(1.0, target_sec - pad_total)
+    factor = audio_total / desired_audio
+    factor = max(0.75, min(max_factor, factor))
+    return 1.0 if abs(factor - 1.0) < 0.02 else round(factor, 4)
+
+
 def placeholder_visual_reasons(
     visual_sources: list[str] | None = None,
     visual_source_counts: dict[str, int] | None = None,

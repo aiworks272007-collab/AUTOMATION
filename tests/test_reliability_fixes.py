@@ -1691,5 +1691,23 @@ class SafetyAndWorkflowTests(unittest.TestCase):
         self.assertIn("imageio_ffmpeg", ig)
 
 
+class VoiceTempoFittingTests(unittest.TestCase):
+    def test_no_change_when_already_inside_window(self) -> None:
+        self.assertEqual(quality_rules.compute_voice_tempo([4.0] * 8), 1.0)
+
+    def test_long_narration_is_compressed_into_28_38s_window(self) -> None:
+        factor = quality_rules.compute_voice_tempo([5.1] * 8)
+        self.assertGreater(factor, 1.05)
+        self.assertLessEqual(factor, 1.45)
+        projected = sum([5.1] * 8) / factor + 0.03 * 7 + 0.25
+        self.assertGreaterEqual(projected, 28.0)
+        self.assertLessEqual(projected, 38.0)
+
+    def test_short_narration_is_slightly_slowed_but_bounded(self) -> None:
+        factor = quality_rules.compute_voice_tempo([2.6] * 8)
+        self.assertLess(factor, 1.0)
+        self.assertGreaterEqual(factor, 0.75)
+
+
 if __name__ == "__main__":
     unittest.main()

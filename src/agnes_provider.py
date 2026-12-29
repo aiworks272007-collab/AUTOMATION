@@ -219,6 +219,8 @@ def _submit_video(
                 last_err = "submit response missing video id"
                 continue
             last_err = f"HTTP {status}: {_error_message(data, text[:180])}"
+            if status in {401, 403}:
+                last_err += " (AGNES_API_KEY rejected; update the GitHub Actions secret)"
             # Wrong-domain auth failures can work on another base; busy/5xx retry.
             if status in {401, 403, 404, 429, 500, 502, 503, 504}:
                 continue

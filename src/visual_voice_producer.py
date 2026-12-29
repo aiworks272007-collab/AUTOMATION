@@ -30,6 +30,7 @@ from .agnes_provider import (
     pick_agnes_scene_indices,
 )
 from .ffmpeg_engine import get_ffmpeg_bin, probe_media
+from .quality_rules import compute_voice_tempo
 from .tts_fallback import synthesize_scene_with_fallbacks, synthesize_windows_sapi
 from .state import (
     MUSIC_DIR,
@@ -385,10 +386,10 @@ def _speaker_voice_params(cfg: dict[str, Any], energy: str = "normal") -> tuple[
     is_hindi = "hindi" in lang or "hinglish" in lang
     voice = str(cfg.get("voice", "hi-IN-MadhurNeural" if is_hindi else "en-US-AndrewNeural"))
     if energy == "high":
-        return voice, "+10%", "+1Hz"
+        return voice, "+12%", "+1Hz"
     if energy == "suspense":
-        return voice, "+3%", "-3Hz"
-    return voice, "+7%", "-1Hz"
+        return voice, "+6%", "-3Hz"
+    return voice, "+10%", "-1Hz"
 
 
 async def _tts_edge_with_timings(text: str, voice: str, rate: str, pitch: str, out_mp3: Path) -> list[dict[str, Any]]:
@@ -713,6 +714,52 @@ def produce_visuals_and_voice(
         out_thumb_jpg=thumb_jpg,
         out_cover_png=cover_png,
     )
+
+    # Fit narration into the strict 28-38s QA window without changing pitch.
+    # Edge-TTS duration varies by language/voice, so apply one gentle atempo pass
+    # when needed and scale WordBoundary captions by the inverse factor.
+    scene_durations = [float(probe_media(Path(p), default_dur=3.2)["duration_sec"]) for p in scene_audios]
+    pads = [0.03] * max(0, len(scene_audios) - 1) + [0.25]
+    tempo = compute_voice_tempo(
+        scene_durations,
+        pads,
+        min_duration=float(cfg.get("min_duration_seconds", 28)),
+        max_duration=float(cfg.get("max_duration_seconds", 38)),
+        target_sec=33.0,
+    )
+    if tempo != 1.0:
+        fit_ok = True
+        for idx, audio_str in enumerate(scene_audios):
+            src = Path(audio_str)
+            tmp = src.with_name(f"{src.stem}_fit.mp3")
+            proc = subprocess.run(
+                [
+                    ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                    "-i", str(src), "-af", f"atempo={tempo:.4f}",
+                    "-c:a", "libmp3lame", "-q:a", "4", str(tmp),
+                ],
+                capture_output=True,
+                check=False,
+            )
+            if proc.returncode != 0 or not tmp.exists() or tmp.stat().st_size < 500:
+                fit_ok = False
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except Exception:
+                        pass
+                break
+            os.replace(tmp, src)
+            scene_audios[idx] = str(src)
+            scene_word_timings[idx] = [
+                {
+                    **w,
+                    "start": round(float(w.get("start", 0.0)) / tempo, 3),
+                    "end": round(float(w.get("end", 0.0)) / tempo, 3),
+                }
+                for w in scene_word_timings[idx]
+            ]
+        print(f"[VOICE] Fitted narration to target window (atempo={tempo:.4f}, ok={fit_ok})")
 
     voiceover_mp3 = job_dir / "voiceover.mp3"
     concat_a = job_dir / "audio_concat.txt"
