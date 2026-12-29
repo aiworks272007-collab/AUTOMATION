@@ -152,6 +152,67 @@
       "instagram_id": "17982961857176111",
       "instagram_url": "https://www.instagram.com/reel/17982961857176111/",
       "dry_run": false
+    },
+    {
+      "date": "2026-12-30",
+      "published_at": "2026-12-30T02:16:05+05:30",
+      "mode": "trend_first_all_topics",
+      "source_type": "original_ai",
+      "category": "world",
+      "genre": "World News",
+      "niche": "world",
+      "topic": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba",
+      "edit_skill": "hype_pop_captions",
+      "hook_caption": "Trump didn’t tell Putin",
+      "post_caption": "Kremlin says Trump kept Cuba plans secret. UN calls it illegal. Here’s the real story—watch till the end!",
+      "hashtags": [
+        "#CubaStrike",
+        "#Kremlin",
+        "#UNSecurityCouncil",
+        "#InternationalLaw",
+        "#Geopolitics",
+        "#WorldNews",
+        "#TrendingNow",
+        "#Reels"
+      ],
+      "clip_id": "ig_world_20261230_021042_c1",
+      "source_id": "orig_u_s_attack_on_cuba_live_updates_kremlin_says_tru_ab663c715b",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_signal_title": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba",
+      "trend_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOMWpGQ0dTV3ppTFBHTElKRmtqQzJlOW5UNEpIc1dTMUVRR0QwUE41blVTcEJES2FkeTFfWlZJM2ZHelR0TnpueXBXYjBJVmNEc01TYVQtQU9ZN29la2FtSjhqLXM2Y0ZfeklKUmtIenk0MG4wc0NvTV9lM2pvTGtyZzZGakNtUVNtaXdtYmxEd2UzS2tUNFFscXFWTnJFOVJUelkwd3puZ3dlTHE2UHlGMk10Ni0yWmxQLW9HMndHOFczZXNvem9MTUVybnRsQzBsaTN5dGlpVnVqX00?oc=5",
+      "trend_evidence": "GoogleNewsIndiaEN: U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba (https://news.google.com/rss/articles/CBMi2wFBVV95cUxOMWpGQ0dTV3ppTFBHTElKRmtqQzJlOW5UNEpIc1dTMUVRR0QwUE41blVTcEJES2FkeTFfWlZJM2ZHelR0TnpueXBXYjBJVmNEc01TYVQtQU9ZN29la2FtSjhqLXM2Y0ZfeklKUmtIenk0MG4wc0NvTV9lM2pvTGtyZzZGakNtUVNtaXdtYmxEd2UzS2tUNFFscXFWTnJFOVJUelkwd3puZ3dlTHE2UHlGMk10Ni0yWmxQLW9HMndHOFczZXNvem9MTUVybnRsQzBsaTN5dGlpVnVqX00?oc=5)",
+      "trend_fetched_at": "2026-12-29T20:40:41+00:00",
+      "trend_anchor": {
+        "source": "GoogleNewsIndiaEN",
+        "signal_title": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba",
+        "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOMWpGQ0dTV3ppTFBHTElKRmtqQzJlOW5UNEpIc1dTMUVRR0QwUE41blVTcEJES2FkeTFfWlZJM2ZHelR0TnpueXBXYjBJVmNEc01TYVQtQU9ZN29la2FtSjhqLXM2Y0ZfeklKUmtIenk0MG4wc0NvTV9lM2pvTGtyZzZGakNtUVNtaXdtYmxEd2UzS2tUNFFscXFWTnJFOVJUelkwd3puZ3dlTHE2UHlGMk10Ni0yWmxQLW9HMndHOFczZXNvem9MTUVybnRsQzBsaTN5dGlpVnVqX00?oc=5",
+        "evidence": "GoogleNewsIndiaEN: U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba (https://news.google.com/rss/articles/CBMi2wFBVV95cUxOMWpGQ0dTV3ppTFBHTElKRmtqQzJlOW5UNEpIc1dTMUVRR0QwUE41blVTcEJES2FkeTFfWlZJM2ZHelR0TnpueXBXYjBJVmNEc01TYVQtQU9ZN29la2FtSjhqLXM2Y0ZfeklKUmtIenk0MG4wc0NvTV9lM2pvTGtyZzZGakNtUVNtaXdtYmxEd2UzS2tUNFFscXFWTnJFOVJUelkwd3puZ3dlTHE2UHlGMk10Ni0yWmxQLW9HMndHOFczZXNvem9MTUVybnRsQzBsaTN5dGlpVnVqX00?oc=5)",
+        "fetched_at": "2026-12-29T20:40:41+00:00"
+      },
+      "critic_score": 8.0,
+      "critic_critique": "The draft hook is too vague and the script makes unverified claims about a U.S. strike on Havana, which is not supported by the live fact context. The pacing is uneven and the visuals are generic. I rewrote the reel to focus on the Kremlin’",
+      "agnes_enabled": true,
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229204206593600228KdlEClqK) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "pixabay-video": 8
+      },
+      "production_score": 96,
+      "duration_sec": 34.4,
+      "instagram_id": "18144463295509776",
+      "instagram_url": "https://www.instagram.com/reel/18144463295509776/",
+      "dry_run": false
     }
   ]
 }

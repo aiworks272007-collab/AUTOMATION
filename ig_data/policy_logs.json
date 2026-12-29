@@ -1,6 +1,40 @@
 {
   "logs": [
     {
+      "clip_id": "ig_world_20261230_021042_c1",
+      "category": "world",
+      "genre": "World News",
+      "niche": "world",
+      "topic": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba",
+      "source_id": "orig_u_s_attack_on_cuba_live_updates_kremlin_says_tru_ab663c715b",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_signal_title": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba",
+      "trend_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOMWpGQ0dTV3ppTFBHTElKRmtqQzJlOW5UNEpIc1dTMUVRR0QwUE41blVTcEJES2FkeTFfWlZJM2ZHelR0TnpueXBXYjBJVmNEc01TYVQtQU9ZN29la2FtSjhqLXM2Y0ZfeklKUmtIenk0MG4wc0NvTV9lM2pvTGtyZzZGakNtUVNtaXdtYmxEd2UzS2tUNFFscXFWTnJFOVJUelkwd3puZ3dlTHE2UHlGMk10Ni0yWmxQLW9HMndHOFczZXNvem9MTUVybnRsQzBsaTN5dGlpVnVqX00?oc=5",
+      "trend_fetched_at": "2026-12-29T20:40:41+00:00",
+      "critic_score": 8.0,
+      "duration_sec": 34.4,
+      "resolution": "1080x1920",
+      "has_audio": true,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229204206593600228KdlEClqK) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "production_score": 96,
+      "approved": true,
+      "reasons": [],
+      "dry_run": false,
+      "checked_at": "2026-12-30T02:14:42+05:30"
+    },
+    {
       "clip_id": "ig_world_20261229_155634_c1",
       "category": "world",
       "genre": "World News",
