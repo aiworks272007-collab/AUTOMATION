@@ -1,35 +1,36 @@
 {
   "date": "2026-12-29",
-  "fetched_at": "2026-12-29T10:28:01+00:00",
-  "fresh_for_slot": "2026-12-29_v3",
-  "slot_time": "12:13",
+  "fetched_at": "2026-12-29T17:29:56+00:00",
+  "fresh_for_slot": "2026-12-29_v2",
+  "slot_time": "06:29",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
     "AI Life Hacks & Tools"
   ],
-  "provider": "gemini:gemini-3.1-flash-lite",
+  "provider": "groq:openai/gpt-oss-120b",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 109,
-    "live_signals_safe": 107,
-    "live_signals_kept": 59,
-    "unsafe_signals_rejected": 2,
+    "total_signals_scanned": 110,
+    "live_signals_safe": 109,
+    "live_signals_kept": 61,
+    "unsafe_signals_rejected": 1,
     "sources_breakdown": {
+      "GoogleTrendsIndia": 10,
+      "YouTubeTrendingIN": 20,
       "GoogleNewsIndiaEN": 12,
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
       "GoogleNewsWorld": 12,
-      "YouTubeTrendingIN": 20,
-      "GoogleTrendsIndia": 10,
-      "HackerNews": 7,
+      "HackerNews": 8,
       "YouTubeTrendingShorts": 24
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "Minecraft But Your XP = Wealth!",
-      "Removing a fraud prevention test from Claude"
+      "deepti sharma",
+      "kashmir temperature",
+      "Minecraft But Your XP = Wealth!"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
@@ -37,39 +38,35 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "shashi tharoor",
+        "title": "nakhrewaalii movie",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "glenn maxwell",
+        "title": "सैमसंग गैलेक्सी",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "harry brook",
+        "title": "indw vs saw",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "kagiso rabada",
+        "title": "south africa vs india",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "उत्तर प्रदेश",
+        "title": "pm internship scheme",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "pf withdrawal via upi atm",
+        "title": "yasmeen khan",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "best tamil movies 2026",
+        "title": "रिंकू सिंह",
         "source": "GoogleTrendsIndia"
       },
       {
         "title": "#Video | #नथुनी बेच के राइफल खरीदबै | #Chanda Raj | #Nathuni Bech Ke Raifal Kharidbe | #Ma",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "Monster Title Glimpse - Salman Khan | Nayanthara | Vamshi Paidipally | Vishal Mishra | Dil",
         "source": "YouTubeTrendingIN"
       },
       {
@@ -83,30 +80,34 @@
       {
         "title": "GTA 5 LIVE Plane Checking",
         "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "Baawri - Official Trailer | Taapsee Pannu, Sakshi Tanwar | Prime Video India",
+        "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "Dashcam Footage se AI Accident Analysis",
-      "fact_context": "Recent reports show a couple killed after their SUV skidded on icy Himachal roads. Dashcam footage captured the tragedy. AI tools are now being used to analyze such dashcam data to identify black ice patterns and warn drivers in real-time.",
-      "trend_signal_title": "Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy",
+      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
+      "fact_context": "Google Trends India shows high searches for \"south africa vs india\" with focus on Champions Trophy T20Is between the two teams.",
+      "trend_signal_title": "south africa vs india",
       "genre": "AI Life Hacks & Tools",
-      "category": "Tech & Safety",
-      "category_key": "tech_safety",
+      "category": "Tech",
+      "category_key": "ai_tools",
       "visual_mode": "stock_mix",
-      "visual_style": "High-contrast cinematic dashcam footage mixed with AI overlay graphics",
-      "tone": "Urgent and informative",
-      "pacing": "Fast-paced",
-      "hashtag_pattern": "#SafetyTech #AI #RoadSafety #Himachal #Shorts",
-      "hook_style": "Sirf Ek AI Tool, Himachal Ki Barfili Sadko Par Aapki Jaan Bacha Sakta Hai!",
-      "target_length_sec": 32,
-      "reason": "Uses a high-interest, tragic news event to provide a practical, life-saving tech application, fitting the AI niche perfectly while addressing a real-world safety concern.",
-      "trend_evidence": "GoogleNewsIndiaTop: Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy (https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV)",
-      "trend_source": "GoogleNewsIndiaTop",
-      "trend_url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV",
-      "trend_fetched_at": "2026-12-29T10:28:01+00:00",
-      "trend_match_score": 3.87
+      "visual_style": "dynamic split-screen with live match clips and AI dashboard graphics",
+      "tone": "exciting",
+      "pacing": "fast",
+      "hashtag_pattern": "#AI #CricketHack #Shorts",
+      "hook_style": "question",
+      "target_length_sec": 30,
+      "reason": "Leverages a current high‑interest sports trend and delivers a concrete AI hack that viewers can visualize instantly, matching the winning genre and hook style.",
+      "trend_evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
+      "trend_fetched_at": "2026-12-29T17:29:57+00:00",
+      "trend_match_score": 3.964
     }
   ]
 }

@@ -7,39 +7,39 @@
       "video_id": "2026-12-29_v1",
       "slot_index": 1,
       "slot_time": "00:45",
-      "genre": "AI Life Hacks & Tools",
-      "topic": "Minecraft XP ko Real Wealth me badalne wala AI hack",
-      "hook_style": "Minecraft me XP ko real wealth banana hai? Ye AI tool dekho!",
+      "genre": "Tech & AI",
+      "topic": "deepti sharma",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
       "allow_instagram": false,
       "qa_passed": false,
       "published": false,
       "stage": "qa_failed",
       "production_attempted": true,
-      "category": "Gaming & Tech",
-      "category_key": "gaming_tech",
-      "visual_mode": "stock_mix",
-      "visual_style": "High-energy gaming footage with AI-generated overlays",
-      "tone": "Exciting and fast-paced",
-      "pacing": "Fast",
-      "hashtag_pattern": "#Minecraft #GamingHacks #AI #Shorts",
+      "category": "tech",
+      "category_key": "tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'deepti sharma', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Curious, practical, fast",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
       "target_length_sec": 30,
-      "fact_context": "ProBoiz 95's trending video explores a Minecraft mechanic where XP equals wealth. This topic uses AI-driven game analysis tools to predict resource efficiency in-game.",
-      "trend_source": "YouTubeTrendingIN",
-      "trend_signal_title": "Minecraft But Your XP = Wealth!",
-      "trend_url": "https://www.youtube.com/watch?v=XGfpNJFqJWE",
-      "trend_evidence": "YouTubeTrendingIN: Minecraft But Your XP = Wealth! (https://www.youtube.com/watch?v=XGfpNJFqJWE)",
-      "trend_fetched_at": "2026-12-29T10:27:05+00:00",
+      "fact_context": "Google Trends India approx 2000+ searches | Top news: IND v SA: Underbowling Deepti Sharma could prove costly for India against South Africa (CNBC TV18)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "deepti sharma",
+      "trend_url": "https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm",
+      "trend_evidence": "GoogleTrendsIndia: deepti sharma (https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm)",
+      "trend_fetched_at": "2026-12-29T17:29:45+00:00",
       "trend_match_score": 3.88,
       "trend_anchor": {
-        "source": "YouTubeTrendingIN",
-        "signal_title": "Minecraft But Your XP = Wealth!",
-        "url": "https://www.youtube.com/watch?v=XGfpNJFqJWE",
-        "evidence": "YouTubeTrendingIN: Minecraft But Your XP = Wealth! (https://www.youtube.com/watch?v=XGfpNJFqJWE)",
-        "fetched_at": "2026-12-29T10:27:05+00:00"
+        "source": "GoogleTrendsIndia",
+        "signal_title": "deepti sharma",
+        "url": "https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm",
+        "evidence": "GoogleTrendsIndia: deepti sharma (https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm)",
+        "fetched_at": "2026-12-29T17:29:45+00:00"
       },
       "trend_research_slot_id": "2026-12-29_v1",
-      "trend_research_at": "2026-12-29T10:27:05+00:00",
-      "trend_provider": "gemini:gemini-3.1-flash-lite",
+      "trend_research_at": "2026-12-29T17:29:44+00:00",
+      "trend_provider": "live-trend-synthesizer",
       "qa_reasons": [
         "Critic score 4/10 is below required gate 8/10; script rejected."
       ]
@@ -49,41 +49,109 @@
       "slot_index": 2,
       "slot_time": "06:29",
       "genre": "AI Life Hacks & Tools",
-      "topic": "Claude AI ka fraud prevention test kaise hataayein – Free Hack!",
+      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
       "hook_style": "question",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "qa_failed",
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
       "production_attempted": true,
-      "category": "AI Tools",
+      "category": "Tech",
       "category_key": "ai_tools",
-      "visual_mode": "ai_art",
-      "visual_style": "clean futuristic",
+      "visual_mode": "stock_mix",
+      "visual_style": "dynamic split-screen with live match clips and AI dashboard graphics",
       "tone": "exciting",
       "pacing": "fast",
-      "hashtag_pattern": "#Shorts #AI #ClaudeHack",
+      "hashtag_pattern": "#AI #CricketHack #Shorts",
       "target_length_sec": 30,
-      "fact_context": "Top Hacker News story about removing a fraud prevention test from Claude (665 points, 458 comments).",
-      "trend_source": "HackerNews",
-      "trend_signal_title": "Removing a fraud prevention test from Claude",
-      "trend_url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-      "trend_evidence": "HackerNews: Removing a fraud prevention test from Claude (https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude)",
-      "trend_fetched_at": "2026-12-29T10:27:18+00:00",
-      "trend_match_score": 4.175,
+      "fact_context": "Google Trends India shows high searches for \"south africa vs india\" with focus on Champions Trophy T20Is between the two teams.",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "south africa vs india",
+      "trend_url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
+      "trend_evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
+      "trend_fetched_at": "2026-12-29T17:29:57+00:00",
+      "trend_match_score": 3.964,
       "trend_anchor": {
-        "source": "HackerNews",
-        "signal_title": "Removing a fraud prevention test from Claude",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-        "evidence": "HackerNews: Removing a fraud prevention test from Claude (https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude)",
-        "fetched_at": "2026-12-29T10:27:18+00:00"
+        "source": "GoogleTrendsIndia",
+        "signal_title": "south africa vs india",
+        "url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
+        "evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
+        "fetched_at": "2026-12-29T17:29:57+00:00"
       },
       "trend_research_slot_id": "2026-12-29_v2",
-      "trend_research_at": "2026-12-29T10:27:18+00:00",
+      "trend_research_at": "2026-12-29T17:29:56+00:00",
       "trend_provider": "groq:openai/gpt-oss-120b",
-      "qa_reasons": [
-        "LLM script generation failed guardrails; boilerplate fallback is disabled. Writer notes: Attempt 1 guardrail critique: Spoken script has 113 words; target is 78-112 words for 28-38s.; Attempt 2: Response was not valid JSON (offline-fallback)."
-      ]
+      "qa_reasons": [],
+      "rendered": true,
+      "rendered_at": "2026-12-29T23:06:07+05:30",
+      "title": "AI Predicts India vs South Africa Score! #Shorts",
+      "character_name": "TechGuru",
+      "hook": "India vs South Africa: Kaun Jeetega Aaj?",
+      "critic_score": 9.0,
+      "duration_sec": 32.9,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "pixabay-video": 8
+      },
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229173259512501179ebIW7N0r) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229173426903789048nCmlagth) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "voice_sources": [
+        "edge-tts:hi-IN-MadhurNeural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "INDIA VS SOUTH AFRICA",
+          "visual": "Close up of a cricket stadium crowd cheering loudly"
+        },
+        {
+          "caption": "MAHA-MUQABLA START",
+          "visual": "Dynamic split screen showing India and South Africa flags"
+        },
+        {
+          "caption": "FEED MATCH STATS",
+          "visual": "Typing cricket statistics into a clean AI interface on a laptop"
+        },
+        {
+          "caption": "INSTANT WIN PROBABILITY",
+          "visual": "Holographic percentage bar showing 70 percent win rate"
+        },
+        {
+          "caption": "TOP ORDER FORM",
+          "visual": "Cricketer hitting a boundary in slow motion"
+        },
+        {
+          "caption": "PITCH REPORT CHECK",
+          "visual": "Weather map and pitch condition graphics on screen"
+        },
+        {
+          "caption": "PREDICT THE SCORE",
+          "visual": "Close up of a scoreboard showing blank digits"
+        },
+        {
+          "caption": "COMMENT YOUR PREDICTION",
+          "visual": "Hand holding a smartphone showing a comment section"
+        }
+      ],
+      "video_file": "data/work/2026-12-29_v2/2026-12-29_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-29_v2/2026-12-29_v2_thumb.jpg",
+      "youtube_published": true,
+      "youtube_id": "wGBjmuGTRJQ",
+      "youtube_url": "https://youtube.com/shorts/wGBjmuGTRJQ",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-29_v3",
@@ -210,5 +278,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

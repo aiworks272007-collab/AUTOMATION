@@ -999,6 +999,142 @@
       "text": "YouTube=https://youtube.com/shorts/eILwPUImU-0, Instagram=skipped",
       "video_id": "2026-12-29_v3",
       "timestamp": "2026-12-29T16:00:59+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 25 live YT videos (imported 0 channel uploads). Avg views=15.5. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-29T22:59:44+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-29_v1 (live-trend-synthesizer): ['deepti sharma'].",
+      "video_id": "",
+      "timestamp": "2026-12-29T22:59:48+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "warning",
+      "text": "Attempt 1 failed on 2026-12-29_v1: Critic score 4/10 is below required gate 8/10; script rejected.. Retrying...",
+      "video_id": "2026-12-29_v1",
+      "timestamp": "2026-12-29T22:59:56+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-29_v2 (groq:openai/gpt-oss-120b): ['AI se Predict karo India vs South Afri'].",
+      "video_id": "",
+      "timestamp": "2026-12-29T23:00:17+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-29_v2 (groq:openai/gpt-oss-120b+groq:openai/gpt-oss-120b, critic=8.0/10, words=108, scenes=8): 'AI se 5 seconds mein India vs South'.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:00:26+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-29_v2: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=108, thumb=2026-12-29_v2_thumb.jpg.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:02:16+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-29_v2 (39.3s, WordBoundary captions + SFX; Assets ready for 2026-12-29_v2: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:02:51+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "script_writer",
+      "type": "feedback",
+      "text": "2026-12-29_v2 failed QA: Duration 39.3s outside allowed 28-38s range.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:02:51+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "2026-12-29_v2 failed QA: Duration 39.3s outside allowed 28-38s range.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:02:51+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-29_v2 (gemini:gemini-3.1-flash-lite, critic=9.0/10, words=84, scenes=8): 'India vs South Africa: Kaun Jeetega Aaj?'.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:02:56+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-29_v2: visuals=['pixabay-video'], WordBoundary cues=84, thumb=2026-12-29_v2_thumb.jpg.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:05:37+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-29_v2 (32.9s, WordBoundary captions + SFX; Assets ready for 2026-12-29_v2: visuals=['pixabay-video'], WordBoundar). Verify quality.",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:06:07+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-29_v2 (32.9s, 1080x1920, scenes=8, critic=9/10, thumb=yes).",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:06:07+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/wGBjmuGTRJQ, Instagram=skipped",
+      "video_id": "2026-12-29_v2",
+      "timestamp": "2026-12-29T23:07:10+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 6 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-29T23:07:11+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Shift focus exclusively to 'Practical AI Life Hacks' and 'Tech Secret Tricks' for the next 10 videos. Eliminate sports-related content as it currently yields zero views. Ensure strict adherence to the 28-36s duration to avoid QA failures.",
+      "video_id": "",
+      "timestamp": "2026-12-29T23:07:12+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-29): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 9. Growth note: [gemini:gemini-3.1-flash-lite] The channel shows a clear performance gap: 'Practical AI Life Hacks' and 'Tech Secret Tricks' (like the JBL bass hack) significantly outperform generic 'Future Tech' or 'Sports Physics' content. Current engagement is low due to a lack of niche focus and inconsistent hook impact.",
+      "video_id": "",
+      "timestamp": "2026-12-29T23:07:12+05:30"
     }
   ]
 }
