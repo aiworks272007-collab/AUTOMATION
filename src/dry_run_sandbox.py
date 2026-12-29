@@ -60,3 +60,43 @@ def prepare_dry_run_sandbox(
         "TREND_BRIEF_FILE": sandbox_dir / "trend_brief.json",
         "RUNS_DIR": sandbox_runs,
     }
+
+PATH_ATTRS: tuple[str, ...] = (
+    "STATE_FILE",
+    "BOARD_FILE",
+    "SCHEDULE_FILE",
+    "PERF_FILE",
+    "PLAYBOOK_FILE",
+    "BRAIN_FILE",
+    "UPLOAD_COUNTER_FILE",
+    "LLM_USAGE_FILE",
+    "RUNS_DIR",
+    "TREND_BRIEF_FILE",
+)
+
+
+def apply_module_path_patches(
+    mapping: dict[str, Path],
+    modules: list[object],
+):
+    """Patch imported-by-value state path globals and return restore records.
+
+    Modules such as ``python -m src.manager`` execute as ``__main__``, so those
+    globals must be patched too or dry-runs would write tracked files.
+    """
+    patches: list[tuple[object, str, object]] = []
+    seen: set[int] = set()
+    for mod in modules:
+        if mod is None or id(mod) in seen:
+            continue
+        seen.add(id(mod))
+        for attr in PATH_ATTRS:
+            if attr in mapping and hasattr(mod, attr):
+                patches.append((mod, attr, getattr(mod, attr)))
+                setattr(mod, attr, mapping[attr])
+    return patches
+
+
+def restore_module_path_patches(patches: list[tuple[object, str, object]]) -> None:
+    for mod, attr, old in reversed(patches):
+        setattr(mod, attr, old)

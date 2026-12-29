@@ -1444,6 +1444,54 @@ class DryRunIsolationTests(unittest.TestCase):
             self.assertIn("central_strategy_brain", brain_file.read_text(encoding="utf-8"))
 
 
+class DryRunModulePatchTests(unittest.TestCase):
+    def test_main_module_paths_are_patched_and_restored(self) -> None:
+        class FakeState:
+            STATE_FILE = "real/state.json"
+            RUNS_DIR = "real/runs"
+
+        class FakeMain:
+            STATE_FILE = "real/state.json"
+            SCHEDULE_FILE = "real/schedule.json"
+            RUNS_DIR = "real/runs"
+            TREND_BRIEF_FILE = "real/trend_brief.json"
+            UNRELATED = "keep"
+
+        mapping = {
+            "STATE_FILE": Path("sandbox/state.json"),
+            "SCHEDULE_FILE": Path("sandbox/schedule.json"),
+            "RUNS_DIR": Path("sandbox/runs"),
+            "TREND_BRIEF_FILE": Path("sandbox/trend_brief.json"),
+        }
+        fake_state, fake_main = FakeState(), FakeMain()
+        patches = dry_run_sandbox.apply_module_path_patches(mapping, [fake_state, fake_main, fake_main])
+        try:
+            self.assertEqual(fake_state.STATE_FILE, Path("sandbox/state.json"))
+            self.assertEqual(fake_state.RUNS_DIR, Path("sandbox/runs"))
+            self.assertEqual(fake_main.STATE_FILE, Path("sandbox/state.json"))
+            self.assertEqual(fake_main.SCHEDULE_FILE, Path("sandbox/schedule.json"))
+            self.assertEqual(fake_main.TREND_BRIEF_FILE, Path("sandbox/trend_brief.json"))
+            self.assertEqual(fake_main.UNRELATED, "keep")
+        finally:
+            dry_run_sandbox.restore_module_path_patches(patches)
+        self.assertEqual(fake_state.STATE_FILE, "real/state.json")
+        self.assertEqual(fake_main.SCHEDULE_FILE, "real/schedule.json")
+        self.assertEqual(fake_main.TREND_BRIEF_FILE, "real/trend_brief.json")
+
+    def test_attempted_slot_count_includes_failed_production(self) -> None:
+        slots = [
+            {"video_id": "v1", "stage": "awaiting_live_trend_research"},
+            {"video_id": "v2", "stage": "qa_failed", "production_attempted": True},
+            {"video_id": "v3", "stage": "qa_passed", "qa_passed": True},
+            {"video_id": "v4", "stage": "published", "title": "t"},
+        ]
+        self.assertFalse(schedule_utils.slot_was_attempted(slots[0]))
+        self.assertTrue(schedule_utils.slot_was_attempted(slots[1]))
+        self.assertTrue(schedule_utils.slot_was_attempted(slots[2]))
+        self.assertTrue(schedule_utils.slot_was_attempted(slots[3]))
+        self.assertEqual(schedule_utils.count_attempted_slots(slots), 3)
+
+
 class SafetyAndWorkflowTests(unittest.TestCase):
     def test_secret_scan_clean(self) -> None:
         self.assertEqual(secret_scan.scan_repository(), [])
@@ -1468,6 +1516,13 @@ class SafetyAndWorkflowTests(unittest.TestCase):
         self.assertIn("isolated_dry_run_state", (ROOT / "src" / "manager.py").read_text(encoding="utf-8"))
         self.assertIn("python scripts/publish_instagram.py --dry-run", ig)
         self.assertIn("dry_run: true", config)
+        state_src = (ROOT / "src" / "state.py").read_text(encoding="utf-8")
+        self.assertIn("__main__", state_src)
+        self.assertIn("llama-3.3-70b-versatile", state_src)
+        self.assertIn("_cooldown_model", state_src)
+        manager_src = (ROOT / "src" / "manager.py").read_text(encoding="utf-8")
+        self.assertIn("count_attempted_slots", manager_src)
+        self.assertIn("production_attempted", manager_src)
         self.assertIn("mode: \"trend_first_all_topics\"", config)
         self.assertIn("agnes_clips_per_video: 2", config)
         self.assertIn("agnes_clips_per_reel: 1", config)

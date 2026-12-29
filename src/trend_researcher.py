@@ -283,7 +283,7 @@ def run_trend_research(
             system_prompt=sys_prompt,
             user_payload=user_prompt,
             guardrail_fn=_topic_guardrail,
-            max_retries=1,
+            max_retries=0,
             task_role="research",
         )
         parsed, llm_used, _ = CrewRunner([agent], [task]).run_task(task)

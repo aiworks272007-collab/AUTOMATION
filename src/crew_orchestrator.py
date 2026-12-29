@@ -71,6 +71,8 @@ class CrewRunner:
             )
             if not isinstance(parsed, dict):
                 feedback_history.append(f"Attempt {attempt}: Response was not valid JSON ({provider}).")
+                if provider == "offline-fallback":
+                    break
                 continue
 
             if task.guardrail_fn is None:

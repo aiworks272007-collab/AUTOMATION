@@ -16,7 +16,12 @@ from .improvement_agent import (
 )
 from .publisher import count_total_uploads_24h, publish_video
 from .quality_checker import check_video_quality
-from .schedule_utils import count_rendered_slots, count_scripted_slots, slot_was_rendered
+from .schedule_utils import (
+    count_attempted_slots,
+    count_rendered_slots,
+    count_scripted_slots,
+    slot_was_rendered,
+)
 from .script_writer import write_video_script
 from .state import (
     ROOT_DIR,
@@ -231,6 +236,19 @@ def _produce_slot_with_retries(cfg: dict[str, Any], slot: dict[str, Any], topic_
                 f"Attempt {attempt} failed on {video_id}: {exc}. Retrying...",
                 video_id=video_id,
             )
+            low = qa_feedback.lower()
+            if any(
+                marker in low
+                for marker in (
+                    "llm script generation failed",
+                    "critic pass unavailable",
+                    "critic score",
+                    "all providers unavailable",
+                )
+            ):
+                # Provider exhaustion / critic rejection needs a fresh signal, not an
+                # immediate duplicate call that would burn remaining free-tier quota.
+                break
 
     slot["qa_passed"] = False
     slot["stage"] = "qa_failed"
@@ -402,11 +420,12 @@ def _run_office_tick(cfg: dict[str, Any], force_all: bool = False) -> dict[str, 
 
         needs_produce = not slot.get("qa_passed") or not (slot.get("video_file") and Path(slot["video_file"]).exists())
         if needs_produce:
-            if dry_run_cap > 0 and count_rendered_slots(schedule.get("slots", [])) >= dry_run_cap:
+            if dry_run_cap > 0 and count_attempted_slots(schedule.get("slots", [])) >= dry_run_cap:
                 print(
                     f"[DRY-RUN CAP] dry_run_max_slots={dry_run_cap} reached; skipping production for {slot['video_id']}."
                 )
                 continue
+            slot["production_attempted"] = True
             used_topics = [
                 str(other.get("topic", "")).strip()
                 for other in schedule.get("slots", [])

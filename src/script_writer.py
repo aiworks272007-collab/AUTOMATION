@@ -158,9 +158,6 @@ def _validate_script_payload(
     if scenes and stock_queries < 6:
         reasons.append("Most scenes lack concrete stock/visual search queries.")
 
-    from .quality_rules import validate_script_quality
-
-    # Build a lightweight synthetic check via the shared quality rules where possible.
     anchor = _build_trend_anchor(topic_info) if topic_info else {}
     if require_trend_anchor and not str(anchor.get("fetched_at", "")).strip():
         reasons.append("Trend anchor timestamp missing for this slot.")

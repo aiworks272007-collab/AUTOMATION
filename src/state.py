@@ -77,6 +77,7 @@ PROVIDER_MIN_INTERVAL_SEC = {
 }
 
 _PROVIDER_COOLDOWN_UNTIL: dict[str, float] = {}
+_MODEL_COOLDOWN_UNTIL: dict[str, float] = {}
 _PROVIDER_LAST_CALL: dict[str, float] = {}
 
 
@@ -112,37 +113,21 @@ def isolated_dry_run_state():
     global _DRY_RUN_ISOLATED
     import sys
 
-    from .dry_run_sandbox import prepare_dry_run_sandbox
+    from .dry_run_sandbox import (
+        apply_module_path_patches,
+        prepare_dry_run_sandbox,
+        restore_module_path_patches,
+    )
 
     mapping = prepare_dry_run_sandbox(DATA_DIR, RUNS_DIR, DRY_RUN_DIR)
     sandbox = mapping["sandbox"]
 
-    state_mod = sys.modules[__name__]
-    patches: list[tuple[Any, str, Any]] = []
-
-    def _patch(mod: Any, attr: str, value: Any) -> None:
-        if mod is not None and hasattr(mod, attr):
-            patches.append((mod, attr, getattr(mod, attr)))
-            setattr(mod, attr, value)
-
-    for attr in (
-        "STATE_FILE",
-        "BOARD_FILE",
-        "SCHEDULE_FILE",
-        "PERF_FILE",
-        "PLAYBOOK_FILE",
-        "BRAIN_FILE",
-        "UPLOAD_COUNTER_FILE",
-        "LLM_USAGE_FILE",
-        "RUNS_DIR",
-    ):
-        _patch(state_mod, attr, mapping[attr])
-    for mod_name in ("src.manager", "src.trend_researcher"):
-        mod = sys.modules.get(mod_name)
-        if mod is None:
-            continue
-        for attr in ("STATE_FILE", "SCHEDULE_FILE", "RUNS_DIR", "TREND_BRIEF_FILE"):
-            _patch(mod, attr, mapping[attr])
+    # Include __main__ because `python -m src.manager` executes manager as __main__
+    # rather than sys.modules["src.manager"].
+    modules: list[Any] = [sys.modules[__name__]]
+    for mod_name in ("src.manager", "src.trend_researcher", "__main__"):
+        modules.append(sys.modules.get(mod_name))
+    patches = apply_module_path_patches(mapping, modules)
 
     old_isolated = _DRY_RUN_ISOLATED
     _DRY_RUN_ISOLATED = True
@@ -150,8 +135,7 @@ def isolated_dry_run_state():
         yield sandbox
     finally:
         _DRY_RUN_ISOLATED = old_isolated
-        for mod, attr, old in reversed(patches):
-            setattr(mod, attr, old)
+        restore_module_path_patches(patches)
 
 
 def ensure_data_files() -> None:
@@ -714,19 +698,41 @@ def _pick_provider_order(task_role: str) -> list[str]:
     return order
 
 
+def _model_on_cooldown(provider: str, model: str) -> bool:
+    return time.monotonic() < _MODEL_COOLDOWN_UNTIL.get(f"{provider}:{model}", 0.0)
+
+
+def _cooldown_model(provider: str, model: str, seconds: float) -> None:
+    _MODEL_COOLDOWN_UNTIL[f"{provider}:{model}"] = time.monotonic() + seconds
+
+
+def _clear_model_cooldown(provider: str, model: str) -> None:
+    _MODEL_COOLDOWN_UNTIL.pop(f"{provider}:{model}", None)
+    _PROVIDER_COOLDOWN_UNTIL.pop(provider, None)
+
+
 def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[str, Any] | None, str]:
     key = os.getenv("GROQ_API_KEY", "").strip()
     if not key or "your_" in key:
         return None, ""
-    for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+    models = (
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+    )
+    attempted = 0
+    rate_limited = False
+    for model in models:
+        if _model_on_cooldown("groq", model):
+            continue
         for json_mode in (True, False):
+            attempted += 1
             try:
                 _pace_provider("groq")
                 body: dict[str, Any] = {
                     "model": model,
                     "temperature": temp,
-                    "max_completion_tokens": 3200,
-                    "reasoning_effort": "low",
                     "messages": [
                         {
                             "role": "system",
@@ -735,6 +741,11 @@ def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[
                         {"role": "user", "content": user_prompt},
                     ],
                 }
+                if model.startswith("openai/gpt-oss"):
+                    body["max_completion_tokens"] = 2400
+                    body["reasoning_effort"] = "low"
+                else:
+                    body["max_tokens"] = 2400
                 if json_mode:
                     body["response_format"] = {"type": "json_object"}
                 r = requests.post(
@@ -749,19 +760,27 @@ def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[
                     except Exception as exc:
                         print(f"[LLM] groq:{model} reply was not valid JSON ({type(exc).__name__})")
                         continue
+                    _clear_model_cooldown("groq", model)
                     _bump_llm_usage("groq")
                     print(f"[LLM] Using groq:{model}")
                     return parsed, f"groq:{model}"
-                _cooldown_provider("groq", r.status_code)
                 print(f"[LLM] groq:{model} HTTP {r.status_code}: {r.text[:140]}")
-                if r.status_code in {413, 429}:
+                if r.status_code in {401, 403}:
+                    _PROVIDER_COOLDOWN_UNTIL["groq"] = time.monotonic() + 300.0
                     return None, ""
+                if r.status_code in {402, 413, 429, 503}:
+                    rate_limited = True
+                    _cooldown_model("groq", model, 120.0 if r.status_code == 429 else 60.0)
+                    break  # try the next model; quotas are often per-model
                 if r.status_code == 400 and json_mode:
-                    continue
+                    continue  # retry same model without strict JSON mode
                 break
             except Exception as exc:
                 print(f"[LLM] groq:{model} error: {exc}")
+                _cooldown_model("groq", model, 45.0)
                 break
+    if attempted and rate_limited:
+        _PROVIDER_COOLDOWN_UNTIL["groq"] = time.monotonic() + 60.0
     return None, ""
 
 
@@ -811,7 +830,12 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
         if fast_only
         else ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
     )
+    attempted = 0
+    rate_limited = False
     for model in models:
+        if _model_on_cooldown("gemini", model):
+            continue
+        attempted += 1
         try:
             _pace_provider("gemini")
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
@@ -822,19 +846,35 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
                     "contents": [{"parts": [{"text": user_prompt}]}],
                     "generationConfig": {"responseMimeType": "application/json", "temperature": temp},
                 },
-                timeout=35,
+                timeout=30,
             )
             if r.status_code == 200:
-                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                try:
+                    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = _extract_json_block(text)
+                except Exception as exc:
+                    print(f"[LLM] gemini:{model} reply parse error: {type(exc).__name__}")
+                    _cooldown_model("gemini", model, 30.0)
+                    continue
+                _clear_model_cooldown("gemini", model)
                 _bump_llm_usage("gemini")
                 print(f"[LLM] Using gemini:{model}")
-                return _extract_json_block(text), f"gemini:{model}"
-            _cooldown_provider("gemini", r.status_code)
+                return parsed, f"gemini:{model}"
             print(f"[LLM] gemini:{model} HTTP {r.status_code}: {r.text[:140]}")
-            if r.status_code == 429:
-                break
+            if r.status_code in {401, 403}:
+                _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.monotonic() + 300.0
+                return None, ""
+            if r.status_code in {402, 413, 429, 503}:
+                rate_limited = True
+                _cooldown_model("gemini", model, 120.0 if r.status_code == 429 else 60.0)
+            elif r.status_code == 404:
+                _cooldown_model("gemini", model, 600.0)
+            # Always try the remaining models; cooldowns are per-model until one succeeds.
         except Exception as exc:
             print(f"[LLM] gemini:{model} error: {exc}")
+            _cooldown_model("gemini", model, 45.0)
+    if attempted and rate_limited:
+        _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.monotonic() + 45.0
     return None, ""
 
 
