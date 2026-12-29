@@ -404,22 +404,45 @@ def write_video_script(
     revised = critic_out.get("revised_script")
     if isinstance(revised, dict):
         revised = dict(revised)
+        # Critic revisions often omit mechanical metadata (hashtags/title tag) that the
+        # already-validated draft had. Inherit those instead of failing a good polish.
+        if len([h for h in (revised.get("hashtags") or []) if str(h).strip()]) < 4:
+            draft_tags = draft_data.get("hashtags")
+            if isinstance(draft_tags, list) and len([h for h in draft_tags if str(h).strip()]) >= 4:
+                revised["hashtags"] = list(draft_tags)
         _apply_normalization(revised, "critic revised_script")
         revised_reasons = _validate_script_payload(revised, cfg, topic_info, require_trend_anchor=False)
         if revised_reasons:
-            print(f"[Script] critic revised_script rejected: {'; '.join(revised_reasons[:6])}")
-            record_brain_decision(
-                "script_writer",
-                "rejected",
-                topic_title,
-                f"Critic revised_script failed strict validation: {'; '.join(revised_reasons[:2])}",
-                score=0,
-            )
-            raise RuntimeError(
-                "Critic revised_script failed strict validation: " + "; ".join(revised_reasons[:3])
-            )
-        script_data = dict(revised)
-        provider = f"{provider}+{crew_out[1]['provider']}"
+            # If the critic's polish only missed the spoken word-count window, keep the
+            # draft that already passed the full strict guardrail and critic score gate.
+            only_length = all(r.startswith("Spoken script has ") for r in revised_reasons)
+            if only_length:
+                print(
+                    "[Script] critic revised_script failed pacing length only, keeping validated draft: "
+                    f"{'; '.join(revised_reasons[:3])}"
+                )
+                record_brain_decision(
+                    "script_writer",
+                    "retry",
+                    topic_title,
+                    "Critic revised_script missed word-count window; kept validated draft.",
+                    score=raw_score * 10,
+                )
+            else:
+                print(f"[Script] critic revised_script rejected: {'; '.join(revised_reasons[:6])}")
+                record_brain_decision(
+                    "script_writer",
+                    "rejected",
+                    topic_title,
+                    f"Critic revised_script failed strict validation: {'; '.join(revised_reasons[:2])}",
+                    score=0,
+                )
+                raise RuntimeError(
+                    "Critic revised_script failed strict validation: " + "; ".join(revised_reasons[:3])
+                )
+        else:
+            script_data = dict(revised)
+            provider = f"{provider}+{crew_out[1]['provider']}"
     if raw_score < critic_min:
         record_brain_decision(
             "script_writer",

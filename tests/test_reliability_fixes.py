@@ -627,6 +627,78 @@ class ScriptPayloadNormalizationTests(unittest.TestCase):
         self.assertIn("#DelhiWeather", tags)
         self.assertIn("#MonsoonUpdate", tags)
 
+    def test_critic_revision_inherits_hashtags_and_falls_back_to_draft_on_length(self) -> None:
+        import copy
+        import sys
+        import types
+
+        anchor = _fresh_anchor()
+        draft = _valid_yt_script()
+        revised = copy.deepcopy(draft)
+        revised.pop("hashtags", None)
+        # Keep the revision under 78 words while the validated draft stays in-range.
+        for sc in revised["scenes"]:
+            sc["line"] = " ".join(sc["line"].split()[:8])
+
+        topic_info = {
+            "topic": "Delhi rain alert changes morning commute plans",
+            "trend_fetched_at": anchor["fetched_at"],
+            "trend_source": anchor["source"],
+            "trend_url": anchor["url"],
+            "trend_evidence": anchor["evidence"],
+            "trend_signal_title": anchor["signal_title"],
+            "fact_context": "Delhi weather alert issued for morning commute.",
+            "category": "weather",
+        }
+
+        class FakeCrewRunner:
+            def __init__(self, *_args, **_kwargs):
+                pass
+
+            def kickoff(self):
+                return [
+                    {"output": copy.deepcopy(draft), "provider": "test-writer", "notes": []},
+                    {
+                        "output": {
+                            "overall_score": 9,
+                            "critique": "Sharp pacing.",
+                            "approved": True,
+                            "revised_script": revised,
+                        },
+                        "provider": "test-critic",
+                        "notes": [],
+                    },
+                ]
+
+        stubs = {}
+        if "requests" not in sys.modules:
+            stubs["requests"] = types.ModuleType("requests")
+        if "yaml" not in sys.modules:
+            stubs["yaml"] = types.ModuleType("yaml")
+        if "dotenv" not in sys.modules:
+            dotenv_mod = types.ModuleType("dotenv")
+            dotenv_mod.load_dotenv = lambda *a, **k: None
+            stubs["dotenv"] = dotenv_mod
+        with patch.dict(sys.modules, stubs):
+            from src import script_writer
+
+        with (
+            patch.object(script_writer, "CrewRunner", FakeCrewRunner),
+            patch.object(script_writer, "read_board_messages", return_value=[]),
+            patch.object(script_writer, "read_playbook", return_value=""),
+            patch.object(script_writer, "get_agent_brain", return_value={}),
+            patch.object(script_writer, "load_performance", return_value={"videos": []}),
+            patch.object(script_writer, "update_agent_state"),
+            patch.object(script_writer, "post_board_message"),
+            patch.object(script_writer, "record_brain_decision"),
+        ):
+            result = script_writer.write_video_script(YT_CFG, topic_info, "v1")
+
+        self.assertEqual(result["critic_score"], 9.0)
+        # Draft kept because the revision only failed word-count pacing.
+        self.assertEqual(result["scenes"], draft["scenes"])
+        self.assertGreaterEqual(len(result["hashtags"]), 4)
+
 
 class AgnesProviderTests(unittest.TestCase):
     def test_budget_and_scene_selection(self) -> None:
