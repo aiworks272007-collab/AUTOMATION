@@ -38,6 +38,208 @@ TITLE_CLICHE_PATTERNS = [
 ]
 PLACEHOLDER_VISUAL_SOURCES = {"procedural", "gradient-fallback", "silent_test"}
 
+_QUERY_STOPWORDS = {
+    "a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "with",
+    "from", "by", "as", "is", "are", "was", "were", "be", "been", "this", "that",
+    "these", "those", "into", "over", "under", "after", "before", "while", "very",
+    "scene", "shot", "image", "visual", "cinematic", "editorial", "illustration",
+    "detailed", "dramatic", "vibrant", "vertical", "portrait", "style", "photo",
+}
+
+
+def _clean_text(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def _scene_pick(scene: dict[str, Any], keys: tuple[str, ...]) -> str:
+    for key in keys:
+        val = _clean_text(scene.get(key))
+        if val:
+            return val
+    return ""
+
+
+def _derive_query_from_visual(visual: str, line: str = "") -> str:
+    words: list[str] = []
+    for raw in re.findall(r"[A-Za-z]{3,}", f"{visual} {line}"):
+        word = raw.lower()
+        if word in _QUERY_STOPWORDS or word in words:
+            continue
+        words.append(word)
+        if len(words) >= 3:
+            break
+    return " ".join(words)
+
+
+def _derive_caption_from_line(line: str) -> str:
+    words = re.findall(r"[A-Za-z0-9\u0900-\u097F]+", line or "")[:4]
+    caption = " ".join(words).strip().upper()
+    if len(caption) > 24:
+        caption = caption[:24].rsplit(" ", 1)[0].strip()
+    return caption
+
+
+def normalize_script_payload(
+    script_data: Any,
+    cfg: dict[str, Any],
+    topic_info: dict[str, Any] | None = None,
+) -> tuple[Any, list[str]]:
+    """Repair mechanical JSON/schema formatting without inventing facts or lowering quality gates.
+
+    Handles common LLM format slips (aliases, missing #Shorts, hashtags as delimiters,
+    short stock queries/captions) so the strict guardrail and critic judge the content
+    rather than brittle formatting. Content, safety, facts, word count, scene count and
+    visual distinctness are never fabricated or relaxed here.
+    """
+    repairs: list[str] = []
+    if not isinstance(script_data, dict):
+        return script_data, repairs
+
+    data = dict(script_data)
+    topic_info = topic_info if isinstance(topic_info, dict) else {}
+    topic_title = _clean_text(topic_info.get("topic") or data.get("topic") or "")
+    cfg = cfg if isinstance(cfg, dict) else {}
+
+    raw_scenes = data.get("scenes")
+    if isinstance(raw_scenes, dict):
+        try:
+            raw_scenes = [raw_scenes[k] for k in sorted(raw_scenes, key=lambda x: int(x))]
+        except Exception:
+            raw_scenes = list(raw_scenes.values())
+        repairs.append("converted scenes map to list")
+    if not isinstance(raw_scenes, list):
+        raw_scenes = []
+
+    scenes: list[dict[str, Any]] = []
+    for idx, sc in enumerate(raw_scenes):
+        if not isinstance(sc, dict):
+            scenes.append(sc)
+            continue
+        out = dict(sc)
+        line = _scene_pick(sc, ("line", "spoken_line", "narration", "voiceover", "text"))
+        visual = _scene_pick(sc, ("scene_visual", "visual", "visual_prompt", "image_prompt", "visual_description"))
+        stock_query = _scene_pick(sc, ("stock_query", "visual_query", "search_query", "query"))
+        caption = _scene_pick(sc, ("caption", "on_screen_text", "text_overlay"))
+        if not stock_query and visual:
+            stock_query = _derive_query_from_visual(visual, line)
+            if stock_query:
+                repairs.append(f"scene {idx + 1}: filled missing stock_query")
+        if not caption and line:
+            caption = _derive_caption_from_line(line)
+            if caption:
+                repairs.append(f"scene {idx + 1}: filled missing caption")
+        if line != _clean_text(sc.get("line")):
+            repairs.append(f"scene {idx + 1}: normalized line field")
+        if visual != _clean_text(sc.get("scene_visual")):
+            repairs.append(f"scene {idx + 1}: normalized scene_visual field")
+        if stock_query != _clean_text(sc.get("stock_query")):
+            repairs.append(f"scene {idx + 1}: normalized stock_query field")
+        if caption != _clean_text(sc.get("caption")):
+            repairs.append(f"scene {idx + 1}: normalized caption field")
+        out["line"] = line
+        out["scene_visual"] = visual
+        out["stock_query"] = stock_query
+        out["caption"] = caption
+        out["speaker"] = _clean_text(sc.get("speaker")) or "narrator"
+        energy = _clean_text(sc.get("energy")).lower()
+        out["energy"] = energy if energy in {"high", "suspense", "normal"} else "normal"
+        scenes.append(out)
+    data["scenes"] = scenes
+
+    joined_lines = " ".join(
+        _clean_text(sc.get("line")) for sc in scenes if isinstance(sc, dict) and _clean_text(sc.get("line"))
+    )
+    if joined_lines and _clean_text(data.get("spoken_script")) != joined_lines:
+        data["spoken_script"] = joined_lines
+        repairs.append("synced spoken_script with scene lines")
+
+    first_line = next(
+        (_clean_text(sc.get("line")) for sc in scenes if isinstance(sc, dict) and _clean_text(sc.get("line"))),
+        "",
+    )
+    original_hook = _clean_text(data.get("hook"))
+    hook = original_hook
+    hook_words = hook.split()
+    if not hook or len(hook) < 8 or len(hook_words) < 3:
+        source = first_line or topic_title or hook
+        hook = " ".join(source.split()[:8])
+        repairs.append("normalized hook length (derived from opening beat)")
+    elif len(hook_words) > 8:
+        had_question = hook.endswith("?")
+        hook = " ".join(hook_words[:8]).rstrip(" ,;:-—")
+        if had_question and not hook.endswith("?"):
+            hook += "?"
+        repairs.append("trimmed hook to 8 words")
+    data["hook"] = hook
+
+    original_title = _clean_text(data.get("title"))
+    title_base = re.sub(r"#shorts\b", "", original_title, flags=re.I).strip(" -—|")
+    topic_base = re.sub(r"#shorts\b", "", topic_title, flags=re.I).strip(" -—|")
+    norm_hook = hook.strip(" ?!.,").lower()
+    cliche = any(re.search(pat, title_base, re.I) for pat in TITLE_CLICHE_PATTERNS)
+    if not title_base or len(title_base) < 10:
+        title_base = topic_base or title_base or hook
+        cliche = any(re.search(pat, title_base, re.I) for pat in TITLE_CLICHE_PATTERNS)
+        repairs.append("rebuilt missing/short title from live topic")
+    if cliche:
+        replacement = topic_base or f"Live Update: {hook}"
+        if any(re.search(pat, replacement, re.I) for pat in TITLE_CLICHE_PATTERNS):
+            replacement = f"Live Trend Update: {hook}"
+        title_base = replacement
+        repairs.append("replaced cliché title template")
+    if norm_hook and title_base.strip(" ?!.,").lower() == norm_hook:
+        if topic_base and topic_base.strip(" ?!.,").lower() != norm_hook:
+            title_base = topic_base
+        else:
+            title_base = f"{title_base} — Key Details"
+        repairs.append("varied title that repeated hook")
+    max_base = max(4, 75 - len(" #Shorts"))
+    if len(title_base) > max_base:
+        cut = title_base[:max_base].rsplit(" ", 1)[0].strip(" -—|") or title_base[:max_base].strip()
+        title_base = cut
+        repairs.append("trimmed title to fit 75 chars")
+    new_title = f"{title_base} #Shorts"
+    if new_title != original_title:
+        if not original_title.lower().endswith("#shorts"):
+            repairs.append("added #Shorts to title")
+        data["title"] = new_title
+
+    caption = _clean_text(data.get("caption"))
+    if not caption:
+        caption = topic_title or hook or first_line
+        repairs.append("filled missing caption from live topic")
+    data["caption"] = caption
+
+    raw_tags = data.get("hashtags")
+    tags: list[str] = []
+    tokens: list[str] = []
+    if isinstance(raw_tags, str):
+        tokens = re.split(r"[\s,;]+", raw_tags)
+    elif isinstance(raw_tags, list):
+        for item in raw_tags:
+            tokens.extend(re.split(r"[\s,;]+", str(item or "")))
+    seen: set[str] = set()
+    for token in tokens:
+        cleaned = token.strip().lstrip("#").strip()
+        cleaned = re.sub(r"[^A-Za-z0-9_\u0900-\u097F]", "", cleaned)
+        if len(cleaned) < 2:
+            continue
+        tag = f"#{cleaned[:30]}"
+        if tag.lower() not in seen:
+            seen.add(tag.lower())
+            tags.append(tag)
+    if tags and not any("shorts" in t.lower() for t in tags):
+        tags.append("#Shorts")
+    elif not tags and raw_tags:
+        tags = ["#Shorts"]
+    if tags != raw_tags:
+        data["hashtags"] = tags
+        if raw_tags:
+            repairs.append("normalized hashtags list")
+
+    _ = cfg
+    return data, repairs
+
 
 def validate_trend_anchor(
     anchor: Any,

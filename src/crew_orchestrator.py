@@ -70,7 +70,9 @@ class CrewRunner:
                 temperature=task.temperature,
             )
             if not isinstance(parsed, dict):
-                feedback_history.append(f"Attempt {attempt}: Response was not valid JSON ({provider}).")
+                note = f"Attempt {attempt}: Response was not valid JSON ({provider})."
+                feedback_history.append(note)
+                print(f"[Crew] {task.agent.agent_id} {note}")
                 if provider == "offline-fallback":
                     break
                 continue
@@ -81,9 +83,15 @@ class CrewRunner:
             ok, reason = task.guardrail_fn(parsed)
             if ok:
                 return parsed, provider, feedback_history
-            feedback_history.append(f"Attempt {attempt} guardrail critique: {reason}")
-            record_brain_decision(task.agent.agent_id, "retry", task.description[:60], reason, score=40)
+            safe_reason = str(reason or "guardrail rejected output")[:280]
+            feedback_history.append(f"Attempt {attempt} guardrail critique: {safe_reason}")
+            print(
+                f"[Crew] {task.agent.agent_id} attempt {attempt}/{task.max_retries + 1} "
+                f"({provider}) rejected: {safe_reason}"
+            )
+            record_brain_decision(task.agent.agent_id, "retry", task.description[:60], safe_reason, score=40)
 
+        print(f"[Crew] {task.agent.agent_id} exhausted retries; last issue: {feedback_history[-1][:280] if feedback_history else 'unknown'}")
         return None, "offline-fallback", feedback_history
 
     def kickoff(self) -> list[dict[str, Any]]:

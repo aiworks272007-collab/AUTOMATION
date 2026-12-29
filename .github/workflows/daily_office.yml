@@ -55,31 +55,44 @@ jobs:
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install Hindi Fonts, FFmpeg & espeak-ng TTS fallback
+      - name: Prepare Hindi Font & TTS fallback (no heavy apt installs)
         run: |
-          sudo apt-get update -y
-          # One package per call: a single unknown package name must not cancel the others.
-          for p in fonts-noto-core fonts-freefont-ttf fonts-lohit-deva ffmpeg espeak-ng; do
-            sudo apt-get install -y "$p" || echo "[FONT/TTS] package $p not available, skipping"
-          done
-          fc-cache -f
-          # The video code checks this path first, so make sure a Hindi-capable font is there.
+          # FFmpeg comes from pip's imageio-ffmpeg wheel (installed in the next step), so we avoid
+          # apt-get'ing the 69 MB ffmpeg dependency tree on slow mirrors.
           TARGET=/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf
-          pick() { fc-list :lang=hi file family style | grep -v -i -E "unifont|italic|oblique" | grep -i -E "$1" | head -1 | cut -d: -f1; }
-          if [ ! -f "$TARGET" ]; then
-            SRC="$(pick 'Devanagari.*Bold')"
-            [ -z "$SRC" ] && SRC="$(pick 'Bold')"
-            [ -z "$SRC" ] && SRC="$(fc-list :lang=hi file | grep -v -i unifont | head -1 | cut -d: -f1)"
-            if [ -n "$SRC" ]; then
-              sudo mkdir -p "$(dirname "$TARGET")" && sudo cp "$SRC" "$TARGET"
-              echo "[FONT] Hindi font ready: $SRC -> $TARGET"
+          if [ ! -s "$TARGET" ]; then
+            sudo mkdir -p "$(dirname "$TARGET")"
+            TMP_FONT=/tmp/NotoSansDevanagari-Bold.ttf
+            if curl -fsSL --retry 2 --connect-timeout 10 --max-time 60 -o "$TMP_FONT" \
+              "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf" \
+              && [ -s "$TMP_FONT" ]; then
+              sudo cp "$TMP_FONT" "$TARGET"
+              echo "[FONT] Downloaded Noto Sans Devanagari Bold"
             else
-              echo "[FONT] WARNING: no Hindi font found on this runner"
+              echo "[FONT] Direct download failed; trying tiny fonts-lohit-deva fallback"
+              timeout 120s bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq fonts-lohit-deva' || true
+              SRC="$(fc-list :lang=hi file | grep -v -i unifont | head -1 | cut -d: -f1 || true)"
+              if [ -n "$SRC" ] && [ -f "$SRC" ]; then sudo cp "$SRC" "$TARGET"; fi
             fi
           else
             echo "[FONT] Hindi font already present: $TARGET"
           fi
-          fc-cache -f
+          fc-cache -f >/dev/null 2>&1 || true
+          if [ ! -s "$TARGET" ]; then
+            echo "[FONT] ERROR: no Hindi-capable font available on this runner"
+            exit 1
+          fi
+          echo "[FONT] Hindi font ready: $TARGET"
+          if ! command -v espeak-ng >/dev/null 2>&1 && ! command -v espeak >/dev/null 2>&1; then
+            echo "[TTS] Installing lightweight espeak-ng fallback (bounded timeout)"
+            timeout 300s bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng' \
+              || echo "[TTS] espeak-ng unavailable right now; Edge-TTS remains primary"
+          fi
+          if command -v espeak-ng >/dev/null 2>&1 || command -v espeak >/dev/null 2>&1; then
+            echo "[TTS] espeak fallback ready"
+          else
+            echo "[TTS] espeak fallback not installed (Edge-TTS primary still active)"
+          fi
 
       - name: Install Python dependencies
         run: |

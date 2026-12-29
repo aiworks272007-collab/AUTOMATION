@@ -742,10 +742,10 @@ def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[
                     ],
                 }
                 if model.startswith("openai/gpt-oss"):
-                    body["max_completion_tokens"] = 2400
+                    body["max_completion_tokens"] = 3000
                     body["reasoning_effort"] = "low"
                 else:
-                    body["max_tokens"] = 2400
+                    body["max_tokens"] = 3000
                 if json_mode:
                     body["response_format"] = {"type": "json_object"}
                 r = requests.post(
@@ -768,9 +768,10 @@ def _call_groq(system_prompt: str, user_prompt: str, temp: float) -> tuple[dict[
                 if r.status_code in {401, 403}:
                     _PROVIDER_COOLDOWN_UNTIL["groq"] = time.monotonic() + 300.0
                     return None, ""
-                if r.status_code in {402, 413, 429, 503}:
+                if r.status_code in {402, 413, 429, 500, 502, 503, 504}:
                     rate_limited = True
-                    _cooldown_model("groq", model, 120.0 if r.status_code == 429 else 60.0)
+                    transient = r.status_code in {500, 502, 503, 504}
+                    _cooldown_model("groq", model, 120.0 if r.status_code == 429 else (25.0 if transient else 60.0))
                     break  # try the next model; quotas are often per-model
                 if r.status_code == 400 and json_mode:
                     continue  # retry same model without strict JSON mode
@@ -825,11 +826,9 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key or "your_" in key:
         return None, ""
-    models = (
-        ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash")
-        if fast_only
-        else ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
-    )
+    # Prefer the flash-lite model that has been reliably available; keep the rest as fallbacks.
+    models = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash")
+    _ = fast_only
     attempted = 0
     rate_limited = False
     for model in models:
@@ -838,15 +837,20 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
         attempted += 1
         try:
             _pace_provider("gemini")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             r = requests.post(
                 url,
+                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
                     "contents": [{"parts": [{"text": user_prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": temp},
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "temperature": temp,
+                        "maxOutputTokens": 4096,
+                    },
                 },
-                timeout=30,
+                timeout=35,
             )
             if r.status_code == 200:
                 try:
@@ -864,17 +868,21 @@ def _call_gemini(system_prompt: str, user_prompt: str, temp: float, fast_only: b
             if r.status_code in {401, 403}:
                 _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.monotonic() + 300.0
                 return None, ""
-            if r.status_code in {402, 413, 429, 503}:
+            if r.status_code in {402, 413, 429, 500, 502, 503, 504}:
                 rate_limited = True
-                _cooldown_model("gemini", model, 120.0 if r.status_code == 429 else 60.0)
+                transient = r.status_code in {500, 502, 503, 504}
+                _cooldown_model("gemini", model, 120.0 if r.status_code == 429 else (25.0 if transient else 60.0))
             elif r.status_code == 404:
                 _cooldown_model("gemini", model, 600.0)
             # Always try the remaining models; cooldowns are per-model until one succeeds.
         except Exception as exc:
-            print(f"[LLM] gemini:{model} error: {exc}")
-            _cooldown_model("gemini", model, 45.0)
+            msg = str(exc)
+            # Never include request URLs/headers; only the exception class + short reason.
+            safe_msg = msg.split("?")[0][:120]
+            print(f"[LLM] gemini:{model} error: {type(exc).__name__}: {safe_msg}")
+            _cooldown_model("gemini", model, 20.0)
     if attempted and rate_limited:
-        _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.monotonic() + 45.0
+        _PROVIDER_COOLDOWN_UNTIL["gemini"] = time.monotonic() + 25.0
     return None, ""
 
 

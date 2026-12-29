@@ -52,12 +52,42 @@ jobs:
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install FFmpeg, Fonts & Original IG Reels dependencies
+      - name: Install Original IG Reels Python dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
           python -m pip install --upgrade pip
           pip install edge-tts Pillow requests imageio-ffmpeg boto3
+
+      - name: Prepare FFmpeg, Fonts & espeak-ng fallback (fast)
+        run: |
+          # FFmpeg is bundled in the imageio-ffmpeg wheel, avoiding the slow apt ffmpeg tree.
+          python -c "import imageio_ffmpeg; print('[FFMPEG]', imageio_ffmpeg.get_ffmpeg_exe())"
+          if [ ! -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ] \
+             && [ ! -s /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf ] \
+             && [ ! -s /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf ]; then
+            sudo mkdir -p /usr/share/fonts/truetype/noto
+            if curl -fsSL --retry 2 --connect-timeout 10 --max-time 60 -o /tmp/NotoSans-Bold.ttf \
+              "https://raw.githubusercontent.com/googlefonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Bold.ttf" \
+              && [ -s /tmp/NotoSans-Bold.ttf ]; then
+              sudo cp /tmp/NotoSans-Bold.ttf /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf
+              echo "[FONT] Downloaded Noto Sans Bold"
+            else
+              echo "[FONT] Direct font download failed; trying tiny fonts-dejavu-core fallback"
+              timeout 120s bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core' || true
+            fi
+          else
+            echo "[FONT] Renderer font already present on runner"
+          fi
+          fc-cache -f >/dev/null 2>&1 || true
+          if ! command -v espeak-ng >/dev/null 2>&1 && ! command -v espeak >/dev/null 2>&1; then
+            echo "[TTS] Installing lightweight espeak-ng fallback (bounded timeout)"
+            timeout 300s bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng' \
+              || echo "[TTS] espeak-ng unavailable right now; Edge-TTS remains primary"
+          fi
+          if command -v espeak-ng >/dev/null 2>&1 || command -v espeak >/dev/null 2>&1; then
+            echo "[TTS] espeak fallback ready"
+          else
+            echo "[TTS] espeak fallback not installed (Edge-TTS primary still active)"
+          fi
 
       - name: Run Autonomous IG Brain Pre-Run Sync & Strategy
         env:

@@ -285,9 +285,13 @@ def has_banned_clip_reference(text: str) -> str | None:
     return None
 
 
-def clean_hashtags(tags: list[str] | None, fallback: list[str] | None = None) -> list[str]:
+def clean_hashtags(tags: list[str] | str | None, fallback: list[str] | None = None) -> list[str]:
     """Normalize and keep 5 to 8 unique hashtags."""
-    merged = list(tags or []) + list(fallback or []) + ["#TrendingNow", "#Reels", "#Explained", "#DidYouKnow", "#OriginalContent"]
+    if isinstance(tags, str):
+        tag_items = [t for t in re.split(r"[\s,;]+", tags) if t.strip()]
+    else:
+        tag_items = list(tags or [])
+    merged = tag_items + list(fallback or []) + ["#TrendingNow", "#Reels", "#Explained", "#DidYouKnow", "#OriginalContent"]
     out: list[str] = []
     seen: set[str] = set()
     for raw in merged:
@@ -369,58 +373,83 @@ def call_ig_llm(
     max_tokens: int = 1500,
 ) -> tuple[dict[str, Any] | None, str]:
     """Standalone multi-provider JSON LLM client (Groq -> Gemini), zero src/ imports."""
-    for provider, env_key, url, model in (
-        ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
-    ):
-        key = os.getenv(env_key, "").strip()
-        if not key or "your_" in key:
-            continue
-        try:
-            code, raw = http_request(
-                "POST",
-                url,
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                json_body={
-                    "model": model,
-                    "temperature": temperature,
-                    "max_tokens": max_tokens,
-                    "response_format": {"type": "json_object"},
-                    "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
-                },
-                timeout=35,
-            )
-            if code == 200:
-                payload = json.loads(raw.decode("utf-8"))
-                parsed = _parse_json_object(payload["choices"][0]["message"]["content"])
-                if parsed:
-                    return parsed, provider
-        except Exception:
-            continue
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if groq_key and "your_" not in groq_key:
+        for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            for json_mode in (True, False):
+                try:
+                    body: dict[str, Any] = {
+                        "model": model,
+                        "temperature": temperature,
+                        "max_completion_tokens": max(3000, int(max_tokens)),
+                        "reasoning_effort": "low",
+                        "messages": [
+                            {
+                                "role": "system",
+                                "content": sys_prompt if json_mode else sys_prompt + "\n\nReturn ONLY one JSON object.",
+                            },
+                            {"role": "user", "content": user_prompt},
+                        ],
+                    }
+                    if json_mode:
+                        body["response_format"] = {"type": "json_object"}
+                    code, raw = http_request(
+                        "POST",
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                        json_body=body,
+                        timeout=45,
+                    )
+                    if code == 200:
+                        payload = json.loads(raw.decode("utf-8"))
+                        parsed = _parse_json_object(payload["choices"][0]["message"]["content"])
+                        if parsed:
+                            print(f"[IG-LLM] Using groq:{model}")
+                            return parsed, f"groq:{model}"
+                        continue
+                    print(f"[IG-LLM] groq:{model} HTTP {code}: {raw.decode('utf-8', 'ignore')[:140]}")
+                    if code in {401, 403, 429, 503}:
+                        break
+                    if code == 400 and json_mode:
+                        continue
+                    break
+                except Exception as exc:
+                    print(f"[IG-LLM] groq:{model} error: {type(exc).__name__}")
+                    break
 
     gem = os.getenv("GEMINI_API_KEY", "").strip()
     if gem and "your_" not in gem:
-        try:
-            code, raw = http_request(
-                "POST",
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={gem}",
-                json_body={
-                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                    "contents": [{"parts": [{"text": user_prompt}]}],
-                    "generationConfig": {
-                        "responseMimeType": "application/json",
-                        "temperature": temperature,
-                        "maxOutputTokens": max_tokens,
+        for model in ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"):
+            try:
+                code, raw = http_request(
+                    "POST",
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": gem, "Content-Type": "application/json"},
+                    json_body={
+                        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                        "contents": [{"parts": [{"text": user_prompt}]}],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "temperature": temperature,
+                            "maxOutputTokens": max(4096, int(max_tokens)),
+                        },
                     },
-                },
-                timeout=35,
-            )
-            if code == 200:
-                payload = json.loads(raw.decode("utf-8"))
-                parsed = _parse_json_object(payload["candidates"][0]["content"]["parts"][0]["text"])
-                if parsed:
-                    return parsed, "gemini"
-        except Exception:
-            pass
+                    timeout=35,
+                )
+                if code == 200:
+                    payload = json.loads(raw.decode("utf-8"))
+                    parsed = _parse_json_object(payload["candidates"][0]["content"]["parts"][0]["text"])
+                    if parsed:
+                        print(f"[IG-LLM] Using gemini:{model}")
+                        return parsed, f"gemini:{model}"
+                    continue
+                print(f"[IG-LLM] gemini:{model} HTTP {code}: {raw.decode('utf-8', 'ignore')[:140]}")
+                if code in {401, 403, 429, 503}:
+                    break
+            except Exception as exc:
+                print(f"[IG-LLM] gemini:{model} error: {type(exc).__name__}")
+                continue
+    print("[IG-LLM] All providers unavailable/capped -> offline-fallback")
     return None, "offline-fallback"
 
 
@@ -445,11 +474,15 @@ def call_ig_llm_guarded(
         parsed, provider = call_ig_llm(full_sys, prompt, temperature=temperature, max_tokens=max_tokens)
         if not isinstance(parsed, dict):
             critiques.append(f"Attempt {attempt}: Invalid or non-JSON output.")
+            print(f"[IG-LLM] attempt {attempt}/{max_retries + 1} invalid JSON ({provider})")
             continue
         if guardrail_fn is None:
             return parsed, provider
         ok, reason = guardrail_fn(parsed)
         if ok:
             return parsed, provider
-        critiques.append(f"Attempt {attempt}: {reason}")
+        safe_reason = str(reason or "guardrail rejected output")[:260]
+        critiques.append(f"Attempt {attempt}: {safe_reason}")
+        print(f"[IG-LLM] attempt {attempt}/{max_retries + 1} ({provider}) rejected: {safe_reason}")
+    print(f"[IG-LLM] exhausted retries; last issue: {critiques[-1][:260] if critiques else 'unknown'}")
     return None, "offline-fallback"

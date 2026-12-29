@@ -16,7 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from scripts import check_views_sync, ig_brain_improver, ig_policy_guard, ig_reel_renderer, publish_instagram
+from scripts import check_views_sync, ig_brain_improver, ig_common, ig_policy_guard, ig_reel_renderer, publish_instagram
 from scripts import ig_original_producer as producer
 from src import agnes_provider, dry_run_sandbox, niche_rules, quality_rules, schedule_utils, secret_scan, trend_logic, tts_fallback
 
@@ -540,6 +540,92 @@ class QualityRulesTests(unittest.TestCase):
         fallback = _valid_yt_script()
         fallback["is_fallback"] = True
         self.assertTrue(any("fallback" in r.lower() for r in check(fallback)))
+
+
+class ScriptPayloadNormalizationTests(unittest.TestCase):
+    def test_mechanical_repairs_let_good_script_pass_guardrail(self) -> None:
+        data = _valid_yt_script()
+        data["title"] = data["title"].replace(" #Shorts", "")
+        data["hook"] = "Why Delhi rain matters so much for commuters today right now"
+        data["hashtags"] = "DelhiWeather, RainAlert IndiaWeather MonsoonUpdate Shorts"
+        data["scenes"][0].pop("stock_query")
+        data["scenes"][0]["caption"] = ""
+        data["scenes"][1]["line"] = data["scenes"][1]["line"]  # unchanged control
+        normalized, repairs = quality_rules.normalize_script_payload(
+            data, YT_CFG, {"topic": "Delhi rain alert"}
+        )
+        joined = " ".join(repairs)
+        self.assertIn("#Shorts", normalized["title"])
+        self.assertLessEqual(len(normalized["hook"].split()), 8)
+        self.assertIsInstance(normalized["hashtags"], list)
+        self.assertTrue(normalized["scenes"][0]["stock_query"])
+        self.assertTrue(normalized["scenes"][0]["caption"])
+        self.assertIn("filled missing stock_query", joined)
+        reasons = quality_rules.validate_script_quality(
+            YT_CFG,
+            normalized,
+            duration_sec=32.0,
+            width=1080,
+            height=1920,
+            has_audio=True,
+            visual_source_counts={"agnes-video": 2, "pexels-video": 6},
+        )
+        self.assertEqual(reasons, [])
+
+    def test_normalization_never_relaxes_content_quality_gates(self) -> None:
+        data = _valid_yt_script()
+        data["hashtags"] = "DelhiWeather, RainAlert, IndiaWeather, MonsoonUpdate, Shorts"
+        normalized, _ = quality_rules.normalize_script_payload(data, YT_CFG, {"topic": "Delhi rain"})
+        self.assertIsInstance(normalized["hashtags"], list)
+
+        risky = _valid_yt_script()
+        risky["caption"] = "Guaranteed income from this stock tip"
+        normalized_risky, _ = quality_rules.normalize_script_payload(risky, YT_CFG, {"topic": "Delhi rain"})
+        reasons = quality_rules.validate_script_quality(
+            YT_CFG,
+            normalized_risky,
+            duration_sec=32.0,
+            width=1080,
+            height=1920,
+            has_audio=True,
+            visual_source_counts={"agnes-video": 2, "pexels-video": 6},
+        )
+        self.assertTrue(any("Risky" in r for r in reasons))
+
+        short = _valid_yt_script()
+        for sc in short["scenes"]:
+            sc["line"] = "Delhi rain update today"
+        normalized_short, _ = quality_rules.normalize_script_payload(short, YT_CFG, {"topic": "Delhi rain"})
+        reasons = quality_rules.validate_script_quality(
+            YT_CFG,
+            normalized_short,
+            duration_sec=32.0,
+            width=1080,
+            height=1920,
+            has_audio=True,
+            visual_source_counts={"agnes-video": 2, "pexels-video": 6},
+        )
+        self.assertTrue(any("78-112" in r for r in reasons))
+
+        seven = _valid_yt_script()
+        seven["scenes"] = seven["scenes"][:7]
+        normalized_seven, _ = quality_rules.normalize_script_payload(seven, YT_CFG, {"topic": "Delhi rain"})
+        reasons = quality_rules.validate_script_quality(
+            YT_CFG,
+            normalized_seven,
+            duration_sec=32.0,
+            width=1080,
+            height=1920,
+            has_audio=True,
+            visual_source_counts={"agnes-video": 2, "pexels-video": 6},
+        )
+        self.assertTrue(any("8 micro-beats" in r for r in reasons))
+
+    def test_ig_hashtag_string_is_normalized(self) -> None:
+        tags = ig_common.clean_hashtags("#DelhiWeather, #RainAlert, #IndiaWeather, #MonsoonUpdate, #DelhiTraffic")
+        self.assertGreaterEqual(len(tags), 5)
+        self.assertIn("#DelhiWeather", tags)
+        self.assertIn("#MonsoonUpdate", tags)
 
 
 class AgnesProviderTests(unittest.TestCase):
@@ -1526,6 +1612,11 @@ class SafetyAndWorkflowTests(unittest.TestCase):
         self.assertIn("mode: \"trend_first_all_topics\"", config)
         self.assertIn("agnes_clips_per_video: 2", config)
         self.assertIn("agnes_clips_per_reel: 1", config)
+        # Keep setup fast on throttled GitHub mirrors: no heavy apt ffmpeg/fonts trees.
+        self.assertNotIn("fonts-noto-core", office)
+        self.assertNotIn("apt-get install -y -qq ffmpeg", ig)
+        self.assertIn("notofonts", office)
+        self.assertIn("imageio_ffmpeg", ig)
 
 
 if __name__ == "__main__":

@@ -211,6 +211,23 @@ def _with_anchor(payload: dict[str, Any], topic_obj: dict[str, Any], anchor: dic
     return out
 
 
+def _derive_visual_query(scene_visual: str) -> str:
+    stop = {
+        "the", "and", "with", "from", "into", "over", "under", "this", "that",
+        "cinematic", "scene", "shot", "visual", "image", "editorial", "illustration",
+        "detailed", "dramatic", "vibrant", "vertical", "portrait", "style", "photo",
+    }
+    words: list[str] = []
+    for raw in re.findall(r"[A-Za-z]{3,}", scene_visual or ""):
+        word = raw.lower()
+        if word in stop or word in words:
+            continue
+        words.append(word)
+        if len(words) >= 3:
+            break
+    return " ".join(words)
+
+
 def _sanitize_script_payload(
     payload: dict[str, Any],
     topic_obj: dict[str, Any],
@@ -222,10 +239,22 @@ def _sanitize_script_payload(
     for sc in raw_scenes:
         if not isinstance(sc, dict):
             continue
-        line = re.sub(r"\s+", " ", str(sc.get("line", ""))).strip()
-        scene_visual = re.sub(r"\s+", " ", str(sc.get("scene_visual") or sc.get("visual") or "")).strip()
-        visual_query = re.sub(r"\s+", " ", str(sc.get("visual_query") or sc.get("stock_query") or "")).strip()
-        caption = re.sub(r"\s+", " ", str(sc.get("caption", ""))).strip().upper()
+        line = re.sub(r"\s+", " ", str(sc.get("line") or sc.get("spoken_line") or sc.get("narration") or "")).strip()
+        scene_visual = re.sub(
+            r"\s+",
+            " ",
+            str(sc.get("scene_visual") or sc.get("visual") or sc.get("visual_prompt") or ""),
+        ).strip()
+        visual_query = re.sub(
+            r"\s+",
+            " ",
+            str(sc.get("visual_query") or sc.get("stock_query") or sc.get("search_query") or ""),
+        ).strip()
+        if not visual_query and scene_visual:
+            visual_query = _derive_visual_query(scene_visual)
+        caption = re.sub(r"\s+", " ", str(sc.get("caption") or sc.get("on_screen_text") or "")).strip().upper()
+        if not caption and line:
+            caption = " ".join(re.findall(r"[A-Za-z0-9]+", line)[:3]).upper()[:24]
         scenes.append(
             {
                 "line": line,
@@ -242,7 +271,7 @@ def _sanitize_script_payload(
     post_caption = str(payload.get("post_caption") or payload.get("caption") or "").strip()
     if len(post_caption) > 2100:
         post_caption = post_caption[:2100].rsplit(" ", 1)[0].strip()
-    hashtags = clean_hashtags(list(payload.get("hashtags") or []), fallback_hashtags)
+    hashtags = clean_hashtags(payload.get("hashtags") or [], fallback_hashtags)
     spoken = " ".join(str(sc.get("line", "")).strip() for sc in scenes if str(sc.get("line", "")).strip())
     return {
         "hook_caption": hook_caption,
@@ -317,20 +346,27 @@ def _write_and_critique_genz_script(
     )
 
     def _script_guardrail(cand: dict[str, Any]) -> tuple[bool, str]:
-        check_payload = _with_anchor(cand, topic_obj, anchor)
+        sanitized = _with_anchor(
+            _sanitize_script_payload(cand, topic_obj, anchor, fallback_hashtags),
+            topic_obj,
+            anchor,
+        )
+        if sanitized != cand:
+            cand.clear()
+            cand.update(sanitized)
         reasons = validate_ig_script_quality(
-            check_payload,
+            sanitized,
             max_age_hours=IG_TREND_MAX_AGE_HOURS,
             critic_min=IG_CRITIC_MIN_SCORE,
             require_critic=False,
         )
         blob = " ".join(
             [
-                str(cand.get("hook_caption", "")),
-                str(cand.get("post_caption", "") or cand.get("caption", "")),
+                str(sanitized.get("hook_caption", "")),
+                str(sanitized.get("post_caption", "") or sanitized.get("caption", "")),
                 " ".join(
                     str(sc.get("line", ""))
-                    for sc in (cand.get("scenes") or [])
+                    for sc in (sanitized.get("scenes") or [])
                     if isinstance(sc, dict)
                 ),
             ]
@@ -339,6 +375,7 @@ def _write_and_critique_genz_script(
         if banned:
             reasons.append(f"Original-content violation: remove '{banned}' reference.")
         if reasons:
+            print(f"[IG-Script] draft guardrail rejected: {'; '.join(reasons[:5])}")
             return False, " ".join(reasons[:4])
         return True, "OK"
 
@@ -348,9 +385,9 @@ def _write_and_critique_genz_script(
         sys_prompt=sys_prompt,
         user_prompt=user_prompt,
         guardrail_fn=_script_guardrail,
-        max_retries=1,
+        max_retries=2,
         temperature=0.65,
-        max_tokens=2000,
+        max_tokens=3000,
     )
     if not isinstance(draft, dict):
         raise RuntimeError("IG scriptwriter failed strict guardrails; evergreen fallback is disabled.")
@@ -396,7 +433,7 @@ def _write_and_critique_genz_script(
         guardrail_fn=_critic_guardrail,
         max_retries=1,
         temperature=0.25,
-        max_tokens=2200,
+        max_tokens=3000,
     )
     if not isinstance(critique, dict):
         raise RuntimeError("IG retention critic unavailable; refusing to publish an unverified score.")
@@ -404,19 +441,24 @@ def _write_and_critique_genz_script(
     revised = critique.get("revised_script")
     final_payload: dict[str, Any] = draft
     if isinstance(revised, dict):
+        revised_sanitized = _with_anchor(
+            _sanitize_script_payload(revised, topic_obj, anchor, fallback_hashtags),
+            topic_obj,
+            anchor,
+        )
         revised_reasons = validate_ig_script_quality(
-            _with_anchor(revised, topic_obj, anchor),
+            revised_sanitized,
             max_age_hours=IG_TREND_MAX_AGE_HOURS,
             critic_min=IG_CRITIC_MIN_SCORE,
             require_critic=False,
         )
         revised_blob = " ".join(
             [
-                str(revised.get("hook_caption", "")),
-                str(revised.get("post_caption", "") or revised.get("caption", "")),
+                str(revised_sanitized.get("hook_caption", "")),
+                str(revised_sanitized.get("post_caption", "") or revised_sanitized.get("caption", "")),
                 " ".join(
                     str(sc.get("line", ""))
-                    for sc in (revised.get("scenes") or [])
+                    for sc in (revised_sanitized.get("scenes") or [])
                     if isinstance(sc, dict)
                 ),
             ]
@@ -425,10 +467,11 @@ def _write_and_critique_genz_script(
         if banned:
             revised_reasons.append(f"Original-content violation: remove '{banned}' reference.")
         if revised_reasons:
+            print(f"[IG-Script] critic revised_script rejected: {'; '.join(revised_reasons[:5])}")
             raise RuntimeError(
                 "IG critic revision failed strict validation: " + "; ".join(revised_reasons[:3])
             )
-        final_payload = revised
+        final_payload = revised_sanitized
 
     try:
         raw_critic_score = float(critique.get("overall_score", 0))

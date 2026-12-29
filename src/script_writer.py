@@ -28,7 +28,7 @@ from .trend_logic import (
     infer_category,
     parse_iso_utc,
 )
-from .quality_rules import TITLE_CLICHE_PATTERNS
+from .quality_rules import TITLE_CLICHE_PATTERNS, normalize_script_payload
 
 BANNED_CLICHES = {
     "ASLI KAHANI SHURU",
@@ -288,10 +288,31 @@ def write_video_script(
         f"Guardrails: {guardrails[:5]}\nPlaybook: {playbook[:330]}\nBoard: {board_context}{fix_note}"
     )
 
+    def _apply_normalization(data: dict, label: str) -> None:
+        normalized, repairs = normalize_script_payload(data, cfg, topic_info)
+        if isinstance(normalized, dict) and normalized != data:
+            data.clear()
+            data.update(normalized)
+        if repairs:
+            print(f"[Script] {label} repaired: {'; '.join(dict.fromkeys(repairs))[:300]}")
+
     def _draft_guardrail(data: dict) -> tuple[bool, str]:
+        if not isinstance(data, dict):
+            print(f"[Script] draft guardrail rejected: output is not a JSON object ({type(data).__name__})")
+            return False, "Script payload must be a JSON object."
+        _apply_normalization(data, "draft")
         reasons = _validate_script_payload(data, cfg, topic_info, require_trend_anchor=True)
         if reasons:
+            print(
+                "[Script] draft guardrail rejected: "
+                f"{'; '.join(reasons[:6])} | scenes={len(data.get('scenes') or [])} "
+                f"words={_script_word_count(data)} title={str(data.get('title', ''))[:50]!r}"
+            )
             return False, " ".join(reasons[:4])
+        print(
+            f"[Script] draft guardrail passed: scenes={len(data.get('scenes') or [])} "
+            f"words={_script_word_count(data)}"
+        )
         return True, "OK"
 
     writer_task = CrewTask(
@@ -301,7 +322,7 @@ def write_video_script(
         system_prompt=writer_sys,
         user_payload=writer_payload,
         guardrail_fn=_draft_guardrail,
-        max_retries=1,
+        max_retries=2,
         task_role="creative",
     )
 
@@ -342,7 +363,7 @@ def write_video_script(
             "ensure exactly 8 scenes and 78-112 spoken words."
         ),
         guardrail_fn=_critic_guardrail,
-        max_retries=0,
+        max_retries=1,
         task_role="critic",
     )
 
@@ -352,7 +373,11 @@ def write_video_script(
     critic_out = crew_out[1]["output"] if len(crew_out) > 1 else None
 
     if not draft_data:
-        raise RuntimeError("LLM script generation failed guardrails; boilerplate fallback is disabled.")
+        raise RuntimeError(
+            "LLM script generation failed guardrails; boilerplate fallback is disabled. "
+            f"Writer notes: {'; '.join(crew_out[0].get('notes', [])[-2:])[:240]}"
+        )
+    _apply_normalization(draft_data, "post-crew draft")
     draft_reasons = _validate_script_payload(draft_data, cfg, topic_info, require_trend_anchor=False)
     if draft_reasons:
         raise RuntimeError(f"Draft script failed strict validation: {'; '.join(draft_reasons[:3])}")
@@ -378,8 +403,11 @@ def write_video_script(
     critic_critique = str(critic_out.get("critique", ""))[:180]
     revised = critic_out.get("revised_script")
     if isinstance(revised, dict):
+        revised = dict(revised)
+        _apply_normalization(revised, "critic revised_script")
         revised_reasons = _validate_script_payload(revised, cfg, topic_info, require_trend_anchor=False)
         if revised_reasons:
+            print(f"[Script] critic revised_script rejected: {'; '.join(revised_reasons[:6])}")
             record_brain_decision(
                 "script_writer",
                 "rejected",
