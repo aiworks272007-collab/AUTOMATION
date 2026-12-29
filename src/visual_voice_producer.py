@@ -718,6 +718,7 @@ def produce_visuals_and_voice(
     # Fit narration into the strict 28-38s QA window without changing pitch.
     # Edge-TTS duration varies by language/voice, so apply one gentle atempo pass
     # when needed and scale WordBoundary captions by the inverse factor.
+    ffmpeg = get_ffmpeg_bin()
     scene_durations = [float(probe_media(Path(p), default_dur=3.2)["duration_sec"]) for p in scene_audios]
     pads = [0.03] * max(0, len(scene_audios) - 1) + [0.25]
     tempo = compute_voice_tempo(
@@ -764,7 +765,6 @@ def produce_visuals_and_voice(
     voiceover_mp3 = job_dir / "voiceover.mp3"
     concat_a = job_dir / "audio_concat.txt"
     concat_a.write_text("\n".join(f"file '{Path(p).as_posix()}'" for p in scene_audios), encoding="utf-8")
-    ffmpeg = get_ffmpeg_bin()
     subprocess.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_a), "-c", "copy", str(voiceover_mp3)], capture_output=True, check=False)
 
     bgm_idx = 0 if "mystery" in str(script_data.get("genre", "")).lower() or "psychology" in str(script_data.get("genre", "")).lower() else 1
