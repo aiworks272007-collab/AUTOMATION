@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T16:01:39+05:30",
+  "updated_at": "2026-12-29T17:00:31+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -10,7 +10,7 @@
     "min_target_plays": 1000,
     "active_editing_skill": "split_fact_focus",
     "active_duration_target_sec": 32,
-    "active_hypothesis": "Switch to kinetic_broll_pulse to inject high‑energy B‑roll synced to a punchy, trend‑driven hook, leveraging the proven “sharp best‑friend” voice while tightening visual pacing.",
+    "active_hypothesis": "A fast‑paced kinetic B‑roll with rapid cuts synced to a trending sound will boost watch‑through, while a hook that asks a bold, relatable question and adds an eye‑catching emoji will improve click‑through rates.",
     "last_skill_rotation_date": "2026-12-29",
     "topic_mode": "trend_first_all_topics",
     "quality_gates": {
@@ -42,7 +42,8 @@
       "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
       "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
       "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
-      "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll"
+      "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll",
+      "Start with a bold, relatable question + an emoji (e.g., \"Ever wonder why… 🤔\") then flash the payoff in the next 2‑3 seconds"
     ],
     "avoid_patterns": [],
     "schema_version": 2,
@@ -70,7 +71,7 @@
         "status": "probation"
       },
       "split_fact_focus": {
-        "posts": 2,
+        "posts": 3,
         "total_plays": 0,
         "avg_plays": 0,
         "status": "probation"
@@ -253,6 +254,12 @@
   },
   "thinking_log": [
     {
+      "timestamp": "2026-12-29T17:00:02+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "Recent posts show zero plays despite varied edit skills; trend signals are being used but engagement is nil, indicating the current hook style and duration aren’t resonating with Gen‑Z. We need a higher‑energy kinetic edit and a punchier ho",
+      "action_taken": "Mode=trend_first_all_topics, skill=split_fact_focus, target_dur=32s, categories_seen=['general', 'tech', 'business', 'world']"
+    },
+    {
       "timestamp": "2026-12-29T15:56:33+05:30",
       "trigger": "daily_pre_run",
       "diagnosis": "All recent reels have zero plays and insight errors, indicating the current split_fact_focus style isn’t resonating yet and the hook isn’t capitalizing on live‑trend momentum.",
@@ -360,6 +367,13 @@
         "avg_plays": 0
       },
       "business": {
+        "posts": 1,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0
+      },
+      "world": {
         "posts": 1,
         "total_plays": 0,
         "total_saves": 0,
