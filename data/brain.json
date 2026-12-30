@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T23:07:12+05:30",
+  "updated_at": "2026-12-30T14:43:10+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -39,9 +39,15 @@
         "yt_views": 99
       }
     ],
-    "channel_baseline_views": 15.5
+    "channel_baseline_views": 16.1
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-30T14:39:49+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 25 live YT videos (imported 0 channel uploads). Avg views=16.1.",
+      "action_taken": "Winners=['AI Life Hacks & Tools'], top_hooks=4."
+    },
     {
       "timestamp": "2026-12-29T22:59:44+05:30",
       "trigger": "low_views_pivot",
@@ -212,6 +218,30 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Ladakh Snow Rescue: 4 Din Mein Zinda Kaise? #Shorts",
+      "reason": "Passed strict trend/script/visual/audio/thumbnail checks",
+      "score": 90,
+      "timestamp": "2026-12-30T14:43:10+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "Ladakh Snow Survival AI Tracking & Rescue Tech",
+      "reason": "Critic score=9/10: The original hook was strong but the script drifted into generic narration and exceeded word count. ",
+      "score": 90.0,
+      "timestamp": "2026-12-30T14:40:50+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Ladakh Snow Survival AI Tracking & Rescue Tech",
+      "reason": "Live anchor=GoogleNewsIndiaEN (gemini:gemini-3.5-flash-lite)",
+      "score": 85,
+      "timestamp": "2026-12-30T14:40:29+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -427,30 +457,6 @@
       "reason": "Topics repeated recent channel titles or lacked concrete fact_context.",
       "score": 40,
       "timestamp": "2026-12-28T15:05:53+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "approved",
-      "topic": "Newcastle vs Man City Ka Hidden Physics Secret! #Shorts",
-      "reason": "Passed strict hook, real visuals, thumbnail & monetization checks",
-      "score": 92,
-      "timestamp": "2026-12-27T21:38:59+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "approved",
-      "topic": "newcastle vs man city",
-      "reason": "Critic score=8/10: Hook is catchy but feels generic; Hinglish is okay but some lines sound preachy. Visual cues are vag",
-      "score": 80,
-      "timestamp": "2026-12-27T21:29:31+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "polished",
-      "topic": "afc champions league",
-      "reason": "Critic score=6/10: Hook is decent but could be more curiosity-driven. Hinglish lines feel a bit textbook and lack punch",
-      "score": 60,
-      "timestamp": "2026-12-27T14:05:50+05:30"
     }
   ],
   "rejected_topics": [

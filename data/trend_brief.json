@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-29",
-  "fetched_at": "2026-12-29T17:29:56+00:00",
-  "fresh_for_slot": "2026-12-29_v2",
-  "slot_time": "06:29",
+  "date": "2026-12-30",
+  "fetched_at": "2026-12-30T09:09:49+00:00",
+  "fresh_for_slot": "2026-12-30_v1",
+  "slot_time": "00:45",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
     "AI Life Hacks & Tools"
   ],
-  "provider": "groq:openai/gpt-oss-120b",
+  "provider": "gemini:gemini-3.5-flash-lite",
   "acted_on_feedback": true,
   "research_telemetry": {
     "total_signals_scanned": 110,
-    "live_signals_safe": 109,
-    "live_signals_kept": 61,
-    "unsafe_signals_rejected": 1,
+    "live_signals_safe": 110,
+    "live_signals_kept": 60,
+    "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTrendingIN": 20,
@@ -23,14 +23,13 @@
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
       "GoogleNewsWorld": 12,
-      "HackerNews": 8,
-      "YouTubeTrendingShorts": 24
+      "YouTubeTrendingShorts": 24,
+      "HackerNews": 8
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "deepti sharma",
-      "kashmir temperature",
-      "Minecraft But Your XP = Wealth!"
+      "Minecraft But Your XP = Wealth!",
+      "Hrithik Roshan + Aryan Khan Film & Spirit 3 Minute Trailer | Deeksha Sharma"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
@@ -38,76 +37,76 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "nakhrewaalii movie",
+        "title": "brisbane roar vs perth glory",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "सैमसंग गैलेक्सी",
+        "title": "ashton turner",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "indw vs saw",
+        "title": "shah rukh khan king box office",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "south africa vs india",
+        "title": "lok sabha 8th cpc pension",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "pm internship scheme",
+        "title": "bandhan bank",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "yasmeen khan",
-        "source": "GoogleTrendsIndia"
+        "title": "BANGAARU RAVANAMMA Lyrical | KAAKA | Megastar Chiranjeevi | Bobby Kolli | Thaman S | Faria",
+        "source": "YouTubeTrendingIN"
       },
       {
-        "title": "रिंकू सिंह",
-        "source": "GoogleTrendsIndia"
+        "title": "Monster Title Glimpse - Salman Khan | Nayanthara | Vamshi Paidipally | Vishal Mishra | Dil",
+        "source": "YouTubeTrendingIN"
       },
       {
         "title": "#Video | #नथुनी बेच के राइफल खरीदबै | #Chanda Raj | #Nathuni Bech Ke Raifal Kharidbe | #Ma",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "#Video | अंगूरी में पेनहले बानी | #Pramod Premi Yadav | Anguri Me Penhale Bani | New Bhojp",
+        "title": "GTA 5 LIVE #gta5 #gtav #gaming",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "Operation Tral - Official Trailer Malayalam | Jayasurya | Ritika Singh | Ratheesh Vega | J",
+        "title": "Tumhe Apna Banane Ki Kasam ❤️ | Old Is Gold | 90s Evergreen Hindi Love Song",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "GTA 5 LIVE Plane Checking",
+        "title": "Baawri - Official Trailer | Taapsee Pannu | Prime Video India",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "Baawri - Official Trailer | Taapsee Pannu, Sakshi Tanwar | Prime Video India",
+        "title": "WHO'S NEXT? 😈 FULL MAP CUSTOM LIVE | RIOT FF LIVE",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
-      "fact_context": "Google Trends India shows high searches for \"south africa vs india\" with focus on Champions Trophy T20Is between the two teams.",
-      "trend_signal_title": "south africa vs india",
+      "topic": "Ladakh Snow Survival AI Tracking & Rescue Tech",
+      "fact_context": "A man was rescued alive after four days under snow in Ladakh, amid heavy snowfall and avalanches stranding tourists in Jammu and Kashmir and Ladakh where rescue efforts gained pace.",
+      "trend_signal_title": "Against all odds: Man rescued alive after four days under snow in Ladakh",
       "genre": "AI Life Hacks & Tools",
-      "category": "Tech",
-      "category_key": "ai_tools",
+      "category": "Technology & AI Life Hacks",
+      "category_key": "ai_life_hacks",
       "visual_mode": "stock_mix",
-      "visual_style": "dynamic split-screen with live match clips and AI dashboard graphics",
-      "tone": "exciting",
+      "visual_style": "cinematic dramatic tech overlay",
+      "tone": "mysterious and urgent",
       "pacing": "fast",
-      "hashtag_pattern": "#AI #CricketHack #Shorts",
-      "hook_style": "question",
-      "target_length_sec": 30,
-      "reason": "Leverages a current high‑interest sports trend and delivers a concrete AI hack that viewers can visualize instantly, matching the winning genre and hook style.",
-      "trend_evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
-      "trend_source": "GoogleTrendsIndia",
-      "trend_url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
-      "trend_fetched_at": "2026-12-29T17:29:57+00:00",
-      "trend_match_score": 3.964
+      "hashtag_pattern": "#Shorts #TechTricks #AITech #SurvivalHack",
+      "hook_style": "Sirf Ek Secret Setting On Karo, Phone Se Location Track Karo! #Shorts",
+      "target_length_sec": 32,
+      "reason": "Anchored to the high-engagement survival and rescue trend in Ladakh, framed into an actionable tech/offline location tracking tip matching the channel's required playbook.",
+      "trend_evidence": "GoogleNewsIndiaEN: Against all odds: Man rescued alive after four days under snow in Ladakh (https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld)",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld",
+      "trend_fetched_at": "2026-12-30T09:09:50+00:00",
+      "trend_match_score": 4.13
     }
   ]
 }

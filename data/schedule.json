@@ -1,202 +1,52 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "dry_run": false,
   "mode": "trend_first_all_topics",
   "slots": [
     {
-      "video_id": "2026-12-29_v1",
+      "video_id": "2026-12-30_v1",
       "slot_index": 1,
       "slot_time": "00:45",
-      "genre": "Tech & AI",
-      "topic": "deepti sharma",
-      "hook_style": "Question hook: open with a sharp topic-specific question",
-      "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "qa_failed",
-      "production_attempted": true,
-      "category": "tech",
-      "category_key": "tech",
-      "visual_mode": "ai_art",
-      "visual_style": "Cinematic editorial illustration inspired by the live trend 'deepti sharma', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
-      "tone": "Curious, practical, fast",
-      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
-      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
-      "target_length_sec": 30,
-      "fact_context": "Google Trends India approx 2000+ searches | Top news: IND v SA: Underbowling Deepti Sharma could prove costly for India against South Africa (CNBC TV18)",
-      "trend_source": "GoogleTrendsIndia",
-      "trend_signal_title": "deepti sharma",
-      "trend_url": "https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm",
-      "trend_evidence": "GoogleTrendsIndia: deepti sharma (https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm)",
-      "trend_fetched_at": "2026-12-29T17:29:45+00:00",
-      "trend_match_score": 3.88,
-      "trend_anchor": {
-        "source": "GoogleTrendsIndia",
-        "signal_title": "deepti sharma",
-        "url": "https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm",
-        "evidence": "GoogleTrendsIndia: deepti sharma (https://www.cnbctv18.com/sports/ind-v-sa-underbowling-deepti-sharma-could-prove-costly-for-india-against-south-africa-20062136.htm)",
-        "fetched_at": "2026-12-29T17:29:45+00:00"
-      },
-      "trend_research_slot_id": "2026-12-29_v1",
-      "trend_research_at": "2026-12-29T17:29:44+00:00",
-      "trend_provider": "live-trend-synthesizer",
-      "qa_reasons": [
-        "Critic score 4/10 is below required gate 8/10; script rejected."
-      ]
-    },
-    {
-      "video_id": "2026-12-29_v2",
-      "slot_index": 2,
-      "slot_time": "06:29",
       "genre": "AI Life Hacks & Tools",
-      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
-      "hook_style": "question",
+      "topic": "Ladakh Snow Survival AI Tracking & Rescue Tech",
+      "hook_style": "Sirf Ek Secret Setting On Karo, Phone Se Location Track Karo! #Shorts",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
       "production_attempted": true,
-      "category": "Tech",
-      "category_key": "ai_tools",
+      "category": "Technology & AI Life Hacks",
+      "category_key": "ai_life_hacks",
       "visual_mode": "stock_mix",
-      "visual_style": "dynamic split-screen with live match clips and AI dashboard graphics",
-      "tone": "exciting",
+      "visual_style": "cinematic dramatic tech overlay",
+      "tone": "mysterious and urgent",
       "pacing": "fast",
-      "hashtag_pattern": "#AI #CricketHack #Shorts",
-      "target_length_sec": 30,
-      "fact_context": "Google Trends India shows high searches for \"south africa vs india\" with focus on Champions Trophy T20Is between the two teams.",
-      "trend_source": "GoogleTrendsIndia",
-      "trend_signal_title": "south africa vs india",
-      "trend_url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
-      "trend_evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
-      "trend_fetched_at": "2026-12-29T17:29:57+00:00",
-      "trend_match_score": 3.964,
+      "hashtag_pattern": "#Shorts #TechTricks #AITech #SurvivalHack",
+      "target_length_sec": 32,
+      "fact_context": "A man was rescued alive after four days under snow in Ladakh, amid heavy snowfall and avalanches stranding tourists in Jammu and Kashmir and Ladakh where rescue efforts gained pace.",
+      "trend_source": "GoogleNewsIndiaEN",
+      "trend_signal_title": "Against all odds: Man rescued alive after four days under snow in Ladakh",
+      "trend_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld",
+      "trend_evidence": "GoogleNewsIndiaEN: Against all odds: Man rescued alive after four days under snow in Ladakh (https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld)",
+      "trend_fetched_at": "2026-12-30T09:09:50+00:00",
+      "trend_match_score": 4.13,
       "trend_anchor": {
-        "source": "GoogleTrendsIndia",
-        "signal_title": "south africa vs india",
-        "url": "https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is",
-        "evidence": "GoogleTrendsIndia: south africa vs india (https://www.icc-cricket.com/tournaments/icc-women-s-champions-trophy-2027/news/focus-on-champions-trophy-as-india-look-to-seal-south-africa-t20is)",
-        "fetched_at": "2026-12-29T17:29:57+00:00"
+        "source": "GoogleNewsIndiaEN",
+        "signal_title": "Against all odds: Man rescued alive after four days under snow in Ladakh",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld",
+        "evidence": "GoogleNewsIndiaEN: Against all odds: Man rescued alive after four days under snow in Ladakh (https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld)",
+        "fetched_at": "2026-12-30T09:09:50+00:00"
       },
-      "trend_research_slot_id": "2026-12-29_v2",
-      "trend_research_at": "2026-12-29T17:29:56+00:00",
-      "trend_provider": "groq:openai/gpt-oss-120b",
-      "qa_reasons": [],
+      "trend_research_slot_id": "2026-12-30_v1",
+      "trend_research_at": "2026-12-30T09:09:49+00:00",
+      "trend_provider": "gemini:gemini-3.5-flash-lite",
       "rendered": true,
-      "rendered_at": "2026-12-29T23:06:07+05:30",
-      "title": "AI Predicts India vs South Africa Score! #Shorts",
-      "character_name": "TechGuru",
-      "hook": "India vs South Africa: Kaun Jeetega Aaj?",
+      "rendered_at": "2026-12-30T14:43:10+05:30",
+      "title": "Ladakh Snow Rescue: 4 Din Mein Zinda Kaise? #Shorts",
+      "character_name": "narrator",
+      "hook": "Chaar din barf ke neeche zinda kaise?",
       "critic_score": 9.0,
       "duration_sec": 32.9,
-      "visual_sources": [
-        "pixabay-video"
-      ],
-      "visual_source_counts": {
-        "pixabay-video": 8
-      },
-      "agnes_clips": [
-        {
-          "scene_index": 0,
-          "ok": false,
-          "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229173259512501179ebIW7N0r) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
-        },
-        {
-          "scene_index": 6,
-          "ok": false,
-          "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229173426903789048nCmlagth) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
-        }
-      ],
-      "voice_sources": [
-        "edge-tts:hi-IN-MadhurNeural"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "INDIA VS SOUTH AFRICA",
-          "visual": "Close up of a cricket stadium crowd cheering loudly"
-        },
-        {
-          "caption": "MAHA-MUQABLA START",
-          "visual": "Dynamic split screen showing India and South Africa flags"
-        },
-        {
-          "caption": "FEED MATCH STATS",
-          "visual": "Typing cricket statistics into a clean AI interface on a laptop"
-        },
-        {
-          "caption": "INSTANT WIN PROBABILITY",
-          "visual": "Holographic percentage bar showing 70 percent win rate"
-        },
-        {
-          "caption": "TOP ORDER FORM",
-          "visual": "Cricketer hitting a boundary in slow motion"
-        },
-        {
-          "caption": "PITCH REPORT CHECK",
-          "visual": "Weather map and pitch condition graphics on screen"
-        },
-        {
-          "caption": "PREDICT THE SCORE",
-          "visual": "Close up of a scoreboard showing blank digits"
-        },
-        {
-          "caption": "COMMENT YOUR PREDICTION",
-          "visual": "Hand holding a smartphone showing a comment section"
-        }
-      ],
-      "video_file": "data/work/2026-12-29_v2/2026-12-29_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-29_v2/2026-12-29_v2_thumb.jpg",
-      "youtube_published": true,
-      "youtube_id": "wGBjmuGTRJQ",
-      "youtube_url": "https://youtube.com/shorts/wGBjmuGTRJQ",
-      "publish_errors": []
-    },
-    {
-      "video_id": "2026-12-29_v3",
-      "slot_index": 3,
-      "slot_time": "12:13",
-      "genre": "AI Life Hacks & Tools",
-      "topic": "Dashcam Footage se AI Accident Analysis",
-      "hook_style": "Sirf Ek AI Tool, Himachal Ki Barfili Sadko Par Aapki Jaan Bacha Sakta Hai!",
-      "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "production_attempted": true,
-      "category": "Tech & Safety",
-      "category_key": "tech_safety",
-      "visual_mode": "stock_mix",
-      "visual_style": "High-contrast cinematic dashcam footage mixed with AI overlay graphics",
-      "tone": "Urgent and informative",
-      "pacing": "Fast-paced",
-      "hashtag_pattern": "#SafetyTech #AI #RoadSafety #Himachal #Shorts",
-      "target_length_sec": 32,
-      "fact_context": "Recent reports show a couple killed after their SUV skidded on icy Himachal roads. Dashcam footage captured the tragedy. AI tools are now being used to analyze such dashcam data to identify black ice patterns and warn drivers in real-time.",
-      "trend_source": "GoogleNewsIndiaTop",
-      "trend_signal_title": "Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy",
-      "trend_url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV",
-      "trend_evidence": "GoogleNewsIndiaTop: Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy (https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV)",
-      "trend_fetched_at": "2026-12-29T10:28:01+00:00",
-      "trend_match_score": 3.87,
-      "trend_anchor": {
-        "source": "GoogleNewsIndiaTop",
-        "signal_title": "Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy",
-        "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV",
-        "evidence": "GoogleNewsIndiaTop: Couple killed as SUV skids off icy Himachal road, dashcam captures tragedy (https://news.google.com/rss/articles/CBMiigJBVV95cUxPRndrOUtCVHNkTmVNMUNIRkpUd1JHRVVpMVRUUHNQTXlCZFEyV3RHM2xocWZOSU4xS3JXZmlENnIxVHRLSUc0QkdZU1lPcDlscDI5R00xNXp4VlRCZjRpS1VsaGdzZ2VobVNkWE85NElWUkhSYjFoVTFGR3B0cVNzVlp6RnBOYnF5UkNudnhDRHpDMmZELWJGWkE4SFhQbFhYT3NfeHcxRmtSX0pRMTZjRmVQdFg4eTFkYkRncXFBRTR1TGdDY19kdXZXWlNmcDg0TXBjY3lnY0dMY1BPZUZtOUpVNkgxdkkxT3FfMVIxU1BiR1JWWm1PbDRHWExRV0VVNWRHREVuZlREQdIBjwJBVV95cUxNNWxJb0lUZXkxZ0pwbWw0bVUzVlBSTm92NUZtdEdKVzhWVWhHRU5aMTBScXJUbHowbGhva05rVkF5Z3hxUXhSUWV)",
-        "fetched_at": "2026-12-29T10:28:01+00:00"
-      },
-      "trend_research_slot_id": "2026-12-29_v3",
-      "trend_research_at": "2026-12-29T10:28:01+00:00",
-      "trend_provider": "gemini:gemini-3.1-flash-lite",
-      "rendered": true,
-      "rendered_at": "2026-12-29T15:59:57+05:30",
-      "title": "AI vs Black Ice: Mountain Driving Hack #Shorts",
-      "character_name": "narrator",
-      "hook": "Himachal mein ye dashcam footage dekhi kya?",
-      "critic_score": 9.0,
-      "duration_sec": 36.3,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
@@ -210,13 +60,13 @@
           "scene_index": 0,
           "ok": false,
           "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261229102816413468710oSLmNH8o) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 2026123009110280099058pIJrqlcd) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
         },
         {
           "scene_index": 6,
           "ok": false,
           "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 202612291029254437264p72xzY5E) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230091223293057214YIO5Aa4n) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
         }
       ],
       "voice_sources": [
@@ -225,48 +75,72 @@
       ],
       "scenes_preview": [
         {
-          "caption": "HIMACHAL MEIN YE DASHCAM",
-          "visual": "Close-up of a phone screen showing blurry, snowy road footage."
+          "caption": "CHAAR DIN BARF",
+          "visual": "Close‑up of a snow‑packed ridge, orange rescue lights flicker on "
         },
         {
-          "caption": "SUV KA WO SKID",
-          "visual": "Fast-paced cinematic shot of a car tire spinning on ice."
+          "caption": "LADAKH MEIN BHARI",
+          "visual": "Drone footage shows a whiteout blizzard covering a stranded trekk"
         },
         {
-          "caption": "PAR AB AI ISKA",
-          "visual": "Futuristic AI scanning overlay on a road surface."
+          "caption": "EK AADMI KO CHAAR",
+          "visual": "Thermal camera zooms onto a faint heat signature buried in the sn"
         },
         {
-          "caption": "NAYI AI TOOLS AB",
-          "visual": "Split screen: Dashcam view on left, data processing graph on righ"
+          "caption": "RESCUE TEAM NE AI",
+          "visual": "Animated overlay shows a beacon pinging and a drone scanning the "
         },
         {
-          "caption": "YE BLACK ICE",
-          "visual": "Macro shot of road surface turning into a digital wireframe."
+          "caption": "SENSORS NE EK CHOTI",
+          "visual": "Cross‑section graphic of snow layers revealing an air cavity arou"
         },
         {
-          "caption": "SLIPPERY ROAD HOTE HI",
-          "visual": "Dashboard alert icon glowing red with 'ICE DETECTED' text."
+          "caption": "TEAM NE HEATED RESCUE",
+          "visual": "Rescuers lift the sled, pulling the shivering survivor out onto b"
         },
         {
-          "caption": "ACCIDENT HONE SE PEHLE",
-          "visual": "Car slowing down safely on a winding mountain road."
+          "caption": "4 DIN BAAD WO",
+          "visual": "Close‑up of the survivor’s relieved face, with rescue helmets in "
         },
         {
-          "caption": "KYA AAP APNI GAADI",
-          "visual": "Narrator looking directly at camera, mountain background."
+          "caption": "AAPKO KYA LAGTA HAI",
+          "visual": "Text pop‑up ‘Your survival tip?’ over a panoramic view of the Him"
         }
       ],
-      "video_file": "data/work/2026-12-29_v3/2026-12-29_v3_final.mp4",
-      "thumb_file": "data/work/2026-12-29_v3/2026-12-29_v3_thumb.jpg",
+      "video_file": "data/work/2026-12-30_v1/2026-12-30_v1_final.mp4",
+      "thumb_file": "data/work/2026-12-30_v1/2026-12-30_v1_thumb.jpg",
       "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "eILwPUImU-0",
-      "youtube_url": "https://youtube.com/shorts/eILwPUImU-0",
+      "youtube_id": "GYds0R-5VKQ",
+      "youtube_url": "https://youtube.com/shorts/GYds0R-5VKQ",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-29_v4",
+      "video_id": "2026-12-30_v2",
+      "slot_index": 2,
+      "slot_time": "06:29",
+      "genre": "",
+      "topic": "",
+      "hook_style": "",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false,
+      "stage": "awaiting_live_trend_research"
+    },
+    {
+      "video_id": "2026-12-30_v3",
+      "slot_index": 3,
+      "slot_time": "12:13",
+      "genre": "",
+      "topic": "",
+      "hook_style": "",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false,
+      "stage": "awaiting_live_trend_research"
+    },
+    {
+      "video_id": "2026-12-30_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "",
@@ -278,5 +152,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }
