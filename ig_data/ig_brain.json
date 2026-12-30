@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T16:42:26+05:30",
+  "updated_at": "2026-12-31T01:38:25+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -8,10 +8,10 @@
     "voice_language": "English (Gen Z best-friend)",
     "voice_name": "en-US-AndrewNeural",
     "min_target_plays": 1000,
-    "active_editing_skill": "hype_pop_captions",
+    "active_editing_skill": "clean_friend_chat",
     "active_duration_target_sec": 32,
-    "active_hypothesis": "Leverage kinetic_broll_pulse to deliver fast‑cut, kinetic B‑roll synced to a punchy voice‑over, targeting the US‑Cuba tension trend.",
-    "last_skill_rotation_date": "2026-12-30",
+    "active_hypothesis": "Deploy the kinetic_broll_pulse editing style on the next high‑energy trend (e.g., a viral TikTok dance challenge or a breaking meme) combined with a rapid‑cut, beat‑synced montage to boost early retention and drive plays.",
+    "last_skill_rotation_date": "2026-12-31",
     "topic_mode": "trend_first_all_topics",
     "quality_gates": {
       "min_duration_sec": 28,
@@ -37,15 +37,16 @@
       "HackerNews"
     ],
     "hook_rules": [
-      "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
-      "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
       "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
       "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
       "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll",
       "Start with a bold, relatable question + an emoji (e.g., \"Ever wonder why… 🤔\") then flash the payoff in the next 2‑3 seconds",
       "Open with a bold question + emoji (e.g., \"🤔 Why is the US eyeing Cuba?\"), then jump into the first fact within 2 seconds.",
       "Start with a bold, curiosity‑driven question followed by an unexpected fact within the first 3 seconds",
-      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor."
+      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor.",
+      "Start with a bold, curiosity‑driving question or statement in the first 2‑3 seconds, then cut to a fast‑paced visual hook that matches the beat.",
+      "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
+      "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air."
     ],
     "avoid_patterns": [],
     "schema_version": 2,
@@ -79,7 +80,7 @@
         "status": "probation"
       },
       "hype_pop_captions": {
-        "posts": 2,
+        "posts": 3,
         "total_plays": 0,
         "avg_plays": 0,
         "status": "probation"
@@ -102,17 +103,22 @@
   "hashtag_brain": {
     "top_hashtags": [],
     "hashtag_stats": {
-      "#WorldNews": {
-        "posts": 2,
-        "total_plays": 0,
-        "avg_plays": 0
-      },
       "#TrendingNow": {
-        "posts": 2,
+        "posts": 3,
         "total_plays": 0,
         "avg_plays": 0
       },
       "#Reels": {
+        "posts": 3,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#DidYouKnow": {
+        "posts": 2,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#WorldNews": {
         "posts": 2,
         "total_plays": 0,
         "avg_plays": 0
@@ -246,15 +252,16 @@
         "posts": 1,
         "total_plays": 0,
         "avg_plays": 0
-      },
-      "#astrophysics": {
-        "posts": 1,
-        "total_plays": 0,
-        "avg_plays": 0
       }
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-31T01:38:00+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "Recent posts show mixed performance with no plays yet; probation skills (cinema_zoom_story, split_fact_focus, hype_pop_captions) haven’t proven traction. Ready skills (kinetic_broll_pulse, clean_friend_chat) are unused and better suited for",
+      "action_taken": "Mode=trend_first_all_topics, skill=clean_friend_chat, target_dur=32s, categories_seen=['general', 'tech', 'business', 'world', 'health']"
+    },
     {
       "timestamp": "2026-12-30T16:37:21+05:30",
       "trigger": "daily_pre_run",
@@ -389,6 +396,13 @@
       },
       "world": {
         "posts": 2,
+        "total_plays": 0,
+        "total_saves": 0,
+        "total_shares": 0,
+        "avg_plays": 0
+      },
+      "health": {
+        "posts": 1,
         "total_plays": 0,
         "total_saves": 0,
         "total_shares": 0,
