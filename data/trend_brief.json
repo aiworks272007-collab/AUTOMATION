@@ -1,15 +1,15 @@
 {
   "date": "2026-12-30",
-  "fetched_at": "2026-12-30T09:09:49+00:00",
-  "fresh_for_slot": "2026-12-30_v1",
-  "slot_time": "00:45",
+  "fetched_at": "2026-12-30T17:15:18+00:00",
+  "fresh_for_slot": "2026-12-30_v2",
+  "slot_time": "06:29",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
     "AI Life Hacks & Tools"
   ],
-  "provider": "gemini:gemini-3.5-flash-lite",
+  "provider": "gemini:gemini-3.1-flash-lite",
   "acted_on_feedback": true,
   "research_telemetry": {
     "total_signals_scanned": 110,
@@ -23,11 +23,13 @@
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
       "GoogleNewsWorld": 12,
-      "YouTubeTrendingShorts": 24,
-      "HackerNews": 8
+      "HackerNews": 8,
+      "YouTubeTrendingShorts": 24
     },
     "source_errors": {},
     "rejected_duplicates": [
+      "india vs south africa",
+      "indw vs sa-w",
       "Minecraft But Your XP = Wealth!",
       "Hrithik Roshan + Aryan Khan Film & Spirit 3 Minute Trailer | Deeksha Sharma"
     ],
@@ -37,23 +39,23 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "brisbane roar vs perth glory",
+        "title": "project hail mary",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ashton turner",
+        "title": "बंगाल क्रिकेट टीम",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "shah rukh khan king box office",
+        "title": "diogenes vinicius",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "lok sabha 8th cpc pension",
+        "title": "सुहाना ख़ान",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "bandhan bank",
+        "title": "मकर संक्रान्ति",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -65,7 +67,11 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "#Video | #नथुनी बेच के राइफल खरीदबै | #Chanda Raj | #Nathuni Bech Ke Raifal Kharidbe | #Ma",
+        "title": "Tumhe Apna Banane Ki Kasam ❤️ | Old Is Gold | 90s Evergreen Hindi Love Song",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
         "source": "YouTubeTrendingIN"
       },
       {
@@ -73,40 +79,36 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "Tumhe Apna Banane Ki Kasam ❤️ | Old Is Gold | 90s Evergreen Hindi Love Song",
+        "title": "#Video - ढोढ़ी पे दिया भूक भूक बरे | #Aashish Yadav, #Shweta Sargam | New #Magahi Song 202",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "Baawri - Official Trailer | Taapsee Pannu | Prime Video India",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "WHO'S NEXT? 😈 FULL MAP CUSTOM LIVE | RIOT FF LIVE",
+        "title": "🔥Granny Live🔥Thriller🔥 |🔴Horror Gameplay🔴| ⚡The sus Guy⚡#granny #grannyshorts #horror",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "Ladakh Snow Survival AI Tracking & Rescue Tech",
-      "fact_context": "A man was rescued alive after four days under snow in Ladakh, amid heavy snowfall and avalanches stranding tourists in Jammu and Kashmir and Ladakh where rescue efforts gained pace.",
-      "trend_signal_title": "Against all odds: Man rescued alive after four days under snow in Ladakh",
+      "topic": "Moon Par Radio Spectrum Ka Malik Kaun? AI Se Samjho!",
+      "fact_context": "IEEE Spectrum reports on the complex legal and technical challenge of assigning radio spectrum for lunar communications as more nations and private companies target the moon. This involves AI-driven frequency management to prevent signal interference in space.",
+      "trend_signal_title": "Who Gets the Moon's Radio Spectrum?",
       "genre": "AI Life Hacks & Tools",
-      "category": "Technology & AI Life Hacks",
-      "category_key": "ai_life_hacks",
-      "visual_mode": "stock_mix",
-      "visual_style": "cinematic dramatic tech overlay",
-      "tone": "mysterious and urgent",
-      "pacing": "fast",
-      "hashtag_pattern": "#Shorts #TechTricks #AITech #SurvivalHack",
-      "hook_style": "Sirf Ek Secret Setting On Karo, Phone Se Location Track Karo! #Shorts",
-      "target_length_sec": 32,
-      "reason": "Anchored to the high-engagement survival and rescue trend in Ladakh, framed into an actionable tech/offline location tracking tip matching the channel's required playbook.",
-      "trend_evidence": "GoogleNewsIndiaEN: Against all odds: Man rescued alive after four days under snow in Ladakh (https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld)",
-      "trend_source": "GoogleNewsIndiaEN",
-      "trend_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxORzJPN2dWa2RyYmdxTm1iQk5UdFR2bTNCc3pzYnFRUUFBVTJ1eWpqNUdvUXV1LVU3MnlVMkhBbXo2WEQwdFU0QkhSaUFkeVdzVjY0aFlvWFY5YjA4M0ZHaFFJVGxIa080bnBjaC1sME43bDk1cVJ1WmtJWGFuOVYzMmNRZXJlNWRxZkItVUZMVzI3dVdTSkR6Ym44UTd1dFota2RZbjh2R2I3RjdjVEhQSzZLcTlKWk56X2k0V09oa9IBzAFBVV95cUxQNG94N0lIYVFfSExoeVM2a1JDQWJ6NWFnd213LUs2bGota3U4UlRjWlVxdGY5Z1Vsb2Jjb2U3NVNMOVBFSF9MaDFpd0VsTUNCS1BWUGdRbHBmbDhZODNIYmhUU2E5YjE5eTlZbXQzZE5od1AzdW9XaWFBS1VKUnFaZ0pDeFVuUWxtLXRpcE9zMldjbld",
-      "trend_fetched_at": "2026-12-30T09:09:50+00:00",
-      "trend_match_score": 4.13
+      "category": "Future Tech",
+      "category_key": "future_tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Futuristic, cinematic space visuals with holographic data overlays",
+      "tone": "Curious and fast-paced",
+      "pacing": "Fast",
+      "hashtag_pattern": "#Shorts #FutureTech #SpaceTech #AI",
+      "hook_style": "Kya aapko pata hai Moon par bhi internet aur radio signals ke liye ladayi shuru ho gayi hai?",
+      "target_length_sec": 35,
+      "reason": "This topic turns a complex scientific/legal issue into a 'future-tech' mystery, leveraging the 'AI/Future Tech' winning genre. It is highly visualizable with space imagery and appeals to the curiosity of tech-savvy viewers.",
+      "trend_evidence": "HackerNews: Who Gets the Moon's Radio Spectrum? (https://spectrum.ieee.org/moon-radio-spectrum)",
+      "trend_source": "HackerNews",
+      "trend_url": "https://spectrum.ieee.org/moon-radio-spectrum",
+      "trend_fetched_at": "2026-12-30T17:15:19+00:00",
+      "trend_match_score": 3.874
     }
   ]
 }

@@ -1,86 +1,6 @@
 {
   "messages": [
     {
-      "sender": "improvement_agent",
-      "receiver": "ALL",
-      "type": "feedback",
-      "text": "[BRAIN PIVOT] Synced 15 live YT videos (imported 15 channel uploads). Avg views=25.3. Winners=['discovering'], top_hooks=4.",
-      "video_id": "",
-      "timestamp": "2026-12-23T01:55:18+05:30"
-    },
-    {
-      "sender": "trend_researcher",
-      "receiver": "script_writer",
-      "type": "info",
-      "text": "4 focused topics ready (focused-pillar-engine): ['3 Free AI Smartphone Tricks Jo Roz ', 'Agar AI Aapki Voice 3 Second Mein C', 'Shopping Apps Raat 11 Baje Fake Cou', 'jumanji open world'].",
-      "video_id": "",
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "sender": "manager",
-      "receiver": "ALL",
-      "type": "info",
-      "text": "Today's focused plan (2026-12-23): 4 videos at ['00:45', '06:29', '12:13', '17:57'] IST.",
-      "video_id": "",
-      "timestamp": "2026-12-23T01:56:02+05:30"
-    },
-    {
-      "sender": "script_writer",
-      "receiver": "visual_producer",
-      "type": "info",
-      "text": "Script 2026-12-23_v1 (groq:openai/gpt-oss-20b, critic=6/10, scenes=8): '5 Minute Mein 2 Ghante Kaam? Check!'.",
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T01:56:25+05:30"
-    },
-    {
-      "sender": "visual_producer",
-      "receiver": "video_editor",
-      "type": "info",
-      "text": "Assets ready for 2026-12-23_v1: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=86, thumb=2026-12-23_v1_thumb.jpg.",
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T02:03:12+05:30"
-    },
-    {
-      "sender": "video_editor",
-      "receiver": "quality_checker",
-      "type": "request",
-      "text": "Edited 1080p30 2026-12-23_v1 (44.4s, WordBoundary captions + SFX; Assets ready for 2026-12-23_v1: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T02:03:42+05:30"
-    },
-    {
-      "sender": "quality_checker",
-      "receiver": "publisher",
-      "type": "info",
-      "text": "QA PASSED for 2026-12-23_v1 (44.5s, 1080x1920, scenes=8, thumb=yes).",
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T02:03:42+05:30"
-    },
-    {
-      "sender": "publisher",
-      "receiver": "manager",
-      "type": "info",
-      "text": "YouTube=https://youtube.com/shorts/2uPXzuKMNmg, Instagram=skipped",
-      "video_id": "2026-12-23_v1",
-      "timestamp": "2026-12-23T02:04:45+05:30"
-    },
-    {
-      "sender": "improvement_agent",
-      "receiver": "ALL",
-      "type": "feedback",
-      "text": "[BRAIN PIVOT] Synced 16 live YT videos (imported 0 channel uploads). Avg views=24.3. Winners=['discovering'], top_hooks=4.",
-      "video_id": "",
-      "timestamp": "2026-12-23T02:42:00+05:30"
-    },
-    {
-      "sender": "improvement_agent",
-      "receiver": "ALL",
-      "type": "feedback",
-      "text": "[BRAIN PIVOT] Synced 16 live YT videos (imported 0 channel uploads). Avg views=24.3. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
-      "video_id": "",
-      "timestamp": "2026-12-23T14:05:04+05:30"
-    },
-    {
       "sender": "script_writer",
       "receiver": "visual_producer",
       "type": "info",
@@ -1199,6 +1119,86 @@
       "text": "YouTube=https://youtube.com/shorts/GYds0R-5VKQ, Instagram=skipped",
       "video_id": "2026-12-30_v1",
       "timestamp": "2026-12-30T14:44:13+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "feedback",
+      "text": "[BRAIN PIVOT] Synced 25 live YT videos (imported 0 channel uploads). Avg views=16.5. Winners=['AI Life Hacks & Tools'], top_hooks=4.",
+      "video_id": "",
+      "timestamp": "2026-12-30T22:45:18+05:30"
+    },
+    {
+      "sender": "trend_researcher",
+      "receiver": "script_writer",
+      "type": "info",
+      "text": "1 live-trend topic(s) ready for 2026-12-30_v2 (gemini:gemini-3.1-flash-lite): ['Moon Par Radio Spectrum Ka Malik Kaun?'].",
+      "video_id": "",
+      "timestamp": "2026-12-30T22:45:24+05:30"
+    },
+    {
+      "sender": "script_writer",
+      "receiver": "visual_producer",
+      "type": "info",
+      "text": "Script 2026-12-30_v2 (gemini:gemini-3.1-flash-lite, critic=9.0/10, words=89, scenes=8): 'Moon par internet ki ladayi shuru?'.",
+      "video_id": "2026-12-30_v2",
+      "timestamp": "2026-12-30T22:45:33+05:30"
+    },
+    {
+      "sender": "visual_producer",
+      "receiver": "video_editor",
+      "type": "info",
+      "text": "Assets ready for 2026-12-30_v2: visuals=['ai-art', 'pixabay-video'], WordBoundary cues=89, thumb=2026-12-30_v2_thumb.jpg.",
+      "video_id": "2026-12-30_v2",
+      "timestamp": "2026-12-30T22:54:21+05:30"
+    },
+    {
+      "sender": "video_editor",
+      "receiver": "quality_checker",
+      "type": "request",
+      "text": "Edited 1080p30 2026-12-30_v2 (32.9s, WordBoundary captions + SFX; Assets ready for 2026-12-30_v2: visuals=['ai-art', 'pixabay-video'], W). Verify quality.",
+      "video_id": "2026-12-30_v2",
+      "timestamp": "2026-12-30T22:54:47+05:30"
+    },
+    {
+      "sender": "quality_checker",
+      "receiver": "publisher",
+      "type": "info",
+      "text": "QA PASSED for 2026-12-30_v2 (32.9s, 1080x1920, scenes=8, critic=9/10, thumb=yes).",
+      "video_id": "2026-12-30_v2",
+      "timestamp": "2026-12-30T22:54:47+05:30"
+    },
+    {
+      "sender": "publisher",
+      "receiver": "manager",
+      "type": "info",
+      "text": "YouTube=https://youtube.com/shorts/bGcyDozJ3Io, Instagram=skipped",
+      "video_id": "2026-12-30_v2",
+      "timestamp": "2026-12-30T22:55:50+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "video_editor",
+      "type": "feedback",
+      "text": "Voice/pacing alert: 5 recent video(s) had low engagement (<1.5% like/view); tighten first-1.5s hook and increase micro-beat cuts.",
+      "video_id": "",
+      "timestamp": "2026-12-30T22:55:51+05:30"
+    },
+    {
+      "sender": "improvement_agent",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Playbook updated: Shift focus exclusively to 'AI Life Hacks & Tools' and 'Tech Tricks'. Stop producing sports/political content as they currently yield near-zero engagement. Ensure all scripts maintain the 28-36s duration to avoid the QA failures observed in recent uploads.",
+      "video_id": "",
+      "timestamp": "2026-12-30T22:55:55+05:30"
+    },
+    {
+      "sender": "manager",
+      "receiver": "ALL",
+      "type": "info",
+      "text": "Daily office summary (2026-12-30): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a strong preference for 'AI Life Hacks & Tools' and 'Tech Tricks' over generic sports or political trivia. High-performing videos like the JBL speaker trick (99 views) prove that audiences engage with actionable, curiosity-driven tech hacks rather than speculative sports or news content.",
+      "video_id": "",
+      "timestamp": "2026-12-30T22:55:55+05:30"
     }
   ]
 }

@@ -434,7 +434,7 @@
       "scheduled_time": "00:45",
       "youtube_id": "hYtU-WkrA1o",
       "instagram_id": "",
-      "yt_views": 35,
+      "yt_views": 36,
       "yt_likes": 1,
       "yt_comments": 0
     },
@@ -453,7 +453,7 @@
       "scheduled_time": "12:13",
       "youtube_id": "eILwPUImU-0",
       "instagram_id": "",
-      "yt_views": 11,
+      "yt_views": 10,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -472,7 +472,7 @@
       "scheduled_time": "06:29",
       "youtube_id": "wGBjmuGTRJQ",
       "instagram_id": "",
-      "yt_views": 4,
+      "yt_views": 2,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -491,15 +491,34 @@
       "scheduled_time": "00:45",
       "youtube_id": "GYds0R-5VKQ",
       "instagram_id": "",
+      "yt_views": 20,
+      "yt_likes": 0,
+      "yt_comments": 0
+    },
+    {
+      "video_id": "2026-12-30_v2",
+      "date": "2026-12-30",
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "Tech Insider",
+      "topic": "Moon Par Radio Spectrum Ka Malik Kaun? AI Se Samjho!",
+      "title": "Moon Par Internet Ka Malik Kaun? AI Ka Secret! #Shorts",
+      "hook": "Moon par internet ki ladayi shuru?",
+      "hook_style": "Kya aapko pata hai Moon par bhi internet aur radio signals ke liye ladayi shuru ho gayi hai?",
+      "thumbnail_hook": "Moon Signal War",
+      "scenes_summary": "Moon par internet ki ladayi shuru? -> Sunne mein ajeeb lag raha hai, par sach hai. -> Ab jaise-jaise desh aur private companies Chand par ja  -> wahan radio frequencies ka scramble shuru ho gaya hai.",
+      "length_sec": 32.9,
+      "scheduled_time": "06:29",
+      "youtube_id": "bGcyDozJ3Io",
+      "instagram_id": "",
       "yt_views": 0,
       "yt_likes": 0,
       "yt_comments": 0
     }
   ],
   "weekly_summary": {
-    "updated_date": "2026-12-29",
-    "total_tracked": 28,
+    "updated_date": "2026-12-30",
+    "total_tracked": 30,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.1-flash-lite] The channel shows a clear performance gap: 'Practical AI Life Hacks' and 'Tech Secret Tricks' (like the JBL bass hack) significantly outperform generic 'Future Tech' or 'Sports Physics' content. Current engagement is low due to a lack of niche focus and inconsistent hook impact."
+    "insight": "[gemini:gemini-3.1-flash-lite] Current performance shows a strong preference for 'AI Life Hacks & Tools' and 'Tech Tricks' over generic sports or political trivia. High-performing videos like the JBL speaker trick (99 views) prove that audiences engage with actionable, curiosity-driven tech hacks rather than speculative sports or news content."
   }
 }

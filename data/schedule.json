@@ -119,13 +119,112 @@
       "video_id": "2026-12-30_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "",
-      "topic": "",
-      "hook_style": "",
+      "genre": "AI Life Hacks & Tools",
+      "topic": "Moon Par Radio Spectrum Ka Malik Kaun? AI Se Samjho!",
+      "hook_style": "Kya aapko pata hai Moon par bhi internet aur radio signals ke liye ladayi shuru ho gayi hai?",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "awaiting_live_trend_research"
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "production_attempted": true,
+      "category": "Future Tech",
+      "category_key": "future_tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Futuristic, cinematic space visuals with holographic data overlays",
+      "tone": "Curious and fast-paced",
+      "pacing": "Fast",
+      "hashtag_pattern": "#Shorts #FutureTech #SpaceTech #AI",
+      "target_length_sec": 35,
+      "fact_context": "IEEE Spectrum reports on the complex legal and technical challenge of assigning radio spectrum for lunar communications as more nations and private companies target the moon. This involves AI-driven frequency management to prevent signal interference in space.",
+      "trend_source": "HackerNews",
+      "trend_signal_title": "Who Gets the Moon's Radio Spectrum?",
+      "trend_url": "https://spectrum.ieee.org/moon-radio-spectrum",
+      "trend_evidence": "HackerNews: Who Gets the Moon's Radio Spectrum? (https://spectrum.ieee.org/moon-radio-spectrum)",
+      "trend_fetched_at": "2026-12-30T17:15:19+00:00",
+      "trend_match_score": 3.874,
+      "trend_anchor": {
+        "source": "HackerNews",
+        "signal_title": "Who Gets the Moon's Radio Spectrum?",
+        "url": "https://spectrum.ieee.org/moon-radio-spectrum",
+        "evidence": "HackerNews: Who Gets the Moon's Radio Spectrum? (https://spectrum.ieee.org/moon-radio-spectrum)",
+        "fetched_at": "2026-12-30T17:15:19+00:00"
+      },
+      "trend_research_slot_id": "2026-12-30_v2",
+      "trend_research_at": "2026-12-30T17:15:18+00:00",
+      "trend_provider": "gemini:gemini-3.1-flash-lite",
+      "rendered": true,
+      "rendered_at": "2026-12-30T22:54:47+05:30",
+      "title": "Moon Par Internet Ka Malik Kaun? AI Ka Secret! #Shorts",
+      "character_name": "Tech Insider",
+      "hook": "Moon par internet ki ladayi shuru?",
+      "critic_score": 9.0,
+      "duration_sec": 32.9,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "ai-art": 1,
+        "pixabay-video": 7
+      },
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230171542231009351dBA5FtNH) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230172203504097389WlMDmdez) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "voice_sources": [
+        "edge-tts:hi-IN-MadhurNeural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "MOON INTERNET WAR",
+          "visual": "Close up of the moon surface with a glowing wifi signal icon hove"
+        },
+        {
+          "caption": "IT IS REAL",
+          "visual": "Futuristic astronaut looking at a holographic screen with data ch"
+        },
+        {
+          "caption": "PRIVATE SPACE RACE",
+          "visual": "Multiple space rockets launching into space from different direct"
+        },
+        {
+          "caption": "SIGNAL CHAOS",
+          "visual": "Abstract visualization of messy radio waves clashing in space"
+        },
+        {
+          "caption": "CONNECTION CRASH",
+          "visual": "A digital display showing error messages and broken signals"
+        },
+        {
+          "caption": "AI TO RESCUE",
+          "visual": "Glowing AI neural network brain icon appearing in space"
+        },
+        {
+          "caption": "AI MANAGES SIGNALS",
+          "visual": "Clean, organized blue frequency waves flowing smoothly around the"
+        },
+        {
+          "caption": "SPACE TRAFFIC JAM?",
+          "visual": "Animated traffic jam of satellites orbiting the moon"
+        }
+      ],
+      "video_file": "data/work/2026-12-30_v2/2026-12-30_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-30_v2/2026-12-30_v2_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "bGcyDozJ3Io",
+      "youtube_url": "https://youtube.com/shorts/bGcyDozJ3Io",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-30_v3",
@@ -152,5 +251,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

@@ -1,12 +1,12 @@
 {
   "date": "2026-12-30",
-  "updated_at": "2026-12-30T14:44:13+05:30",
+  "updated_at": "2026-12-30T22:55:55+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 1,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 14:39 IST.",
+  "videos_rendered": 2,
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "Daily office summary (2026-12-30): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a strong preference for 'AI Life Hacks & Tools' and 'Tech Tricks' over generic sports or political trivia. High-performing videos like the JBL speaker trick (99 views) prove that audiences engage with actionable, curiosity-driven tech hacks rather than speculative sports or news content.",
   "videos": [
     {
       "video_id": "2026-12-30_v1",
@@ -52,27 +52,43 @@
     {
       "video_id": "2026-12-30_v2",
       "slot_time": "06:29",
-      "genre": "",
-      "character_name": "",
-      "topic": "",
-      "title": "",
-      "critic_score": 0,
-      "trend_source": "",
-      "trend_signal_title": "",
-      "trend_url": "",
-      "trend_evidence": "",
-      "trend_fetched_at": "",
-      "trend_research_slot_id": "",
-      "visual_sources": [],
-      "agnes_clips": [],
-      "rendered": false,
-      "qa_passed": false,
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "Tech Insider",
+      "topic": "Moon Par Radio Spectrum Ka Malik Kaun? AI Se Samjho!",
+      "title": "Moon Par Internet Ka Malik Kaun? AI Ka Secret! #Shorts",
+      "critic_score": 9.0,
+      "trend_source": "HackerNews",
+      "trend_signal_title": "Who Gets the Moon's Radio Spectrum?",
+      "trend_url": "https://spectrum.ieee.org/moon-radio-spectrum",
+      "trend_evidence": "HackerNews: Who Gets the Moon's Radio Spectrum? (https://spectrum.ieee.org/moon-radio-spectrum)",
+      "trend_fetched_at": "2026-12-30T17:15:19+00:00",
+      "trend_research_slot_id": "2026-12-30_v2",
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230171542231009351dBA5FtNH) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230172203504097389WlMDmdez) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "rendered": true,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/bGcyDozJ3Io",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2026-12-30_v2/2026-12-30_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-30_v2/2026-12-30_v2_thumb.jpg"
     },
     {
       "video_id": "2026-12-30_v3",
