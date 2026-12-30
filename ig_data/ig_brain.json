@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T02:16:05+05:30",
+  "updated_at": "2026-12-30T16:42:26+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -10,7 +10,7 @@
     "min_target_plays": 1000,
     "active_editing_skill": "hype_pop_captions",
     "active_duration_target_sec": 32,
-    "active_hypothesis": "Leverage the ready kinetic_broll_pulse skill on the Cuba‑US tension trend, using fast‑cut B‑roll and punchy on‑screen text to maximize shareability.",
+    "active_hypothesis": "Leverage kinetic_broll_pulse to deliver fast‑cut, kinetic B‑roll synced to a punchy voice‑over, targeting the US‑Cuba tension trend.",
     "last_skill_rotation_date": "2026-12-30",
     "topic_mode": "trend_first_all_topics",
     "quality_gates": {
@@ -37,14 +37,15 @@
       "HackerNews"
     ],
     "hook_rules": [
-      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor.",
       "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
       "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
       "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
       "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
       "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll",
       "Start with a bold, relatable question + an emoji (e.g., \"Ever wonder why… 🤔\") then flash the payoff in the next 2‑3 seconds",
-      "Open with a bold question + emoji (e.g., \"🤔 Why is the US eyeing Cuba?\"), then jump into the first fact within 2 seconds."
+      "Open with a bold question + emoji (e.g., \"🤔 Why is the US eyeing Cuba?\"), then jump into the first fact within 2 seconds.",
+      "Start with a bold, curiosity‑driven question followed by an unexpected fact within the first 3 seconds",
+      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor."
     ],
     "avoid_patterns": [],
     "schema_version": 2,
@@ -78,7 +79,7 @@
         "status": "probation"
       },
       "hype_pop_captions": {
-        "posts": 1,
+        "posts": 2,
         "total_plays": 0,
         "avg_plays": 0,
         "status": "probation"
@@ -101,6 +102,21 @@
   "hashtag_brain": {
     "top_hashtags": [],
     "hashtag_stats": {
+      "#WorldNews": {
+        "posts": 2,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#TrendingNow": {
+        "posts": 2,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#Reels": {
+        "posts": 2,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
       "#psychologytricks": {
         "posts": 1,
         "total_plays": 0,
@@ -235,25 +251,16 @@
         "posts": 1,
         "total_plays": 0,
         "avg_plays": 0
-      },
-      "#sciencehacks": {
-        "posts": 1,
-        "total_plays": 0,
-        "avg_plays": 0
-      },
-      "#mindblown": {
-        "posts": 1,
-        "total_plays": 0,
-        "avg_plays": 0
-      },
-      "#universe": {
-        "posts": 1,
-        "total_plays": 0,
-        "avg_plays": 0
       }
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-30T16:37:21+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "Recent posts show low engagement and reliance on probation skills. Trend signal from GoogleNewsIndiaEN indicates a hot geopolitical story. Need to shift to a ready, high‑energy edit to capture attention quickly.",
+      "action_taken": "Mode=trend_first_all_topics, skill=hype_pop_captions, target_dur=32s, categories_seen=['general', 'tech', 'business', 'world']"
+    },
     {
       "timestamp": "2026-12-30T02:10:41+05:30",
       "trigger": "daily_pre_run",
@@ -381,7 +388,7 @@
         "avg_plays": 0
       },
       "world": {
-        "posts": 1,
+        "posts": 2,
         "total_plays": 0,
         "total_saves": 0,
         "total_shares": 0,

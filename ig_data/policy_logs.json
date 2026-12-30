@@ -1,6 +1,40 @@
 {
   "logs": [
     {
+      "clip_id": "ig_health_20261230_163723_c1",
+      "category": "health",
+      "genre": "Health & Wellbeing",
+      "niche": "health",
+      "topic": "RTI activist who exposed panchayat irregularities hacked to death on the outskirts of Bengaluru",
+      "source_id": "orig_rti_activist_who_exposed_panchayat_irregularitie_779c40da82",
+      "trend_source": "GoogleNewsIndiaTop",
+      "trend_signal_title": "RTI activist who exposed panchayat irregularities hacked to death on the outskirts of Bengaluru",
+      "trend_url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOWHNrX0dvR183S3hNRGhlbGk2a0tuVTNqam0wUlVhSld6OGd1eEtUOXhFSjRadlVEb0VkdmNwX0Z0Z3UwakI1SUV4YnhyaGdIeGlHRjcxc1pPVlpYQTBjMkZCYVQ5MWZhR2Z3dGVkdU01NHJCT05ndHJvb0NRdUI1RTBYWkZQckpHcFlZVmJGa21vVlU5YUh2UlVNZEotZHZwb2ljYkN3aEdsUXN3RmNEVno0eXFzYjd0ODZCYy1xdzJGalJnMkVaRkRKMUFpQkNhMWVHZEJ6cVk0Y0thY3FxRDlVX0ZHc1ZsTnR5UkMwdw?oc=5",
+      "trend_fetched_at": "2026-12-30T11:07:22+00:00",
+      "critic_score": 8.5,
+      "duration_sec": 32.03,
+      "resolution": "1080x1920",
+      "has_audio": true,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261230110908919814812UieKRsbb) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "production_score": 97,
+      "approved": true,
+      "reasons": [],
+      "dry_run": false,
+      "checked_at": "2026-12-30T16:41:32+05:30"
+    },
+    {
       "clip_id": "ig_world_20261230_021042_c1",
       "category": "world",
       "genre": "World News",
