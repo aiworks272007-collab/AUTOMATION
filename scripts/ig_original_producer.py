@@ -212,21 +212,70 @@ def _with_anchor(payload: dict[str, Any], topic_obj: dict[str, Any], anchor: dic
     return out
 
 
+_VISUAL_QUERY_STOP = {
+    "the", "and", "with", "from", "into", "over", "under", "this", "that",
+    "cinematic", "scene", "shot", "visual", "image", "editorial", "illustration",
+    "detailed", "dramatic", "vibrant", "vertical", "portrait", "style", "photo",
+    "video", "clip", "realistic", "background", "foreground", "wide", "close",
+}
+
+
 def _derive_visual_query(scene_visual: str) -> str:
-    stop = {
-        "the", "and", "with", "from", "into", "over", "under", "this", "that",
-        "cinematic", "scene", "shot", "visual", "image", "editorial", "illustration",
-        "detailed", "dramatic", "vibrant", "vertical", "portrait", "style", "photo",
-    }
     words: list[str] = []
     for raw in re.findall(r"[A-Za-z]{3,}", scene_visual or ""):
         word = raw.lower()
-        if word in stop or word in words:
+        if word in _VISUAL_QUERY_STOP or word in words:
             continue
         words.append(word)
         if len(words) >= 3:
             break
     return " ".join(words)
+
+
+def _repair_visual_query(
+    raw_query: str,
+    scene_visual: str,
+    topic_obj: dict[str, Any],
+) -> str:
+    """Keep a stock search literal and valid: 2-5 words, <=42 chars.
+
+    LLMs sometimes return one vague word or a long phrase; derive a concrete
+    replacement from the already-approved scene_visual / live topic instead of
+    rejecting an otherwise valid script.
+    """
+    def _tokens(text: str) -> list[str]:
+        return [w.lower() for w in re.findall(r"[A-Za-z0-9]{2,}", str(text or ""))]
+
+    raw_tokens = _tokens(raw_query)
+    raw_joined = " ".join(raw_tokens)
+    if 2 <= len(raw_tokens) <= 5 and len(raw_joined) <= 42:
+        return raw_joined
+
+    candidates: list[str] = []
+    ordered = (
+        raw_tokens[:2]
+        + _tokens(_derive_visual_query(scene_visual))
+        + _tokens(str(topic_obj.get("topic", "")))
+        + _tokens(str(topic_obj.get("fact_context", "")))
+    )
+    for word in ordered:
+        if len(word) < 2 or word in _VISUAL_QUERY_STOP or word in candidates:
+            continue
+        if candidates and len(" ".join(candidates + [word])) > 42:
+            continue
+        candidates.append(word)
+        if len(candidates) >= 4:
+            break
+    for fallback in ("trending", "visual"):
+        if len(candidates) >= 2:
+            break
+        if fallback not in candidates and len(" ".join(candidates + [fallback])) <= 42:
+            candidates.append(fallback)
+    if len(candidates) < 2:
+        return "trending visual"
+    while len(candidates) > 2 and (len(candidates) > 5 or len(" ".join(candidates)) > 42):
+        candidates.pop()
+    return " ".join(candidates[:5])
 
 
 def _sanitize_script_payload(
@@ -246,16 +295,19 @@ def _sanitize_script_payload(
             " ",
             str(sc.get("scene_visual") or sc.get("visual") or sc.get("visual_prompt") or ""),
         ).strip()
-        visual_query = re.sub(
-            r"\s+",
-            " ",
+        visual_query = _repair_visual_query(
             str(sc.get("visual_query") or sc.get("stock_query") or sc.get("search_query") or ""),
-        ).strip()
-        if not visual_query and scene_visual:
-            visual_query = _derive_visual_query(scene_visual)
+            scene_visual,
+            topic_obj,
+        )
         caption = re.sub(r"\s+", " ", str(sc.get("caption") or sc.get("on_screen_text") or "")).strip().upper()
+        if caption:
+            caption = " ".join(caption.split()[:6])
         if not caption and line:
-            caption = " ".join(re.findall(r"[A-Za-z0-9]+", line)[:3]).upper()[:24]
+            words = re.findall(r"[^\W_]+", line, flags=re.UNICODE)
+            caption = " ".join(words[:3]).upper()[:24]
+        if not caption:
+            caption = "LIVE UPDATE"
         scenes.append(
             {
                 "line": line,
@@ -269,7 +321,22 @@ def _sanitize_script_payload(
         re.sub(r"\s+", " ", str(payload.get("hook_caption") or payload.get("hook") or "")).strip(),
         44,
     )
-    post_caption = str(payload.get("post_caption") or payload.get("caption") or "").strip()
+    if len(hook_caption.split()) > 8:
+        hook_caption = _trim_whole_words(" ".join(hook_caption.split()[:8]), 44)
+    post_caption = re.sub(
+        r"\s+",
+        " ",
+        str(payload.get("post_caption") or payload.get("caption") or "").strip(),
+    ).strip()
+    if len(post_caption) < 8:
+        topic_line = re.sub(r"\s+", " ", str(topic_obj.get("topic", ""))).strip()
+        post_caption = (
+            f"{topic_line}. Here is what is actually happening and why it matters — save this for later."
+            if topic_line
+            else "Here is what is actually happening in this live trend and why it matters — save this for later."
+        )
+    if hook_caption and post_caption.strip().lower() == hook_caption.strip().lower():
+        post_caption = f"{post_caption} — here is the context you need before you scroll."
     if len(post_caption) > 2100:
         post_caption = post_caption[:2100].rsplit(" ", 1)[0].strip()
     hashtags = clean_hashtags(payload.get("hashtags") or [], fallback_hashtags)
@@ -318,6 +385,8 @@ def _write_and_critique_genz_script(
         f"Use ONLY facts from the live trend context; never invent statistics, quotes, dates, medical cures, "
         f"or financial guarantees. Write EXACTLY {IG_MICRO_BEATS} fast micro-beats totaling "
         f"{IG_MIN_WORDS}-{IG_MAX_WORDS} spoken words so the Reel lands at 28-38 seconds. "
+        "Count words BEFORE returning: aim for 92-102 words TOTAL (about 11-13 words per line); "
+        "hard gate is 78-112 total spoken words across the 8 lines, and every line needs 3-22 words. "
         "Every scene needs: line (3-22 spoken words), scene_visual (12+ chars concrete cinematic visual prompt, "
         "no text/watermarks), visual_query (2-4 literal English stock search words, <=42 chars), "
         "caption (1-6 punchy uppercase words). Use at least 6 distinct concrete visuals and 6 concrete stock queries. "
@@ -376,8 +445,18 @@ def _write_and_critique_genz_script(
         if banned:
             reasons.append(f"Original-content violation: remove '{banned}' reference.")
         if reasons:
-            print(f"[IG-Script] draft guardrail rejected: {'; '.join(reasons[:5])}")
-            return False, " ".join(reasons[:4])
+            word_reason = next((r for r in reasons if "IG spoken script has" in r), "")
+            wc = len(str(sanitized.get("spoken_script", "")).split())
+            if word_reason and wc < IG_MIN_WORDS:
+                reasons.append(
+                    f"Add {IG_MIN_WORDS - wc + 6} more spoken words across the 8 lines (aim ~95 total); keep every line 3-22 words."
+                )
+            elif word_reason and wc > IG_MAX_WORDS:
+                reasons.append(
+                    f"Cut {wc - IG_MAX_WORDS + 6} spoken words across the 8 lines (aim ~95 total); keep every line 3-22 words."
+                )
+            print(f"[IG-Script] draft guardrail rejected: {'; '.join(reasons[:6])}")
+            return False, " ".join(reasons[:5])
         return True, "OK"
 
     draft, writer_provider = call_ig_llm_guarded(
@@ -386,7 +465,7 @@ def _write_and_critique_genz_script(
         sys_prompt=sys_prompt,
         user_prompt=user_prompt,
         guardrail_fn=_script_guardrail,
-        max_retries=2,
+        max_retries=3,
         temperature=0.65,
         max_tokens=3000,
     )
@@ -424,6 +503,14 @@ def _write_and_critique_genz_script(
             return False, "overall_score must be a number from 0 to 10."
         if not (0.0 <= score <= 10.0):
             return False, "overall_score must be between 0 and 10."
+        if score < IG_CRITIC_MIN_SCORE:
+            return (
+                False,
+                f"overall_score {score:g} is below {IG_CRITIC_MIN_SCORE}; return a stronger complete "
+                "revised_script inside 'revised_script' (exactly 8 scenes, 78-112 spoken words, "
+                "concrete visuals, 2-5 word stock queries) and score that final rewrite honestly, or "
+                "re-score the draft honestly if it truly deserves the gate.",
+            )
         return True, "OK"
 
     critique, critic_provider = call_ig_llm_guarded(
@@ -432,7 +519,7 @@ def _write_and_critique_genz_script(
         sys_prompt=critic_sys,
         user_prompt=critic_user,
         guardrail_fn=_critic_guardrail,
-        max_retries=1,
+        max_retries=2,
         temperature=0.25,
         max_tokens=3000,
     )
@@ -441,6 +528,7 @@ def _write_and_critique_genz_script(
 
     revised = critique.get("revised_script")
     final_payload: dict[str, Any] = draft
+    revision_kept_draft = False
     if isinstance(revised, dict):
         revised_sanitized = _with_anchor(
             _sanitize_script_payload(revised, topic_obj, anchor, fallback_hashtags),
@@ -468,11 +556,16 @@ def _write_and_critique_genz_script(
         if banned:
             revised_reasons.append(f"Original-content violation: remove '{banned}' reference.")
         if revised_reasons:
-            print(f"[IG-Script] critic revised_script rejected: {'; '.join(revised_reasons[:5])}")
-            raise RuntimeError(
-                "IG critic revision failed strict validation: " + "; ".join(revised_reasons[:3])
+            # The draft already passed every strict gate. A malformed/too-short
+            # critic rewrite must not throw away a valid candidate; keep the
+            # validated draft and still enforce the honest >=8 critic score below.
+            revision_kept_draft = True
+            print(
+                "[IG-Script] critic revised_script invalid; keeping validated draft: "
+                + "; ".join(revised_reasons[:4])
             )
-        final_payload = revised_sanitized
+        else:
+            final_payload = revised_sanitized
 
     try:
         raw_critic_score = float(critique.get("overall_score", 0))
@@ -499,6 +592,7 @@ def _write_and_critique_genz_script(
             "genre": meta["genre"],
             "category_key": meta["category_key"],
             "target_length_sec": target_dur,
+            "critic_revision_kept_draft": revision_kept_draft,
         }
     )
     final_blob = " ".join(

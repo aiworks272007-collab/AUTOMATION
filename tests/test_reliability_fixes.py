@@ -1196,6 +1196,142 @@ class IgProducerIsolationTests(unittest.TestCase):
         self.assertIn("edge-tts unavailable", plan["candidate_failures"][0]["error"])
 
 
+class IgProducerGuardrailRepairTests(unittest.TestCase):
+    def _topic_obj(self) -> dict:
+        anchor = _fresh_anchor()
+        return {
+            "topic": "Delhi weather alert changes morning commute plans",
+            "fact_context": "India Meteorological Department issued a heavy rain alert for Delhi today.",
+            "category": "weather",
+            "trend_source": anchor["source"],
+            "trend_signal_title": anchor["signal_title"],
+            "trend_url": anchor["url"],
+            "trend_evidence": anchor["evidence"],
+            "trend_fetched_at": anchor["fetched_at"],
+        }
+
+    def _draft_payload(self) -> dict:
+        return {
+            "hook_caption": "Delhi rain alert changes today",
+            "post_caption": (
+                "Here is what the live weather trend actually says and how to plan your commute safely "
+                "before heading out."
+            ),
+            "hashtags": ["#DelhiWeather", "#RainAlert", "#IndiaWeather", "#MonsoonUpdate", "#DelhiTraffic"],
+            "scenes": [dict(sc) for sc in _scenes()],
+        }
+
+    def test_visual_query_repair_keeps_valid_and_fixes_vague_or_long_queries(self) -> None:
+        topic = self._topic_obj()
+        self.assertEqual(
+            producer._repair_visual_query("Delhi rain alert", "Crowded metro station in rain", topic),
+            "delhi rain alert",
+        )
+        vague = producer._repair_visual_query("rain", "Crowded metro station entrance in heavy rain", topic)
+        self.assertTrue(2 <= len(vague.split()) <= 5, vague)
+        self.assertLessEqual(len(vague), 42)
+        long_q = producer._repair_visual_query(
+            "extremely long unrealistic stock footage search phrase about monsoon traffic",
+            "Commuters waiting under umbrellas near Delhi metro gate",
+            topic,
+        )
+        self.assertTrue(2 <= len(long_q.split()) <= 5, long_q)
+        self.assertLessEqual(len(long_q), 42)
+        fallback = producer._repair_visual_query("", "", {"topic": "", "fact_context": ""})
+        self.assertEqual(fallback, "trending visual")
+
+    def test_script_guardrail_repairs_query_caption_and_hook_instead_of_rejecting(self) -> None:
+        topic = self._topic_obj()
+        payload = self._draft_payload()
+        payload["scenes"][0]["visual_query"] = "rain"
+        payload["scenes"][0]["stock_query"] = "rain"
+        payload["scenes"][1]["visual_query"] = " ".join(["very", "long", "stock", "search", "phrase", "extra"])
+        payload["scenes"][2]["caption"] = ""
+        payload["scenes"][3]["caption"] = "THIS CAPTION HAS WAY TOO MANY LOUD WORDS NOW"
+        payload["hook_caption"] = "Delhi rain alert changes today and traffic will slow everyone down badly"
+        payload["hashtags"] = "#DelhiWeather, #RainAlert"
+
+        captured: dict = {}
+
+        def fake_guarded(**kwargs):
+            captured[kwargs["role"]] = kwargs
+            if "Scriptwriter" in kwargs["role"]:
+                ok, reason = kwargs["guardrail_fn"](payload)
+                if not ok:
+                    raise AssertionError(f"writer guardrail rejected repaired draft: {reason}")
+                return payload, "test-writer"
+            if "Critic" in kwargs["role"]:
+                return (
+                    {"overall_score": 8.5, "critique": "Sharp and accurate.", "approved": True, "revised_script": None},
+                    "test-critic",
+                )
+            raise AssertionError(f"unexpected role {kwargs['role']}")
+
+        with patch.object(producer, "call_ig_llm_guarded", side_effect=fake_guarded):
+            result = producer._write_and_critique_genz_script(topic, {"central_strategy_brain": {}}, 0)
+
+        self.assertEqual(captured["Gen Z Trend-First Original IG Reels Scriptwriter"]["max_retries"], 3)
+        self.assertEqual(captured["IG Reels Retention Critic & Fact/Punch-Up Editor"]["max_retries"], 2)
+        self.assertEqual(result["critic_score"], 8.5)
+        for sc in result["scenes"]:
+            self.assertTrue(2 <= len(sc["visual_query"].split()) <= 5, sc["visual_query"])
+            self.assertLessEqual(len(sc["visual_query"]), 42)
+            self.assertLessEqual(len(sc["caption"].split()), 6)
+            self.assertTrue(sc["caption"])
+        self.assertLessEqual(len(result["hook_caption"].split()), 8)
+        self.assertLessEqual(len(result["hook_caption"]), 44)
+        self.assertGreaterEqual(len(result["hashtags"]), 5)
+
+    def test_critic_sub8_rejected_even_with_revision_and_bad_revision_falls_back_to_draft(self) -> None:
+        topic = self._topic_obj()
+        payload = self._draft_payload()
+        captured: dict = {}
+
+        def fake_guarded(**kwargs):
+            captured[kwargs["role"]] = kwargs
+            if "Scriptwriter" in kwargs["role"]:
+                ok, reason = kwargs["guardrail_fn"](payload)
+                self.assertTrue(ok, reason)
+                return payload, "test-writer"
+            if "Critic" in kwargs["role"]:
+                return (
+                    {
+                        "overall_score": 8.4,
+                        "critique": "Hook could be tighter.",
+                        "approved": True,
+                        "revised_script": {
+                            "hook_caption": "Delhi rain alert today",
+                            "post_caption": "Short revision caption with context for commuters in Delhi today.",
+                            "hashtags": ["#DelhiWeather", "#RainAlert", "#IndiaWeather", "#MonsoonUpdate", "#DelhiTraffic"],
+                            "scenes": [
+                                {**dict(sc), "line": " ".join(sc["line"].split()[:8])}
+                                for sc in _scenes()
+                            ],
+                        },
+                    },
+                    "test-critic",
+                )
+            raise AssertionError(f"unexpected role {kwargs['role']}")
+
+        with patch.object(producer, "call_ig_llm_guarded", side_effect=fake_guarded):
+            result = producer._write_and_critique_genz_script(topic, {"central_strategy_brain": {}}, 0)
+
+        # Revision has ~74 words (invalid), so the already validated draft is kept.
+        self.assertTrue(result["critic_revision_kept_draft"])
+        self.assertEqual(result["spoken_script"], " ".join(sc["line"] for sc in _scenes()))
+        valid_reasons = quality_rules.validate_ig_script_quality(result)
+        self.assertEqual(valid_reasons, [])
+
+        critic_guard = captured["IG Reels Retention Critic & Fact/Punch-Up Editor"]["guardrail_fn"]
+        ok_no_rev, reason_no_rev = critic_guard({"overall_score": 7.5, "revised_script": None})
+        self.assertFalse(ok_no_rev)
+        self.assertIn("8", reason_no_rev)
+        ok_with_rev, _ = critic_guard({"overall_score": 7.5, "revised_script": payload})
+        self.assertFalse(ok_with_rev)
+        ok_pass, _ = critic_guard({"overall_score": 8.0, "revised_script": None})
+        self.assertTrue(ok_pass)
+
+
 class IgPublisherDryRunTests(unittest.TestCase):
     def test_dry_run_publish_is_read_only_and_mirrors_duplicate_history(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
