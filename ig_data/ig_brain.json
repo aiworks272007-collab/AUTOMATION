@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T01:38:25+05:30",
+  "updated_at": "2026-12-31T17:00:03+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -10,7 +10,7 @@
     "min_target_plays": 1000,
     "active_editing_skill": "clean_friend_chat",
     "active_duration_target_sec": 32,
-    "active_hypothesis": "Deploy the kinetic_broll_pulse editing style on the next high‑energy trend (e.g., a viral TikTok dance challenge or a breaking meme) combined with a rapid‑cut, beat‑synced montage to boost early retention and drive plays.",
+    "active_hypothesis": "Switch to the high‑energy kinetic_broll_pulse edit style to match fast‑moving trend topics and pair it with a question‑driven hook that forces the viewer to watch for the answer.",
     "last_skill_rotation_date": "2026-12-31",
     "topic_mode": "trend_first_all_topics",
     "quality_gates": {
@@ -37,16 +37,16 @@
       "HackerNews"
     ],
     "hook_rules": [
-      "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
-      "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
-      "Open in <1.2s with a 4‑word shock‑value hook that mirrors the hottest keyword of the live trend, then deliver 8 rapid micro‑beats using kinetic B‑roll",
       "Start with a bold, relatable question + an emoji (e.g., \"Ever wonder why… 🤔\") then flash the payoff in the next 2‑3 seconds",
       "Open with a bold question + emoji (e.g., \"🤔 Why is the US eyeing Cuba?\"), then jump into the first fact within 2 seconds.",
       "Start with a bold, curiosity‑driven question followed by an unexpected fact within the first 3 seconds",
       "Talk like a sharp best friend sharing something wild and useful, never like a news anchor.",
       "Start with a bold, curiosity‑driving question or statement in the first 2‑3 seconds, then cut to a fast‑paced visual hook that matches the beat.",
       "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
-      "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air."
+      "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
+      "Open with a bold, curiosity‑driving question in large overlay text (e.g., “What would happen if…?”) and pause the answer until the 3‑second mark, then",
+      "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
+      "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags."
     ],
     "avoid_patterns": [],
     "schema_version": 2,
@@ -256,6 +256,12 @@
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2026-12-31T16:56:48+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "All recent reels used split_fact_focus or hype_pop_captions and cinema_zoom_story, none of which have proven traction yet (0 plays). The account lacks any data‑driven hook performance and the current hook rule (simple statement) isn’t capit",
+      "action_taken": "Mode=trend_first_all_topics, skill=clean_friend_chat, target_dur=32s, categories_seen=['general', 'tech', 'business', 'world', 'health']"
+    },
     {
       "timestamp": "2026-12-31T01:38:00+05:30",
       "trigger": "daily_pre_run",

@@ -1,6 +1,40 @@
 {
   "logs": [
     {
+      "clip_id": "ig_tech_20261231_165651_c1",
+      "category": "tech",
+      "genre": "Tech & AI",
+      "niche": "tech",
+      "topic": "karunya plus lottery result today",
+      "source_id": "orig_karunya_plus_lottery_result_today_415758e76e",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "karunya plus lottery result today",
+      "trend_url": "https://www.onmanorama.com/news/kerala/2026/12/31/karunya-plus-kn-656-lottery-results-kerala-1-crore-first-prize-list-winners-live.html",
+      "trend_fetched_at": "2026-12-31T11:26:49+00:00",
+      "critic_score": 8.0,
+      "duration_sec": 32.07,
+      "resolution": "1080x1920",
+      "has_audio": true,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231112748144077148IRhlRJyf) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        }
+      ],
+      "production_score": 96,
+      "approved": true,
+      "reasons": [],
+      "dry_run": false,
+      "checked_at": "2026-12-31T16:59:12+05:30"
+    },
+    {
       "clip_id": "ig_health_20261230_163723_c1",
       "category": "health",
       "genre": "Health & Wellbeing",
