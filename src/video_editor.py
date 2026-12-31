@@ -22,6 +22,9 @@ from .state import (
 
 WIDTH, HEIGHT = 1080, 1920
 FPS = 30
+# Overscan margin lets impact shake crop WITHOUT a per-frame scale pass.
+BG_OVERSCAN = 24
+BG_W, BG_H = WIDTH + BG_OVERSCAN, HEIGHT + BG_OVERSCAN
 
 
 def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -44,47 +47,174 @@ def _probe_duration(path: Path) -> float:
     return max(1.6, float(probe_media(path, default_dur=3.2)["duration_sec"]))
 
 
+def _vfx_enabled(cfg: dict[str, Any] | None, name: str) -> bool:
+    """Every VFX is independently toggleable under config's ``vfx:`` section (default on)."""
+    vfx = (cfg or {}).get("vfx") or {}
+    return bool(vfx.get(name, True))
+
+
+def _ken_burns_bg_filter(idx: int, frames: int, is_video: bool) -> str:
+    """Smooth 1.00x -> 1.08x zoom with alternating left/right pan on every background."""
+    safe_frames = max(1, int(frames))
+    pan_expr = "(on/{f})".format(f=safe_frames) if idx % 2 == 0 else "(1-on/{f})".format(f=safe_frames)
+    z_expr = f"'1+0.08*(on/{safe_frames})'"
+    x_expr = f"'(iw-iw/zoom)*{pan_expr}'"
+    y_expr = "'ih/2-(ih/zoom/2)'"
+    d = 1 if is_video else safe_frames
+    pre = (
+        f"[0:v]scale=1160:2062:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop=1160:2062,fps={FPS}"
+        if is_video
+        else f"[0:v]scale=1160:2062:force_original_aspect_ratio=increase:flags=lanczos,crop=1160:2062"
+    )
+    return (
+        f"{pre},zoompan=z={z_expr}:x={x_expr}:y={y_expr}:d={d}:"
+        f"s={BG_W}x{BG_H}:fps={FPS},format=yuv420p[bg0]"
+    )
+
+
+def _legacy_bg_filter(idx: int, frames: int, is_video: bool) -> str:
+    """Original background motion (used when vfx.ken_burns is disabled)."""
+    if is_video:
+        return (
+            f"[0:v]scale={BG_W}:{BG_H}:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop={BG_W}:{BG_H},fps={FPS},format=yuv420p[bg0]"
+        )
+    mode = idx % 4
+    if mode == 0:
+        return f"[0:v]scale=1240:2204:force_original_aspect_ratio=increase:flags=lanczos,crop=1240:2204,zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={BG_W}x{BG_H}:fps={FPS},format=yuv420p[bg0]"
+    if mode == 1:
+        return f"[0:v]scale=1260:2240:force_original_aspect_ratio=increase:flags=lanczos,crop=1260:2240,zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={BG_W}x{BG_H}:fps={FPS},format=yuv420p[bg0]"
+    if mode == 2:
+        return f"[0:v]scale=1240:2204:force_original_aspect_ratio=increase:flags=lanczos,crop=1240:2204,zoompan=z='max(1.14-0.0008*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={BG_W}x{BG_H}:fps={FPS},format=yuv420p[bg0]"
+    return f"[0:v]scale=1260:2240:force_original_aspect_ratio=increase:flags=lanczos,crop=1260:2240,zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={BG_W}x{BG_H}:fps={FPS},format=yuv420p[bg0]"
+
+
+def _vfx_bg_chain(bg_filter: str, cfg: dict[str, Any], chunks: list[tuple[Any, ...]]) -> str:
+    """Add impact shake, cinematic grade, vignette & grain beneath captions/chrome."""
+    parts = [bg_filter]
+    cur = "[bg0]"
+
+    # Impact shake: a 3-frame decaying jitter at each highlighted emphasis word's onset.
+    # Background is rendered with a 24px overscan, so this is a pure crop (no per-frame scale).
+    # Captions/chrome are composited later, so text stays rock-steady and readable.
+    if _vfx_enabled(cfg, "impact_shake") and chunks:
+        duration = 0.100  # 3 frames at 30fps
+        windows = []
+        for ch in chunks:
+            st = float(ch[0])
+            en = float(ch[1])
+            emph_st = float(ch[3]) if len(ch) > 3 else st
+            emph_st = min(max(emph_st, st), max(st, en - 0.02))
+            windows.append(
+                f"between(t,{emph_st:.3f},{emph_st + duration:.3f})*(1-(t-{emph_st:.3f})/{duration})"
+            )
+        weight = "+".join(windows)
+        amp = 5
+        parts.append(
+            f"{cur}crop=w={WIDTH}:h={HEIGHT}:"
+            f"x='(iw-ow)/2+{amp}*({weight})*(sin(t*173)+0.6*sin(t*311))':"
+            f"y='(ih-oh)/2+{amp}*({weight})*(cos(t*197)+0.6*cos(t*283))'[bgcrop]"
+        )
+    else:
+        parts.append(f"{cur}crop=w={WIDTH}:h={HEIGHT}:x='(iw-ow)/2':y='(ih-oh)/2'[bgcrop]")
+    cur = "[bgcrop]"
+
+    # Color grade / vignette / grain apply to the background BEFORE text overlays,
+    # so captions and chrome are never degraded (auto-toned down under caption zones).
+    grade = []
+    if _vfx_enabled(cfg, "color_grade"):
+        grade.append("eq=contrast=1.05:saturation=1.07")
+        grade.append("colorbalance=rs=-0.01:bs=0.02:rm=0.02:bm=-0.02")
+    if _vfx_enabled(cfg, "vignette"):
+        grade.append("vignette=PI/7")
+    if _vfx_enabled(cfg, "film_grain"):
+        grade.append("noise=alls=2:allf=t+u")
+    if grade:
+        parts.append(f"{cur}{','.join(grade)},format=yuv420p[bg]")
+    else:
+        parts.append(f"{cur}format=yuv420p[bg]")
+    return ";".join(parts)
+
+
+def _group_word_chunks_detailed(
+    word_timings: list[dict[str, Any]],
+    fallback_text: str,
+    scene_dur: float,
+    chunk_size: int = 3,
+) -> list[tuple[float, float, str, float]]:
+    """Group WordBoundary cues into graphemes + emphasis-onset time for VFX.
+
+    Each tuple is ``(start_sec, end_sec, phrase, emphasis_onset_sec)``. The
+    emphasis word matches the caption renderer: last word on even chunks, first
+    word on odd chunks.
+    """
+    if not word_timings:
+        words = [w for w in re.sub(r"\s+", " ", fallback_text).strip().split() if w] or ["WATCH"]
+        n_chunks = max(1, math.ceil(len(words) / chunk_size))
+        step = scene_dur / n_chunks
+        out: list[tuple[float, float, str, float]] = []
+        for i in range(n_chunks):
+            grp_words = words[i * chunk_size : (i + 1) * chunk_size]
+            phrase = " ".join(grp_words)
+            st = round(i * step, 3)
+            en = round((i + 1) * step, 3)
+            if i % 2 == 0 and len(grp_words) > 1:
+                emphasis = round(st + ((len(grp_words) - 1) / len(grp_words)) * (en - st), 3)
+            else:
+                emphasis = st
+            out.append((st, en, phrase, emphasis))
+        return out
+
+    raw: list[tuple[float, float, str, float]] = []
+    chunk_no = 0
+    for i in range(0, len(word_timings), chunk_size):
+        grp = [x for x in word_timings[i : i + chunk_size] if str(x.get("word", "")).strip()]
+        if not grp:
+            continue
+        st = max(0.0, float(grp[0].get("start", 0.0)))
+        en = float(grp[-1].get("end", st + 0.6))
+        txt = " ".join(str(x.get("word", "")).strip() for x in grp)
+        if chunk_no % 2 == 0 and len(grp) > 1:
+            emphasis = max(st, float(grp[-1].get("start", st)))
+        else:
+            emphasis = st
+        raw.append((st, max(st + 0.25, en), txt, emphasis))
+        chunk_no += 1
+
+    if not raw:
+        return [(0.0, scene_dur, fallback_text[:28] or "WATCH", 0.0)]
+
+    # Ensure gapless continuous subtitle coverage from t=0 to scene_dur
+    fixed: list[tuple[float, float, str, float]] = []
+    for idx, (st, en, txt, emphasis) in enumerate(raw):
+        start_t = 0.0 if idx == 0 else fixed[-1][1]
+        if idx < len(raw) - 1:
+            next_st = raw[idx + 1][0]
+            end_t = max(start_t + 0.22, (en + next_st) / 2.0 if next_st > en else max(en, next_st))
+            end_t = min(end_t, scene_dur - 0.05)
+        else:
+            end_t = scene_dur
+        start_r = round(start_t, 3)
+        end_r = round(max(start_t + 0.15, end_t), 3)
+        emph_r = min(max(round(emphasis, 3), start_r), max(start_r, end_r - 0.05))
+        fixed.append((start_r, end_r, txt, emph_r))
+    return fixed
+
+
 def _group_word_chunks(
     word_timings: list[dict[str, Any]],
     fallback_text: str,
     scene_dur: float,
     chunk_size: int = 3,
 ) -> list[tuple[float, float, str]]:
-    """Group WordBoundary cues into punchy 2-3 word display windows spanning the scene."""
-    if not word_timings:
-        words = [w for w in re.sub(r"\s+", " ", fallback_text).strip().split() if w] or ["WATCH"]
-        n_chunks = max(1, math.ceil(len(words) / chunk_size))
-        step = scene_dur / n_chunks
-        out: list[tuple[float, float, str]] = []
-        for i in range(n_chunks):
-            grp = " ".join(words[i * chunk_size : (i + 1) * chunk_size])
-            out.append((round(i * step, 3), round((i + 1) * step, 3), grp))
-        return out
-
-    chunks: list[tuple[float, float, str]] = []
-    for i in range(0, len(word_timings), chunk_size):
-        grp = word_timings[i : i + chunk_size]
-        st = max(0.0, float(grp[0].get("start", 0.0)))
-        en = float(grp[-1].get("end", st + 0.6))
-        txt = " ".join(str(x.get("word", "")).strip() for x in grp if str(x.get("word", "")).strip())
-        if txt:
-            chunks.append((st, max(st + 0.25, en), txt))
-
-    if not chunks:
-        return [(0.0, scene_dur, fallback_text[:28] or "WATCH")]
-
-    # Ensure gapless continuous subtitle coverage from t=0 to scene_dur
-    fixed: list[tuple[float, float, str]] = []
-    for idx, (st, en, txt) in enumerate(chunks):
-        start_t = 0.0 if idx == 0 else fixed[-1][1]
-        if idx < len(chunks) - 1:
-            next_st = chunks[idx + 1][0]
-            end_t = max(start_t + 0.22, (en + next_st) / 2.0 if next_st > en else max(en, next_st))
-            end_t = min(end_t, scene_dur - 0.05)
-        else:
-            end_t = scene_dur
-        fixed.append((round(start_t, 3), round(max(start_t + 0.15, end_t), 3), txt))
-    return fixed
+    """Backward-compatible 3-tuple view of :func:`_group_word_chunks_detailed`."""
+    return [
+        (st, en, txt)
+        for st, en, txt, _ in _group_word_chunks_detailed(
+            word_timings, fallback_text, scene_dur, chunk_size=chunk_size
+        )
+    ]
 
 
 def _render_scene_chrome(out_path: Path, genre: str, progress: float) -> None:
@@ -145,6 +275,83 @@ def _render_word_chunk_overlay(out_path: Path, text: str, chunk_idx: int) -> Non
     overlay.save(out_path, format="PNG")
 
 
+_POP_CANVAS_X = 60
+_POP_CANVAS_Y = HEIGHT - 720
+_POP_CANVAS_W = WIDTH - 120
+_POP_CANVAS_H = 280
+
+
+def _render_word_chunk_pop(out_path: Path, text: str, chunk_idx: int, scale: float) -> None:
+    """Render the existing caption card scaled around its center for kinetic pop-in.
+
+    At ``scale == 1.0`` the card, text case, font, highlight colour and position
+    are identical to :func:`_render_word_chunk_overlay`; smaller/larger scales
+    only zoom the same card around its centre.
+    """
+    clean_txt = re.sub(r"\s+", " ", str(text or "")).strip()
+    lines = textwrap.wrap(clean_txt, width=16, break_long_words=False)[:2] or ["WATCH"]
+    base_line_h = 92
+    base_box_h = len(lines) * base_line_h + 32
+    base_top_y = HEIGHT - 690
+    base_center_x = WIDTH / 2.0
+    base_center_y = base_top_y + base_box_h / 2.0
+
+    overlay = Image.new("RGBA", (_POP_CANVAS_W, _POP_CANVAS_H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    base_font = _load_font(74)
+    font = _load_font(max(1, int(round(74 * scale))))
+
+    def sx(global_x: float) -> float:
+        return base_center_x + (global_x - base_center_x) * scale - _POP_CANVAS_X
+
+    def sy(global_y: float) -> float:
+        return base_center_y + (global_y - base_center_y) * scale - _POP_CANVAS_Y
+
+    # Scale the same full-frame card rectangle (90..990, base_top_y..+box_h) around its centre.
+    x0 = sx(90.0)
+    x1 = sx(float(WIDTH - 90))
+    y0 = sy(float(base_top_y))
+    y1 = sy(float(base_top_y + base_box_h))
+    draw.rounded_rectangle(
+        [(round(x0), round(y0)), (round(x1), round(y1))],
+        radius=max(1, int(round(26 * scale))),
+        fill=(7, 10, 24, 182),
+    )
+
+    stroke = max(1, int(round(6 * scale)))
+    for idx_line, line in enumerate(lines):
+        words = line.split()
+        space_w = draw.textbbox((0, 0), " ", font=base_font)[2]
+        word_widths = [draw.textbbox((0, 0), w, font=base_font)[2] for w in words]
+        total_w = sum(word_widths) + space_w * max(0, len(words) - 1)
+        base_cx = (WIDTH - total_w) // 2
+        base_y = base_top_y + 14 + idx_line * base_line_h
+        hi_idx = len(words) - 1 if (chunk_idx % 2 == 0) else 0
+        for w_i, (w, ww) in enumerate(zip(words, word_widths)):
+            is_hi = (idx_line == len(lines) - 1 and w_i == hi_idx) or (len(words) == 1)
+            col = (250, 204, 21, 255) if is_hi else (255, 255, 255, 255)
+            draw.text(
+                (round(sx(float(base_cx))), round(sy(float(base_y)))),
+                w,
+                font=font,
+                fill=col,
+                stroke_width=stroke,
+                stroke_fill=(0, 0, 0, 255),
+            )
+            base_cx += ww + space_w
+    overlay.save(out_path, format="PNG")
+
+
+def _write_flash_frames(job_dir: Path) -> tuple[Path, Path]:
+    """Create soft + peak white frames for a 2-3 frame flash cross-fade."""
+    soft = job_dir / "vfx_flash_soft.png"
+    peak = job_dir / "vfx_flash_peak.png"
+    for path, alpha in ((soft, 92), (peak, 215)):
+        if not path.exists():
+            Image.new("RGBA", (WIDTH, HEIGHT), (255, 255, 255, alpha)).save(path, format="PNG")
+    return soft, peak
+
+
 def edit_short_video(
     cfg: dict[str, Any],
     script_data: dict[str, Any],
@@ -176,6 +383,10 @@ def edit_short_video(
     seg_starts: list[float] = []
     total_dur = 0.0
     seg_count = len(media_items)
+    flash_on = _vfx_enabled(cfg, "flash_transition") and seg_count > 1
+    flash_soft_p = flash_peak_p = None
+    if flash_on:
+        flash_soft_p, flash_peak_p = _write_flash_frames(job_dir)
 
     for idx, media in enumerate(media_items):
         media_path = Path(media["path"])
@@ -193,7 +404,7 @@ def edit_short_video(
 
         line_txt = str(scenes[idx].get("line", "")) if idx < len(scenes) else str(captions[idx % len(captions)])
         timings = scene_timings[idx] if idx < len(scene_timings) else []
-        chunks = _group_word_chunks(timings, line_txt, dur, chunk_size=3)
+        chunks = _group_word_chunks_detailed(timings, line_txt, dur, chunk_size=3)
 
         cmd = FFmpegCommand()
         in_pre = ["-stream_loop", "-1"] if is_video else []
@@ -201,22 +412,13 @@ def edit_short_video(
         cmd.add_input(chrome_path)
         cmd.add_input(audio_p)
 
-        # True 1080x1920 30FPS Lanczos motion (zero 540p bilinear blur!)
-        if is_video:
-            bg_filter = (
-                f"[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos,"
-                f"crop={WIDTH}:{HEIGHT},fps={FPS},format=yuv420p[bg]"
-            )
-        else:
-            mode = idx % 4
-            if mode == 0:
-                bg_filter = f"[0:v]scale=1240:2204:force_original_aspect_ratio=increase:flags=lanczos,crop=1240:2204,zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},format=yuv420p[bg]"
-            elif mode == 1:
-                bg_filter = f"[0:v]scale=1260:2240:force_original_aspect_ratio=increase:flags=lanczos,crop=1260:2240,zoompan=z='1.12':x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},format=yuv420p[bg]"
-            elif mode == 2:
-                bg_filter = f"[0:v]scale=1240:2204:force_original_aspect_ratio=increase:flags=lanczos,crop=1240:2204,zoompan=z='max(1.14-0.0008*on,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},format=yuv420p[bg]"
-            else:
-                bg_filter = f"[0:v]scale=1260:2240:force_original_aspect_ratio=increase:flags=lanczos,crop=1260:2240,zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},format=yuv420p[bg]"
+        # True 1080x1920 30FPS Lanczos motion + optional VFX beneath captions/chrome.
+        base_bg = (
+            _ken_burns_bg_filter(idx, frames, is_video)
+            if _vfx_enabled(cfg, "ken_burns")
+            else _legacy_bg_filter(idx, frames, is_video)
+        )
+        bg_filter = _vfx_bg_chain(base_bg, cfg, chunks)
 
         filter_parts = [bg_filter, "[bg][1:v]overlay=0:0[v0]"]
         cur_stream = "[v0]"
@@ -229,13 +431,65 @@ def edit_short_video(
             cur_stream = out_s
             next_input_idx += 1
 
-        for c_idx, (st, en, phrase) in enumerate(chunks):
-            ov_path = job_dir / f"cap_{idx}_{c_idx}.png"
-            _render_word_chunk_overlay(ov_path, phrase, c_idx)
-            cmd.add_input(ov_path)
-            out_s = "[v]" if c_idx == len(chunks) - 1 else f"[vc{c_idx}]"
+        for c_idx, (st, en, phrase, _emphasis_at) in enumerate(chunks):
+            is_last_chunk = c_idx == len(chunks) - 1
+            if _vfx_enabled(cfg, "caption_pop") and en - st > 0.18:
+                # 80% -> 104% bounce -> 100% scale-in, preserving the existing highlight word color.
+                pop_frames = (
+                    (0.80, st, min(st + 0.045, en)),
+                    (1.04, st + 0.045, min(st + 0.095, en)),
+                    (1.00, st + 0.095, en),
+                )
+                for p_idx, (scale, p_st, p_en) in enumerate(pop_frames):
+                    if p_en <= p_st:
+                        continue
+                    ov_path = job_dir / f"cap_{idx}_{c_idx}_p{p_idx}.png"
+                    _render_word_chunk_pop(ov_path, phrase, c_idx, scale)
+                    cmd.add_input(ov_path)
+                    out_s = "[vcap]" if is_last_chunk and p_idx == len(pop_frames) - 1 else f"[vc{c_idx}_{p_idx}]"
+                    filter_parts.append(
+                        f"{cur_stream}[{next_input_idx}:v]overlay={_POP_CANVAS_X}:{_POP_CANVAS_Y}:"
+                        f"enable='between(t,{p_st:.3f},{p_en:.3f})'{out_s}"
+                    )
+                    cur_stream = out_s
+                    next_input_idx += 1
+            else:
+                ov_path = job_dir / f"cap_{idx}_{c_idx}.png"
+                _render_word_chunk_overlay(ov_path, phrase, c_idx)
+                cmd.add_input(ov_path)
+                out_s = "[vcap]" if is_last_chunk else f"[vc{c_idx}]"
+                filter_parts.append(
+                    f"{cur_stream}[{next_input_idx}:v]overlay=0:0:enable='between(t,{st:.3f},{en:.3f})'{out_s}"
+                )
+                cur_stream = out_s
+                next_input_idx += 1
+
+        # 3-frame white flash across scene boundaries, baked per scene so the final
+        # mux stays stream-copy (no second full-video encode pass).
+        # Use frame-time-safe windows (frames land at ~0.000, 0.033, 0.067, ...):
+        # frame 0 = peak, frame 1 = soft, and the previous scene's last frame = soft,
+        # giving a contiguous 3-frame flash with no skipped frame at the cut.
+        if flash_on and idx > 0 and flash_peak_p and flash_soft_p:
+            cmd.add_input(flash_peak_p)
+            out_s = "[vfl_peak]"
             filter_parts.append(
-                f"{cur_stream}[{next_input_idx}:v]overlay=0:0:enable='between(t,{st:.3f},{en:.3f})'{out_s}"
+                f"{cur_stream}[{next_input_idx}:v]overlay=0:0:enable='between(t,0,0.02)'{out_s}"
+            )
+            cur_stream = out_s
+            next_input_idx += 1
+            cmd.add_input(flash_soft_p)
+            out_s = "[vfl_soft]"
+            filter_parts.append(
+                f"{cur_stream}[{next_input_idx}:v]overlay=0:0:enable='between(t,0.02,0.05)'{out_s}"
+            )
+            cur_stream = out_s
+            next_input_idx += 1
+        if flash_on and idx < seg_count - 1 and flash_soft_p:
+            cmd.add_input(flash_soft_p)
+            out_s = "[vfl_end]"
+            t_flash = max(0.0, dur - 0.04)
+            filter_parts.append(
+                f"{cur_stream}[{next_input_idx}:v]overlay=0:0:enable='between(t,{t_flash:.3f},{dur + 0.001:.3f})'{out_s}"
             )
             cur_stream = out_s
             next_input_idx += 1
@@ -245,7 +499,7 @@ def edit_short_video(
         seg_mp4 = job_dir / f"seg_{idx}.mp4"
         (
             cmd.filter_complex(";".join(filter_parts))
-            .maps("[v]", "[a]")
+            .maps(cur_stream, "[a]")
             .options("-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2")
             .output(seg_mp4)
             .run()
@@ -295,7 +549,10 @@ def edit_short_video(
     (
         mix_cmd.filter_complex(";".join(a_filters))
         .maps("0:v", "[aout]")
-        .options("-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart")
+        .options(
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart",
+        )
         .output(output_mp4)
         .run()
     )

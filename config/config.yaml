@@ -63,3 +63,13 @@ llm_routing:
 
 # OpenRouter free router (needs OPENROUTER_API_KEY secret; skipped if the secret is empty)
 openrouter_model: "openrouter/free"
+
+# Cinematic VFX toggles (all CPU-only FFmpeg/Pillow; default true, switch any effect off individually)
+vfx:
+  ken_burns: true
+  flash_transition: true
+  impact_shake: true
+  color_grade: true
+  vignette: true
+  film_grain: true
+  caption_pop: true

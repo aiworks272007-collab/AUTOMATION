@@ -1866,5 +1866,72 @@ class VoiceTempoFittingTests(unittest.TestCase):
         self.assertGreaterEqual(factor, 0.75)
 
 
+class VideoEditorVfxTests(unittest.TestCase):
+    def test_config_declares_all_vfx_toggles_enabled(self) -> None:
+        cfg_text = (ROOT / "config" / "config.yaml").read_text(encoding="utf-8")
+        self.assertIn("\nvfx:\n", cfg_text)
+        for key in (
+            "ken_burns: true",
+            "flash_transition: true",
+            "impact_shake: true",
+            "color_grade: true",
+            "vignette: true",
+            "film_grain: true",
+            "caption_pop: true",
+        ):
+            self.assertIn(key, cfg_text)
+
+    def test_vfx_filters_and_chunk_helpers(self) -> None:
+        try:
+            from src import video_editor
+        except Exception:
+            self.skipTest("Pillow not installed in stdlib-only environment")
+
+        self.assertTrue(video_editor._vfx_enabled({}, "ken_burns"))
+        self.assertFalse(video_editor._vfx_enabled({"vfx": {"ken_burns": False}}, "ken_burns"))
+
+        kb_even = video_editor._ken_burns_bg_filter(0, 0, is_video=False)
+        kb_odd = video_editor._ken_burns_bg_filter(1, 90, is_video=True)
+        self.assertIn("on/1", kb_even)
+        self.assertIn("1-on/90", kb_odd)
+        self.assertIn("[bg0]", kb_odd)
+
+        detailed = video_editor._group_word_chunks_detailed(
+            [
+                {"word": "One", "start": 0.0, "end": 0.4},
+                {"word": "Two", "start": 0.4, "end": 0.8},
+                {"word": "Three", "start": 0.8, "end": 1.2},
+            ],
+            "One Two Three",
+            2.0,
+        )
+        self.assertEqual(len(detailed), 1)
+        self.assertEqual(len(detailed[0]), 4)
+        compat = video_editor._group_word_chunks([], "Hello world test", 2.0)
+        self.assertEqual(len(compat[0]), 3)
+
+        chain_on = video_editor._vfx_bg_chain(kb_odd, {"vfx": {}}, detailed)
+        self.assertIn("eq=contrast=", chain_on)
+        self.assertIn("vignette=PI/7", chain_on)
+        self.assertIn("noise=alls=2", chain_on)
+        self.assertIn("between(t,", chain_on)
+
+        all_off = {
+            "vfx": {
+                "ken_burns": False,
+                "flash_transition": False,
+                "impact_shake": False,
+                "color_grade": False,
+                "vignette": False,
+                "film_grain": False,
+                "caption_pop": False,
+            }
+        }
+        chain_off = video_editor._vfx_bg_chain(kb_odd, all_off, detailed)
+        self.assertNotIn("vignette=", chain_off)
+        self.assertNotIn("between(t,", chain_off)
+        self.assertIn("[bg]", chain_off)
+
+
 if __name__ == "__main__":
     unittest.main()
