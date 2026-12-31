@@ -491,7 +491,7 @@
       "scheduled_time": "00:45",
       "youtube_id": "GYds0R-5VKQ",
       "instagram_id": "",
-      "yt_views": 22,
+      "yt_views": 25,
       "yt_likes": 0,
       "yt_comments": 0
     },
@@ -529,15 +529,34 @@
       "scheduled_time": "00:45",
       "youtube_id": "CtcmVn3dhlY",
       "instagram_id": "",
+      "yt_views": 14,
+      "yt_likes": 0,
+      "yt_comments": 0
+    },
+    {
+      "video_id": "2026-12-31_v2",
+      "date": "2026-12-31",
+      "genre": "Tech & AI",
+      "character_name": "narrator",
+      "topic": "balan the boy",
+      "title": "Balan the Boy: Malayalam Cinema Ka Real Score! #Shorts",
+      "hook": "Balan the Boy trend aaj viral hai—par iska",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
+      "thumbnail_hook": "BALAN THE BOY",
+      "scenes_summary": "Balan the Boy trend aaj viral hai—par iska asli matlab  -> Google Trends India mein 1,000+ searches, lekin sab log -> The Hindu ke hisaab se, 2026 mein 151 Malayalam films r -> Par sirf 10 hi super‑hit ya hit list mein aaye—bas 6.6%",
+      "length_sec": 36.7,
+      "scheduled_time": "06:29",
+      "youtube_id": "MIRJi-5TLPA",
+      "instagram_id": "",
       "yt_views": 0,
       "yt_likes": 0,
       "yt_comments": 0
     }
   ],
   "weekly_summary": {
-    "updated_date": "2026-12-30",
-    "total_tracked": 30,
+    "updated_date": "2026-12-31",
+    "total_tracked": 32,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.1-flash-lite] Current performance shows a strong preference for 'AI Life Hacks & Tools' and 'Tech Tricks' over generic sports or political trivia. High-performing videos like the JBL speaker trick (99 views) prove that audiences engage with actionable, curiosity-driven tech hacks rather than speculative sports or news content."
+    "insight": "[gemini:gemini-3.1-flash-lite] The 'AI Life Hacks & Tools' genre consistently outperforms 'Hidden Tech & Science Truths' in engagement. Videos focusing on immediate, utility-driven AI hacks (like the Honda ABS or Ladakh rescue) gain more traction than speculative tech or sports-based physics trivia."
   }
 }

@@ -116,13 +116,111 @@
       "video_id": "2026-12-31_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "",
-      "topic": "",
-      "hook_style": "",
+      "genre": "Tech & AI",
+      "topic": "balan the boy",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "awaiting_live_trend_research"
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "production_attempted": true,
+      "category": "tech",
+      "category_key": "tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'balan the boy', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Curious, practical, fast",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
+      "target_length_sec": 30,
+      "fact_context": "Google Trends India approx 1000+ searches | Top news: Mixed bag for Malayalam cinema in 2026: Only 10 films of 151 releases make it to ‘super hit’, ‘hit' lists (The Hindu)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "balan the boy",
+      "trend_url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
+      "trend_evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
+      "trend_fetched_at": "2026-12-31T17:28:18+00:00",
+      "trend_anchor": {
+        "source": "GoogleTrendsIndia",
+        "signal_title": "balan the boy",
+        "url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
+        "evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
+        "fetched_at": "2026-12-31T17:28:18+00:00"
+      },
+      "trend_research_slot_id": "2026-12-31_v2",
+      "trend_research_at": "2026-12-31T17:28:17+00:00",
+      "trend_provider": "live-trend-synthesizer",
+      "qa_reasons": [],
+      "rendered": true,
+      "rendered_at": "2026-12-31T23:08:21+05:30",
+      "title": "Balan the Boy: Malayalam Cinema Ka Real Score! #Shorts",
+      "character_name": "narrator",
+      "hook": "Balan the Boy trend aaj viral hai—par iska",
+      "critic_score": 9.0,
+      "duration_sec": 36.7,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "ai-art": 1,
+        "pixabay-video": 7
+      },
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231172850801721681QSfkHeVH) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "voice_sources": [
+        "edge-tts:hi-IN-MadhurNeural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "TREND KA MYSTERY",
+          "visual": "Neon‑styled poster of a boy with ‘Balan the Boy’ text, trending b"
+        },
+        {
+          "caption": "SEARCH SPIKE",
+          "visual": "Phone screen showing Google Trends graph rising sharply"
+        },
+        {
+          "caption": "151 RELEASES",
+          "visual": "Film reel unspooling with numbers 151 flashing"
+        },
+        {
+          "caption": "HIT RATIO",
+          "visual": "Bar chart: 10 green bars vs 141 red bars, percentage highlighted"
+        },
+        {
+          "caption": "MIXED BAG",
+          "visual": "Cinema hall with half‑filled seats, mixed reaction emojis"
+        },
+        {
+          "caption": "QUALITY OVER QUANTITY",
+          "visual": "Side‑by‑side: crowded shelf of DVDs vs single glowing trophy"
+        },
+        {
+          "caption": "ASK AUDIENCE",
+          "visual": "Close‑up of a director’s thoughtful face, question marks popping"
+        },
+        {
+          "caption": "JOIN THE CHAT",
+          "visual": "Comment bubble exploding with film titles, call‑to‑action button"
+        }
+      ],
+      "video_file": "data/work/2026-12-31_v2/2026-12-31_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-31_v2/2026-12-31_v2_thumb.jpg",
+      "youtube_published": true,
+      "youtube_id": "MIRJi-5TLPA",
+      "youtube_url": "https://youtube.com/shorts/MIRJi-5TLPA",
+      "publish_errors": []
     },
     {
       "video_id": "2026-12-31_v3",
@@ -149,5 +247,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

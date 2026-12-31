@@ -1,12 +1,12 @@
 {
   "date": "2026-12-31",
-  "updated_at": "2026-12-31T14:43:22+05:30",
+  "updated_at": "2026-12-31T23:09:26+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 1,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 14:38 IST.",
+  "videos_rendered": 2,
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "Daily office summary (2026-12-31): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 7. Growth note: [gemini:gemini-3.1-flash-lite] The 'AI Life Hacks & Tools' genre consistently outperforms 'Hidden Tech & Science Truths' in engagement. Videos focusing on immediate, utility-driven AI hacks (like the Honda ABS or Ladakh rescue) gain more traction than speculative tech or sports-based physics trivia.",
   "videos": [
     {
       "video_id": "2026-12-31_v1",
@@ -51,27 +51,43 @@
     {
       "video_id": "2026-12-31_v2",
       "slot_time": "06:29",
-      "genre": "",
-      "character_name": "",
-      "topic": "",
-      "title": "",
-      "critic_score": 0,
-      "trend_source": "",
-      "trend_signal_title": "",
-      "trend_url": "",
-      "trend_evidence": "",
-      "trend_fetched_at": "",
-      "trend_research_slot_id": "",
-      "visual_sources": [],
-      "agnes_clips": [],
-      "rendered": false,
-      "qa_passed": false,
+      "genre": "Tech & AI",
+      "character_name": "narrator",
+      "topic": "balan the boy",
+      "title": "Balan the Boy: Malayalam Cinema Ka Real Score! #Shorts",
+      "critic_score": 9.0,
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "balan the boy",
+      "trend_url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
+      "trend_evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
+      "trend_fetched_at": "2026-12-31T17:28:18+00:00",
+      "trend_research_slot_id": "2026-12-31_v2",
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231172850801721681QSfkHeVH) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "rendered": true,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/MIRJi-5TLPA",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2026-12-31_v2/2026-12-31_v2_final.mp4",
+      "thumb_file": "data/work/2026-12-31_v2/2026-12-31_v2_thumb.jpg"
     },
     {
       "video_id": "2026-12-31_v3",

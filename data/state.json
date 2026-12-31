@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T14:43:22+05:30",
+  "updated_at": "2026-12-31T23:09:26+05:30",
   "alerts": [
     {
       "level": "yellow",
@@ -51,9 +51,9 @@
       "role": "Boss of the office",
       "status": "done",
       "last_task": "Coordinated 2026-12-31 office",
-      "time_taken_sec": 297.5,
-      "message": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)",
-      "updated_at": "2026-12-31T14:43:22+05:30"
+      "time_taken_sec": 669.5,
+      "message": "Run summary: topics 4, scripts 2, videos rendered 2, QA passed 2, published 2 (dry_run off)",
+      "updated_at": "2026-12-31T23:09:26+05:30"
     },
     "trend_researcher": {
       "id": "trend_researcher",
@@ -61,19 +61,19 @@
       "role": "Scans fresh all-topic live trends per slot",
       "status": "done",
       "last_task": "Found 1 live trend topic(s)",
-      "time_taken_sec": 3.8,
-      "message": "Categories: AI Life Hacks & Tools (gemini:gemini-3.1-flash-lite). Scanned 110 live signals.",
-      "updated_at": "2026-12-31T14:38:30+05:30"
+      "time_taken_sec": 8.4,
+      "message": "Categories: Tech & AI (live-trend-synthesizer). Scanned 110 live signals.",
+      "updated_at": "2026-12-31T22:58:25+05:30"
     },
     "script_writer": {
       "id": "script_writer",
       "name": "Employee 2: Script Writer",
       "role": "3-agent Hinglish hook & micro-beat room",
       "status": "done",
-      "last_task": "Scripted 2026-12-31_v1 (gemini:gemini-3.1-flash-lite+groq:openai/gpt-oss-120b)",
-      "time_taken_sec": 4.7,
-      "message": "8 micro-beats · 98 words · Critic 8.0/10 · Hook: New Year party ke liye ready? Police ki",
-      "updated_at": "2026-12-31T14:38:34+05:30"
+      "last_task": "Scripted 2026-12-31_v2 (gemini:gemini-3.5-flash-lite+groq:openai/gpt-oss-120b)",
+      "time_taken_sec": 10.3,
+      "message": "8 micro-beats · 101 words · Critic 9.0/10 · Hook: Balan the Boy trend aaj viral hai—par iska",
+      "updated_at": "2026-12-31T22:58:45+05:30"
     },
     "visual_producer": {
       "id": "visual_producer",
@@ -81,63 +81,63 @@
       "role": "Agnes hero clips, AI art, thumbnails & WordBoundary TTS",
       "status": "done",
       "last_task": "Produced 8 visuals + thumbnail",
-      "time_taken_sec": 172.5,
-      "message": "Visuals: pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
-      "updated_at": "2026-12-31T14:41:27+05:30"
+      "time_taken_sec": 513.3,
+      "message": "Visuals: ai-art,pixabay-video; Voices: edge-tts:hi-IN-MadhurNeural.",
+      "updated_at": "2026-12-31T23:07:18+05:30"
     },
     "video_editor": {
       "id": "video_editor",
       "name": "Employee 4: Video Editor",
       "role": "1080p30 FFmpeg motion, synced captions & SFX",
       "status": "done",
-      "last_task": "Edited 2026-12-31_v1",
-      "time_taken_sec": 52.3,
-      "message": "Rendered crisp 1080x1920 30FPS (37.7s) with synced captions & SFX.",
-      "updated_at": "2026-12-31T14:42:19+05:30"
+      "last_task": "Edited 2026-12-31_v2",
+      "time_taken_sec": 63.2,
+      "message": "Rendered crisp 1080x1920 30FPS (36.6s) with synced captions & SFX.",
+      "updated_at": "2026-12-31T23:08:21+05:30"
     },
     "quality_checker": {
       "id": "quality_checker",
       "name": "Employee 5: Quality Checker",
       "role": "Strict hook, visual, sync & safety gatekeeper",
       "status": "done",
-      "last_task": "QA passed 2026-12-31_v1",
+      "last_task": "QA passed 2026-12-31_v2",
       "time_taken_sec": 0.0,
-      "message": "Approved (37.7s, 1080x1920, 8 beats, critic 8/10).",
-      "updated_at": "2026-12-31T14:42:19+05:30"
+      "message": "Approved (36.7s, 1080x1920, 8 beats, critic 9/10).",
+      "updated_at": "2026-12-31T23:08:21+05:30"
     },
     "publisher": {
       "id": "publisher",
       "name": "Employee 6: Publisher",
       "role": "YouTube Shorts + thumbnail & IG Reels upload",
       "status": "done",
-      "last_task": "Published 2026-12-31_v1",
-      "time_taken_sec": 62.9,
-      "message": "YouTube=https://youtube.com/shorts/CtcmVn3dhlY, Instagram=skipped",
-      "updated_at": "2026-12-31T14:43:22+05:30"
+      "last_task": "Published 2026-12-31_v2",
+      "time_taken_sec": 62.5,
+      "message": "YouTube=https://youtube.com/shorts/MIRJi-5TLPA, Instagram=skipped",
+      "updated_at": "2026-12-31T23:09:24+05:30"
     },
     "improvement_agent": {
       "id": "improvement_agent",
       "name": "Employee 7: Improvement Agent",
       "role": "Auto-syncs channel views & teaches brain",
       "status": "done",
-      "last_task": "Pre-run Brain synced",
-      "time_taken_sec": 0.3,
-      "message": "Tracked 30 live Shorts (imported 0, avg 15 views).",
-      "updated_at": "2026-12-31T14:38:26+05:30"
+      "last_task": "Updated playbook & smart schedule",
+      "time_taken_sec": 1.6,
+      "message": "[gemini:gemini-3.1-flash-lite] The 'AI Life Hacks & Tools' genre consistently outperforms 'Hidden Tech & Science Truths' in engagement. Videos focusing on immediate, utility-driven AI hacks (like the Honda ABS or Ladakh rescue) gain more traction than speculative tech or sports-b",
+      "updated_at": "2026-12-31T23:09:26+05:30"
     }
   },
   "upload_counter_24h": {
-    "count": 3,
+    "count": 2,
     "limit": 4,
     "window_hours": 24,
     "mode": "24/7",
-    "updated_at": "2026-12-31T14:43:22+05:30"
+    "updated_at": "2026-12-31T23:09:26+05:30"
   },
   "last_real_run": {
-    "time": "2026-12-31T14:43:22+05:30",
-    "videos_made": 1,
-    "published": 1,
+    "time": "2026-12-31T23:09:26+05:30",
+    "videos_made": 2,
+    "published": 2,
     "dry_run": false,
-    "summary": "Run summary: topics 4, scripts 1, videos rendered 1, QA passed 1, published 1 (dry_run off)"
+    "summary": "Run summary: topics 4, scripts 2, videos rendered 2, QA passed 2, published 2 (dry_run off)"
   }
 }

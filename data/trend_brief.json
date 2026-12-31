@@ -1,37 +1,40 @@
 {
   "date": "2026-12-31",
-  "fetched_at": "2026-12-31T09:08:26+00:00",
-  "fresh_for_slot": "2026-12-31_v1",
-  "slot_time": "00:45",
+  "fetched_at": "2026-12-31T17:28:17+00:00",
+  "fresh_for_slot": "2026-12-31_v2",
+  "slot_time": "06:29",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
-    "AI Life Hacks & Tools"
+    "Tech & AI"
   ],
-  "provider": "gemini:gemini-3.1-flash-lite",
+  "provider": "live-trend-synthesizer",
   "acted_on_feedback": true,
   "research_telemetry": {
     "total_signals_scanned": 110,
     "live_signals_safe": 110,
-    "live_signals_kept": 59,
+    "live_signals_kept": 58,
     "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTrendingIN": 20,
       "HackerNews": 8,
-      "YouTubeTrendingShorts": 24,
       "GoogleNewsIndiaEN": 12,
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
-      "GoogleNewsWorld": 12
+      "GoogleNewsWorld": 12,
+      "YouTubeTrendingShorts": 24
     },
     "source_errors": {},
     "rejected_duplicates": [
+      "new year message",
+      "new movies",
       "Not Krrish 4 Hrithik Roshan + Spirit Prabhas 3 Minute Trailer | Deeksha Sharma",
-      "Minecraft But Your XP = Wealth!",
       "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation",
-      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation"
+      "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237",
+      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation",
+      "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
@@ -39,23 +42,27 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "ben stokes",
+        "title": "balan the boy",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "craig overton",
+        "title": "पाकिस्तान के रक्षा मंत्री",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "hindi news by dainik bhaskar",
+        "title": "horror movies",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "बॉर्डर-गावस्कर ट्रॉफी",
+        "title": "project hail mary",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "robert eggers werwulf",
+        "title": "ajay devgn",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "al-ittihad vs al-taawoun",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -67,7 +74,7 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "Chhota Sheru Bhai Died 💉😭 | Indian Theft Auto 🦁💔",
+        "title": "CAN I ESCAPE FROM THIS HAUNTED LIFT | THE LAST ELEVATOR",
         "source": "YouTubeTrendingIN"
       },
       {
@@ -79,36 +86,31 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "GTA 5 LIVE 🔥 #gta5 #shortslive #gaming",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "#Video | फिर से नहाए के परी | #Khesari Lal Yadav | #Shilpi Raj | Akanksha Puri | New Bhojp",
+        "title": "GTA 5 LIVE TRAINS GAMEPLAY #gta5 #shortsfeed #gaming",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "New Year Party Safety: AI-Powered 'Safe Route' Planner",
-      "fact_context": "With Hyderabad and Cyberabad police announcing strict traffic curbs and drunk-driving checks for New Year 2027, this AI hack helps users find real-time traffic-free routes and public transport updates to avoid fines and congestion.",
-      "trend_signal_title": "New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services",
-      "genre": "AI Life Hacks & Tools",
-      "category": "Tech Tricks",
-      "category_key": "tech_tricks",
-      "visual_mode": "stock_mix",
-      "visual_style": "fast-paced, neon night-city aesthetic",
-      "tone": "Urgent, helpful, and protective",
-      "pacing": "High-energy, quick cuts",
-      "hashtag_pattern": "#NewYear2027 #TechHacks #HyderabadTraffic #SmartTravel #AI",
-      "hook_style": "Sirf Ek AI Tool, New Year Party Me Challan Se Bachao! #Shorts",
-      "target_length_sec": 32,
-      "reason": "Directly addresses a high-stakes, time-sensitive local event (New Year traffic restrictions) by offering a practical AI-based solution, fitting the 'Tech Tricks' playbook perfectly.",
-      "trend_evidence": "GoogleNewsIndiaTop: New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services (https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp)",
-      "trend_source": "GoogleNewsIndiaTop",
-      "trend_url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp",
-      "trend_fetched_at": "2026-12-31T09:08:27+00:00",
-      "trend_match_score": 3.861
+      "genre": "Tech & AI",
+      "category_key": "tech",
+      "category": "tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'balan the boy', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Curious, practical, fast",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
+      "topic": "balan the boy",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
+      "target_length_sec": 30,
+      "reason": "Anchored to a live GoogleTrendsIndia trend signal fetched at 2026-12-31T17:28:18+00:00.",
+      "fact_context": "Google Trends India approx 1000+ searches | Top news: Mixed bag for Malayalam cinema in 2026: Only 10 films of 151 releases make it to ‘super hit’, ‘hit' lists (The Hindu)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "balan the boy",
+      "trend_url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
+      "trend_evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
+      "trend_fetched_at": "2026-12-31T17:28:18+00:00"
     }
   ]
 }
