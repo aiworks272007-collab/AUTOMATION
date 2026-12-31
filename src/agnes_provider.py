@@ -232,11 +232,9 @@ def _submit_video(
                 continue
             last_err = f"HTTP {status}: {_error_message(data, text[:180])}"
             if status in {401, 403}:
-                last_err += " (AGNES_API_KEY rejected; update the GitHub Actions secret)"
-                # An invalid token is rejected everywhere; do not waste minutes probing mirrors or later clips.
-                if "invalid token" in last_err.lower() or "无效的令牌" in last_err:
-                    _REJECTED_KEY_DIGESTS.add(_key_digest(api_key))
-                    raise AgnesError(f"submit rejected ({last_err})")
+                last_err += " (AGNES_API_KEY rejected on this base; trying other bases)"
+                # A key can be valid on one Agnes domain and rejected on another
+                # (e.g. .com vs .cn), so probe every base before giving up.
             # Wrong-domain auth failures can work on another base; busy/5xx retry.
             if status in {401, 403, 404, 429, 500, 502, 503, 504}:
                 continue
@@ -245,6 +243,11 @@ def _submit_video(
             raise AgnesError(f"submit rejected ({last_err})")
         if attempt < attempts:
             sleep_fn(min(4.0, 1.5 * attempt))
+    if "HTTP 401" in last_err or "HTTP 403" in last_err:
+        # Every base rejected the key: cache it so later clips in this run
+        # fall back immediately instead of re-probing.
+        _REJECTED_KEY_DIGESTS.add(_key_digest(api_key))
+        last_err += " (AGNES_API_KEY rejected on all bases; update the GitHub Actions secret)"
     raise AgnesError(f"submit failed after {attempts} attempt(s): {last_err}")
 
 
