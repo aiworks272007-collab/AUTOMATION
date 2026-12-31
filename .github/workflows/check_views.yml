@@ -1,9 +1,12 @@
-name: Check Views Sync (manual)
+name: Check Views Sync
 
-# Run this by hand (Actions -> Check Views Sync -> Run workflow).
+# Runs daily at 09:30 IST and can also be run by hand (Actions -> Check Views Sync -> Run workflow).
 # It only READS: it tells you whether YouTube views and Instagram insights can be fetched,
 # and prints the exact reason when they cannot. It changes nothing in the repo.
 on:
+  schedule:
+    # 09:30 AM IST = 04:00 UTC
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,10 +18,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
