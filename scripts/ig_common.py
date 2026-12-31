@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -365,6 +366,29 @@ def _parse_json_object(raw_text: str) -> dict[str, Any] | None:
     return None
 
 
+_IG_MODEL_COOLDOWN: dict[str, float] = {}
+_IG_PROVIDER_COOLDOWN: dict[str, float] = {}
+
+
+def reset_ig_llm_cooldowns() -> None:
+    """Clear in-process LLM cooldown state (useful for tests)."""
+    _IG_MODEL_COOLDOWN.clear()
+    _IG_PROVIDER_COOLDOWN.clear()
+
+
+def _ig_on_cooldown(provider: str, model: str) -> bool:
+    now = time.monotonic()
+    return now < _IG_PROVIDER_COOLDOWN.get(provider, 0.0) or now < _IG_MODEL_COOLDOWN.get(f"{provider}:{model}", 0.0)
+
+
+def _ig_cooldown_model(provider: str, model: str, seconds: float = 90.0) -> None:
+    _IG_MODEL_COOLDOWN[f"{provider}:{model}"] = time.monotonic() + max(1.0, seconds)
+
+
+def _ig_cooldown_provider(provider: str, seconds: float = 1800.0) -> None:
+    _IG_PROVIDER_COOLDOWN[provider] = time.monotonic() + max(1.0, seconds)
+
+
 def call_ig_llm(
     sys_prompt: str,
     user_prompt: str,
@@ -376,6 +400,8 @@ def call_ig_llm(
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key and "your_" not in groq_key:
         for model in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            if _ig_on_cooldown("groq", model):
+                continue
             for json_mode in (True, False):
                 try:
                     body: dict[str, Any] = {
@@ -404,22 +430,30 @@ def call_ig_llm(
                         payload = json.loads(raw.decode("utf-8"))
                         parsed = _parse_json_object(payload["choices"][0]["message"]["content"])
                         if parsed:
+                            _IG_MODEL_COOLDOWN.pop(f"groq:{model}", None)
                             print(f"[IG-LLM] Using groq:{model}")
                             return parsed, f"groq:{model}"
                         continue
                     print(f"[IG-LLM] groq:{model} HTTP {code}: {raw.decode('utf-8', 'ignore')[:140]}")
-                    if code in {401, 403, 429, 503}:
+                    if code in {401, 403}:
+                        _ig_cooldown_provider("groq")
+                        break
+                    if code in {429, 503}:
+                        _ig_cooldown_model("groq", model, seconds=90.0)
                         break
                     if code == 400 and json_mode:
                         continue
                     break
                 except Exception as exc:
                     print(f"[IG-LLM] groq:{model} error: {type(exc).__name__}")
+                    _ig_cooldown_model("groq", model, seconds=30.0)
                     break
 
     gem = os.getenv("GEMINI_API_KEY", "").strip()
     if gem and "your_" not in gem:
         for model in ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"):
+            if _ig_on_cooldown("gemini", model):
+                continue
             try:
                 code, raw = http_request(
                     "POST",
@@ -440,14 +474,20 @@ def call_ig_llm(
                     payload = json.loads(raw.decode("utf-8"))
                     parsed = _parse_json_object(payload["candidates"][0]["content"]["parts"][0]["text"])
                     if parsed:
+                        _IG_MODEL_COOLDOWN.pop(f"gemini:{model}", None)
                         print(f"[IG-LLM] Using gemini:{model}")
                         return parsed, f"gemini:{model}"
                     continue
                 print(f"[IG-LLM] gemini:{model} HTTP {code}: {raw.decode('utf-8', 'ignore')[:140]}")
-                if code in {401, 403, 429, 503}:
+                if code in {401, 403}:
+                    _ig_cooldown_provider("gemini")
                     break
+                if code in {429, 503}:
+                    _ig_cooldown_model("gemini", model, seconds=90.0)
+                    continue
             except Exception as exc:
                 print(f"[IG-LLM] gemini:{model} error: {type(exc).__name__}")
+                _ig_cooldown_model("gemini", model, seconds=30.0)
                 continue
     print("[IG-LLM] All providers unavailable/capped -> offline-fallback")
     return None, "offline-fallback"

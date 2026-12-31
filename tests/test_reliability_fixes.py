@@ -795,24 +795,38 @@ class AgnesProviderTests(unittest.TestCase):
             self.assertEqual(out.stat().st_size, 25000)
 
     def test_invalid_token_fails_fast_without_probing_every_mirror(self) -> None:
+        agnes_provider.reset_rejected_keys()
         calls: list[str] = []
 
         def fake_http(_method: str, url: str, **_kwargs):
             calls.append(url)
             return 401, {"error": {"message": "Invalid token"}}, '{"error":{"message":"Invalid token"}}'
 
-        with patch.object(agnes_provider, "_http_json", side_effect=fake_http):
-            with self.assertRaises(agnes_provider.AgnesError) as ctx:
-                agnes_provider._submit_video(
-                    {"model": "agnes-video-2.5-flash", "prompt": "test"},
-                    api_key="unit-test-key",
-                    bases=["https://a.example", "https://b.example", "https://c.example"],
-                    timeout=5.0,
-                    attempts=2,
-                    sleep_fn=lambda _: None,
-                )
-        self.assertEqual(len(calls), 1)
-        self.assertIn("AGNES_API_KEY rejected", str(ctx.exception))
+        try:
+            with patch.object(agnes_provider, "_http_json", side_effect=fake_http):
+                with self.assertRaises(agnes_provider.AgnesError) as ctx:
+                    agnes_provider._submit_video(
+                        {"model": "agnes-video-2.5-flash", "prompt": "test"},
+                        api_key="unit-test-key",
+                        bases=["https://a.example", "https://b.example", "https://c.example"],
+                        timeout=5.0,
+                        attempts=2,
+                        sleep_fn=lambda _: None,
+                    )
+                self.assertEqual(len(calls), 1)
+                self.assertIn("AGNES_API_KEY rejected", str(ctx.exception))
+                with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {"AGNES_API_KEY": "unit-test-key"}):
+                    res = agnes_provider.generate_agnes_clip(
+                        prompt="A long enough synthetic prompt for Agnes rejected key caching test.",
+                        out_path=Path(td) / "clip.mp4",
+                        cfg={"use_agnes": True},
+                        cache_dir=Path(td) / "cache",
+                    )
+                self.assertFalse(res["ok"])
+                self.assertIn("previously rejected", res["error"])
+                self.assertEqual(len(calls), 1)
+        finally:
+            agnes_provider.reset_rejected_keys()
         self.assertNotIn("unit-test-key", str(ctx.exception))
 
     def test_poll_failure_falls_back_cleanly(self) -> None:
@@ -1931,6 +1945,33 @@ class VideoEditorVfxTests(unittest.TestCase):
         self.assertNotIn("vignette=", chain_off)
         self.assertNotIn("between(t,", chain_off)
         self.assertIn("[bg]", chain_off)
+
+
+class IgCommonCooldownTests(unittest.TestCase):
+    def test_groq_429_cools_down_model_for_subsequent_calls(self) -> None:
+        ig_common.reset_ig_llm_cooldowns()
+        seen: list[str] = []
+
+        def fake_http(_method: str, _url: str, *, json_body=None, **_kwargs):
+            model = str((json_body or {}).get("model", ""))
+            seen.append(model)
+            if model == "openai/gpt-oss-120b":
+                return 429, b'{"error":{"message":"Rate limit reached"}}'
+            return 200, b'{"choices":[{"message":{"content":"{\\"ok\\": true}"}}]}'
+
+        try:
+            with patch.dict(os.environ, {"GROQ_API_KEY": "gsk-test-key", "GEMINI_API_KEY": ""}), patch.object(
+                ig_common, "http_request", side_effect=fake_http
+            ):
+                p1, src1 = ig_common.call_ig_llm("sys", "usr")
+                p2, src2 = ig_common.call_ig_llm("sys", "usr")
+            self.assertEqual(p1, {"ok": True})
+            self.assertEqual(src1, "groq:openai/gpt-oss-20b")
+            self.assertEqual(p2, {"ok": True})
+            self.assertEqual(src2, "groq:openai/gpt-oss-20b")
+            self.assertEqual(seen, ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "openai/gpt-oss-20b"])
+        finally:
+            ig_common.reset_ig_llm_cooldowns()
 
 
 if __name__ == "__main__":

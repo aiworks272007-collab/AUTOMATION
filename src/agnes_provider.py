@@ -46,6 +46,18 @@ class AgnesError(RuntimeError):
     """Raised when an Agnes task cannot be submitted, polled, or downloaded."""
 
 
+_REJECTED_KEY_DIGESTS: set[str] = set()
+
+
+def _key_digest(api_key: str) -> str:
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
+
+
+def reset_rejected_keys() -> None:
+    """Clear in-process rejected-key cache (useful for tests)."""
+    _REJECTED_KEY_DIGESTS.clear()
+
+
 def get_api_key() -> str:
     key = os.getenv("AGNES_API_KEY", "").strip()
     if not key or "your_" in key:
@@ -221,8 +233,9 @@ def _submit_video(
             last_err = f"HTTP {status}: {_error_message(data, text[:180])}"
             if status in {401, 403}:
                 last_err += " (AGNES_API_KEY rejected; update the GitHub Actions secret)"
-                # An invalid token is rejected everywhere; do not waste minutes probing mirrors.
+                # An invalid token is rejected everywhere; do not waste minutes probing mirrors or later clips.
                 if "invalid token" in last_err.lower() or "无效的令牌" in last_err:
+                    _REJECTED_KEY_DIGESTS.add(_key_digest(api_key))
                     raise AgnesError(f"submit rejected ({last_err})")
             # Wrong-domain auth failures can work on another base; busy/5xx retry.
             if status in {401, 403, 404, 429, 500, 502, 503, 504}:
@@ -494,6 +507,9 @@ def generate_agnes_clip(
     api_key = get_api_key()
     if not api_key:
         result["error"] = "AGNES_API_KEY missing"
+        return result
+    if _key_digest(api_key) in _REJECTED_KEY_DIGESTS:
+        result["error"] = "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
         return result
     if cfg is not None and cfg.get("use_agnes") is False:
         result["error"] = "use_agnes disabled"
