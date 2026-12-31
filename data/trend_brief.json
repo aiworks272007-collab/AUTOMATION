@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-30",
-  "fetched_at": "2026-12-30T17:15:18+00:00",
-  "fresh_for_slot": "2026-12-30_v2",
-  "slot_time": "06:29",
+  "date": "2026-12-31",
+  "fetched_at": "2026-12-31T09:08:26+00:00",
+  "fresh_for_slot": "2026-12-31_v1",
+  "slot_time": "00:45",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
@@ -14,24 +14,24 @@
   "research_telemetry": {
     "total_signals_scanned": 110,
     "live_signals_safe": 110,
-    "live_signals_kept": 60,
+    "live_signals_kept": 59,
     "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTrendingIN": 20,
+      "HackerNews": 8,
+      "YouTubeTrendingShorts": 24,
       "GoogleNewsIndiaEN": 12,
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
-      "GoogleNewsWorld": 12,
-      "HackerNews": 8,
-      "YouTubeTrendingShorts": 24
+      "GoogleNewsWorld": 12
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "india vs south africa",
-      "indw vs sa-w",
+      "Not Krrish 4 Hrithik Roshan + Spirit Prabhas 3 Minute Trailer | Deeksha Sharma",
       "Minecraft But Your XP = Wealth!",
-      "Hrithik Roshan + Aryan Khan Film & Spirit 3 Minute Trailer | Deeksha Sharma"
+      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation",
+      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation"
     ],
     "winning_genres": [
       "AI Life Hacks & Tools"
@@ -39,23 +39,23 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "project hail mary",
+        "title": "ben stokes",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "बंगाल क्रिकेट टीम",
+        "title": "craig overton",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "diogenes vinicius",
+        "title": "hindi news by dainik bhaskar",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "सुहाना ख़ान",
+        "title": "बॉर्डर-गावस्कर ट्रॉफी",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "मकर संक्रान्ति",
+        "title": "robert eggers werwulf",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -67,6 +67,10 @@
         "source": "YouTubeTrendingIN"
       },
       {
+        "title": "Chhota Sheru Bhai Died 💉😭 | Indian Theft Auto 🦁💔",
+        "source": "YouTubeTrendingIN"
+      },
+      {
         "title": "Tumhe Apna Banane Ki Kasam ❤️ | Old Is Gold | 90s Evergreen Hindi Love Song",
         "source": "YouTubeTrendingIN"
       },
@@ -75,40 +79,36 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "GTA 5 LIVE #gta5 #gtav #gaming",
+        "title": "GTA 5 LIVE 🔥 #gta5 #shortslive #gaming",
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "#Video - ढोढ़ी पे दिया भूक भूक बरे | #Aashish Yadav, #Shweta Sargam | New #Magahi Song 202",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "🔥Granny Live🔥Thriller🔥 |🔴Horror Gameplay🔴| ⚡The sus Guy⚡#granny #grannyshorts #horror",
+        "title": "#Video | फिर से नहाए के परी | #Khesari Lal Yadav | #Shilpi Raj | Akanksha Puri | New Bhojp",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "Moon Par Radio Spectrum Ka Malik Kaun? AI Se Samjho!",
-      "fact_context": "IEEE Spectrum reports on the complex legal and technical challenge of assigning radio spectrum for lunar communications as more nations and private companies target the moon. This involves AI-driven frequency management to prevent signal interference in space.",
-      "trend_signal_title": "Who Gets the Moon's Radio Spectrum?",
+      "topic": "New Year Party Safety: AI-Powered 'Safe Route' Planner",
+      "fact_context": "With Hyderabad and Cyberabad police announcing strict traffic curbs and drunk-driving checks for New Year 2027, this AI hack helps users find real-time traffic-free routes and public transport updates to avoid fines and congestion.",
+      "trend_signal_title": "New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services",
       "genre": "AI Life Hacks & Tools",
-      "category": "Future Tech",
-      "category_key": "future_tech",
-      "visual_mode": "ai_art",
-      "visual_style": "Futuristic, cinematic space visuals with holographic data overlays",
-      "tone": "Curious and fast-paced",
-      "pacing": "Fast",
-      "hashtag_pattern": "#Shorts #FutureTech #SpaceTech #AI",
-      "hook_style": "Kya aapko pata hai Moon par bhi internet aur radio signals ke liye ladayi shuru ho gayi hai?",
-      "target_length_sec": 35,
-      "reason": "This topic turns a complex scientific/legal issue into a 'future-tech' mystery, leveraging the 'AI/Future Tech' winning genre. It is highly visualizable with space imagery and appeals to the curiosity of tech-savvy viewers.",
-      "trend_evidence": "HackerNews: Who Gets the Moon's Radio Spectrum? (https://spectrum.ieee.org/moon-radio-spectrum)",
-      "trend_source": "HackerNews",
-      "trend_url": "https://spectrum.ieee.org/moon-radio-spectrum",
-      "trend_fetched_at": "2026-12-30T17:15:19+00:00",
-      "trend_match_score": 3.874
+      "category": "Tech Tricks",
+      "category_key": "tech_tricks",
+      "visual_mode": "stock_mix",
+      "visual_style": "fast-paced, neon night-city aesthetic",
+      "tone": "Urgent, helpful, and protective",
+      "pacing": "High-energy, quick cuts",
+      "hashtag_pattern": "#NewYear2027 #TechHacks #HyderabadTraffic #SmartTravel #AI",
+      "hook_style": "Sirf Ek AI Tool, New Year Party Me Challan Se Bachao! #Shorts",
+      "target_length_sec": 32,
+      "reason": "Directly addresses a high-stakes, time-sensitive local event (New Year traffic restrictions) by offering a practical AI-based solution, fitting the 'Tech Tricks' playbook perfectly.",
+      "trend_evidence": "GoogleNewsIndiaTop: New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services (https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp)",
+      "trend_source": "GoogleNewsIndiaTop",
+      "trend_url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp",
+      "trend_fetched_at": "2026-12-31T09:08:27+00:00",
+      "trend_match_score": 3.861
     }
   ]
 }
