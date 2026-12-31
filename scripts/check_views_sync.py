@@ -337,7 +337,8 @@ def main() -> int:
     print("\n=== SUMMARY ===")
     for name, status in results:
         print(f"{name}: {status}")
-    return 0
+    # Fail loudly: a green run must mean views/insights are actually readable.
+    return 1 if any(status.startswith("FAIL") for _, status in results) else 0
 
 
 if __name__ == "__main__":
