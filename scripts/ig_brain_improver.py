@@ -538,10 +538,15 @@ def run_pre_run_strategy() -> dict[str, Any]:
             cb = yt_brain.get("central_brain", {}) if isinstance(yt_brain, dict) else {}
             wg = cb.get("winning_genres") or []
             wh = cb.get("winning_hooks") or []
+            hl = cb.get("high_level") or {}
+            weekly = hl.get("weekly_plan") or {}
+            sequel = hl.get("sequel_plan") or {}
             if wg or wh:
                 proxy_signal = (
                     f"IG insights blocked; proxy from YouTube brain: winning genres={wg}, "
-                    f"proven hooks={wh[:3]}. Mirror that utility-first angle in Gen Z English."
+                    f"proven hooks={wh[:3]}. Mirror that utility-first angle in Gen Z English. "
+                    f"YT weekly plan={str(weekly)[:180]} sequel={str(sequel)[:120]} "
+                    f"Lead with the strongest audience feeling in first 1.5s."
                 )
                 cs["proxy_signal"] = proxy_signal
                 cs["active_hypothesis"] = (
