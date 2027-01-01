@@ -235,6 +235,7 @@ def run_trend_research(
             f"Mode: trend_first_all_topics (any safe topic category allowed)\n"
             f"Winning Genres: {central.get('winning_genres', [])}\n"
             f"Winning Hooks: {central.get('winning_hooks', [])}\n"
+            f"Brain experiment directive: {central.get('next_experiment', '')}\n"
             f"Playbook:\n{playbook[:400]}\nBoard feedback: {feedback_notes}\n"
             f"Avoid repeating ANY of: {avoid_topics[:22]}\n"
             f"Recent channel stats: {[{'title': v.get('title', '')[:45], 'views': v.get('yt_views', 0)} for v in perf.get('videos', [])[-5:]]}\n"
