@@ -529,6 +529,27 @@ def run_pre_run_strategy() -> dict[str, Any]:
         cs["active_duration_target_sec"] = 30 if cur_dur >= 34 else 34
     cs["active_duration_target_sec"] = max(int(IG_MIN_DURATION_SEC), min(int(IG_MAX_DURATION_SEC), int(cs.get("active_duration_target_sec", 32))))
 
+    # Proxy learning: when IG insights are blocked (synced=0), borrow the
+    # YouTube brain's proven genre/hooks instead of rotating skills blind.
+    proxy_signal = ""
+    if synced == 0 and live_posts:
+        try:
+            yt_brain = read_json(ROOT_DIR / "data" / "brain.json", {})
+            cb = yt_brain.get("central_brain", {}) if isinstance(yt_brain, dict) else {}
+            wg = cb.get("winning_genres") or []
+            wh = cb.get("winning_hooks") or []
+            if wg or wh:
+                proxy_signal = (
+                    f"IG insights blocked; proxy from YouTube brain: winning genres={wg}, "
+                    f"proven hooks={wh[:3]}. Mirror that utility-first angle in Gen Z English."
+                )
+                cs["proxy_signal"] = proxy_signal
+                cs["active_hypothesis"] = (
+                    f"Proxy mode (no IG insights): {proxy_signal} "
+                    f"Skill={cs.get('active_editing_skill')}, target={cs.get('active_duration_target_sec')}s."
+                )
+        except Exception:
+            proxy_signal = ""
     llm_plan = _ask_deep_strategy_llm(
         {
             "today": today,
@@ -543,6 +564,7 @@ def run_pre_run_strategy() -> dict[str, Any]:
             "target_duration_sec": cs["active_duration_target_sec"],
             "hook_rules": brain["trend_brain"]["hook_rules"],
             "quality_gates": cs.get("quality_gates", {}),
+            "proxy_signal": proxy_signal,
         }
     )
 
