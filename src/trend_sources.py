@@ -108,6 +108,43 @@ def fetch_google_trends_india(limit: int = 20) -> list[dict[str, Any]]:
         return []
 
 
+def fetch_pytrends_modern_india(limit: int = 12) -> list[dict[str, Any]]:
+    """Optional pytrends-modern source (India, YouTube-leaning context).
+
+    Fail-soft: missing package / network error / timeout -> [] so the
+    pipeline keeps running on the older sources. No login, no cookies.
+    """
+    try:
+        from concurrent.futures import ThreadPoolExecutor as _Pool
+        from pytrends_modern import TrendsRSS  # type: ignore
+
+        def _fetch():
+            return TrendsRSS().get_trends(geo="IN")
+
+        with _Pool(max_workers=1) as pool:
+            items = pool.submit(_fetch).result(timeout=10)
+        out: list[dict[str, Any]] = []
+        for it in (items or [])[:limit]:
+            if not isinstance(it, dict):
+                continue
+            title = _clean(it.get("title") or "")
+            if not title:
+                continue
+            traffic = it.get("traffic")
+            arts = it.get("articles") or []
+            top = _clean(arts[0].get("title") or "") if arts and isinstance(arts[0], dict) else ""
+            ctx = " | ".join(x for x in [
+                f"pytrends-modern India approx {traffic} searches" if traffic else "",
+                f"Top news: {top}" if top else "",
+                "Check YouTube search demand for this topic before scripting.",
+            ] if x)
+            out.append(normalize_signal(title=title, context=ctx, source="PyTrendsModernIN",
+                                        url=str(it.get("link") or "https://trends.google.com/trends/?geo=IN"),
+                                        published_at=str(it.get("pub_date") or ""), fetched_at=_now_iso()))
+        return out
+    except Exception:
+        return []
+
 def fetch_google_news_india(limit_per_feed: int = 12) -> list[dict[str, Any]]:
     feeds = [
         ("GoogleNewsIndiaEN", "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"),
@@ -318,6 +355,7 @@ def collect_live_trend_signals(
     """
     tasks: dict[str, Any] = {
         "GoogleTrendsIndia": fetch_google_trends_india,
+        "PyTrendsModernIN": fetch_pytrends_modern_india,
         "GoogleNewsIndia": fetch_google_news_india,
     }
     if include_youtube:
@@ -331,7 +369,7 @@ def collect_live_trend_signals(
     source_counts: dict[str, int] = {}
     source_errors: dict[str, str] = {}
 
-    with ThreadPoolExecutor(max_workers=min(6, max(1, len(tasks)))) as pool:
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(tasks)))) as pool:
         futures = {pool.submit(fn): name for name, fn in tasks.items()}
         results: dict[str, list[dict[str, Any]]] = {}
         for fut in as_completed(futures):
@@ -348,6 +386,7 @@ def collect_live_trend_signals(
     # Deterministic priority order: search trends -> video trends -> news -> public.
     order = [
         "GoogleTrendsIndia",
+        "PyTrendsModernIN",
         "YouTubeTrendingIN",
         "YouTubeTrendingShorts",
         "GoogleNewsIndia",
