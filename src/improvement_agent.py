@@ -13,6 +13,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from .brain_high import update_high_brain
 from .state import (
     add_dashboard_alert,
     append_brain_thought,
@@ -371,6 +372,10 @@ def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
         )
     else:
         cs["next_experiment"] = "Views healthy vs baseline; keep winning genre/hook patterns and vary only the topic."
+    try:
+        update_high_brain(brain, live_videos, today, avg_views, winners, probation)
+    except Exception as exc:  # high-level brain must never block publishing
+        print(f"[BRAIN-HIGH] skipped: {type(exc).__name__}: {str(exc)[:120]}")
     save_brain(brain)
     if bootstrapped or synced_count:
         diag = (
