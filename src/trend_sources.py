@@ -22,6 +22,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .trend_logic import normalize_signal
+from .extra_tools import (
+    fetch_ddg_public_search,
+    fetch_github_public_trending,
+    fetch_hn_last30_engagement,
+)
 
 UA = "Mozilla/5.0 (compatible; TrendFirstShortsOffice/3.0; +https://github.com)"
 
@@ -364,6 +369,9 @@ def collect_live_trend_signals(
     if include_optional_public:
         tasks["RedditIndiaPublic"] = fetch_reddit_india_public
         tasks["HackerNews"] = fetch_hacker_news_public
+        tasks["GitHubPublicTrending"] = fetch_github_public_trending
+        tasks["HNLast30Engagement"] = fetch_hn_last30_engagement
+        tasks["DDGPublicSearch"] = fetch_ddg_public_search
 
     signals: list[dict[str, Any]] = []
     source_counts: dict[str, int] = {}
@@ -392,10 +400,14 @@ def collect_live_trend_signals(
         "GoogleNewsIndia",
         "RedditIndiaPublic",
         "HackerNews",
+        "GitHubPublicTrending",
+        "HNLast30Engagement",
+        "DDGPublicSearch",
     ]
     for key in order:
         signals.extend(results.get(key, []))
     for key, items in results.items():
         if key not in order:
             signals.extend(items)
+    print(f"[TREND-SOURCES] counts={source_counts} errors={source_errors}", flush=True)
     return signals, source_counts, source_errors
