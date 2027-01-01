@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:04:47+05:30",
+  "updated_at": "2027-01-01T23:33:50+05:30",
   "central_brain": {
     "mission": "Focused, high-retention Hinglish/Hindi Shorts engineered for subscriber growth and monetization.",
     "monetization_guardrails": [
@@ -15,9 +15,7 @@
       "Hidden Tech & Science Truths",
       "Tech & Digital Psychology"
     ],
-    "winning_genres": [
-      "AI Life Hacks & Tools"
-    ],
+    "winning_genres": [],
     "probation_genres": [],
     "winning_hooks": [
       "Itne chhote JBL speaker me itna heavy bass kaise?",
@@ -39,9 +37,84 @@
         "yt_views": 99
       }
     ],
-    "channel_baseline_views": 14.9
+    "channel_baseline_views": 14.3,
+    "channel_median_views": 6,
+    "measured_mature_videos": 20,
+    "next_experiment": "Low views (avg 14.3, median 6). Test ONE variable today: before/after hook showing the result in scene 1. Stay inside winning genre 'AI Life Hacks & Tools', avoid probation genres [], and do not repeat avoid_patterns. Judge success against baseline 14.3 views after 48h, not same-day numbers.",
+    "high_level": {
+      "permanent_avoid": [
+        {
+          "pattern": "AI Life Hacks & Tools",
+          "reason": "7 weak videos below 60% baseline",
+          "since": "2027-01-01"
+        },
+        {
+          "pattern": "Hidden Tech & Science Truths",
+          "reason": "4 weak videos below 60% baseline",
+          "since": "2027-01-01"
+        }
+      ],
+      "diary": [
+        {
+          "date": "2027-01-01",
+          "diagnosis": "topic scatter: 5 genres in last 15 videos; weak feeling signal in 4 weak titles",
+          "action": "fix top reason in today's one-variable experiment",
+          "baseline": 14.3
+        }
+      ],
+      "strategy_shift": false,
+      "predictions": [
+        {
+          "date": "2027-01-01",
+          "title": "Localhost Subdomains Ka Secret Hack #Shorts",
+          "feeling": "curiosity",
+          "predicted_views": 19,
+          "why": "baseline 14 x feeling(curiosity,3/10)",
+          "graded": false
+        }
+      ],
+      "prediction_accuracy": null,
+      "sequel_plan": null,
+      "weekly_plan": {
+        "week_of": "2027-01-01",
+        "focus_genres": [
+          "discovering"
+        ],
+        "avoid": [
+          "AI Life Hacks & Tools",
+          "Hidden Tech & Science Truths"
+        ],
+        "experiments": [
+          "hook style",
+          "duration",
+          "caption style",
+          "topic type"
+        ],
+        "cross_learning": "YT winning genre/hooks feed IG proxy; IG winners (when insights return) feed YT."
+      },
+      "weekly_summary": {
+        "date": "2027-01-01",
+        "baseline": 14.3,
+        "winners": [],
+        "probation": [],
+        "learned": [
+          "topic scatter: 5 genres in last 15 videos",
+          "weak feeling signal in 4 weak titles"
+        ],
+        "dropped": [
+          "AI Life Hacks & Tools",
+          "Hidden Tech & Science Truths"
+        ]
+      }
+    }
   },
   "thinking_log": [
+    {
+      "timestamp": "2027-01-01T23:30:29+05:30",
+      "trigger": "low_views_pivot",
+      "diagnosis": "Synced 33 live YT videos (imported 0 channel uploads). Avg views=14.3.",
+      "action_taken": "Winners=['discovering'], top_hooks=4."
+    },
     {
       "timestamp": "2027-01-01T15:01:57+05:30",
       "trigger": "low_views_pivot",
@@ -199,7 +272,8 @@
         "2026-12-27: Start in the first 1.5 seconds with a concrete, shocking utility or benefit-driven question under 6 words.",
         "2026-12-29: Use a 'Benefit-First' or 'Secret-Reveal' hook under 8 words that promises an immediate, tangible solution or a shocking hidden feature.",
         "2026-12-30: Use a pattern-interrupt question under 8 words that promises a specific, surprising 'How-to' or 'Secret' reveal immediately.",
-        "2026-12-31: Use high-stakes, curiosity-gap questions under 8 words that promise a survival or life-hack solution (e.g., 'Chaar din barf ke neeche zinda kaise?')."
+        "2026-12-31: Use high-stakes, curiosity-gap questions under 8 words that promise a survival or life-hack solution (e.g., 'Chaar din barf ke neeche zinda kaise?').",
+        "2027-01-01: Start with a high-stakes, curiosity-driven question or a 'how-to' reveal that promises immediate value in under 8 words."
       ]
     },
     "visual_producer": {
@@ -244,6 +318,46 @@
     }
   },
   "recent_decisions": [
+    {
+      "agent": "quality_checker",
+      "status": "approved",
+      "topic": "Localhost Subdomains Ka Secret Hack #Shorts",
+      "reason": "Passed strict trend/script/visual/audio/thumbnail checks",
+      "score": 90,
+      "timestamp": "2027-01-01T23:32:45+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "approved",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "reason": "Critic score=9/10: Original hook was decent but the script drifted into generic phrasing and lacked vivid visual cues f",
+      "score": 90.0,
+      "timestamp": "2027-01-01T23:30:44+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "rejected",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "reason": "Critic revised_script failed strict validation: Scene 8 line has 23 words; keep every beat 3-22 words.",
+      "score": 0,
+      "timestamp": "2027-01-01T23:30:40+05:30"
+    },
+    {
+      "agent": "script_writer",
+      "status": "retry",
+      "topic": "Write an 8-scene trend-grounded micro-beat script for 'Local",
+      "reason": "Spoken script has 72 words; target is 78-112 words for 28-38s.",
+      "score": 40,
+      "timestamp": "2027-01-01T23:30:35+05:30"
+    },
+    {
+      "agent": "trend_researcher",
+      "status": "approved",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "reason": "Live anchor=HackerNews (gemini:gemini-3.1-flash-lite)",
+      "score": 85,
+      "timestamp": "2027-01-01T23:30:32+05:30"
+    },
     {
       "agent": "quality_checker",
       "status": "approved",
@@ -443,46 +557,6 @@
       "reason": "Critic revised_script missed word-count window; kept validated draft.",
       "score": 90.0,
       "timestamp": "2026-12-29T23:02:56+05:30"
-    },
-    {
-      "agent": "quality_checker",
-      "status": "rejected",
-      "topic": "AI se 5 seconds mein India vs SA T20 ka final score predict karo! #Shorts",
-      "reason": "Duration 39.3s outside allowed 28-38s range.",
-      "score": 0,
-      "timestamp": "2026-12-29T23:02:51+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "approved",
-      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
-      "reason": "Critic score=8/10: Hook is catchy but the script drags with unsupported AI claims and vague visuals. Trend accuracy: me",
-      "score": 80.0,
-      "timestamp": "2026-12-29T23:00:26+05:30"
-    },
-    {
-      "agent": "trend_researcher",
-      "status": "approved",
-      "topic": "AI se Predict karo India vs South Africa T20 ka final score in 5 seconds! #Shorts",
-      "reason": "Live anchor=GoogleTrendsIndia (groq:openai/gpt-oss-120b)",
-      "score": 85,
-      "timestamp": "2026-12-29T23:00:17+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "rejected",
-      "topic": "deepti sharma",
-      "reason": "Critic score=4/10: Hook is okay but the script drags, repeats facts, lacks concrete stats and visual cues. Many lines a",
-      "score": 40.0,
-      "timestamp": "2026-12-29T22:59:56+05:30"
-    },
-    {
-      "agent": "script_writer",
-      "status": "retry",
-      "topic": "Write an 8-scene trend-grounded micro-beat script for 'deept",
-      "reason": "Scene 6 line has 23 words; keep every beat 3-22 words.",
-      "score": 40,
-      "timestamp": "2026-12-29T22:59:51+05:30"
     }
   ],
   "rejected_topics": [
@@ -490,6 +564,7 @@
     "deepti sharma",
     "AI se 5 seconds mein India vs SA T20 ka final score predict karo! #Shorts",
     "balan the boy",
-    "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?"
+    "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?",
+    "Localhost Subdomains Ka Secret Hack"
   ]
 }

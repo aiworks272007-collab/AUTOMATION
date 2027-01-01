@@ -118,13 +118,112 @@
       "video_id": "2027-01-01_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "",
-      "topic": "",
-      "hook_style": "",
+      "genre": "AI Life Hacks & Tools",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "hook_style": "before_after",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "awaiting_live_trend_research"
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "production_attempted": true,
+      "category": "Tech & Development",
+      "category_key": "tech_dev",
+      "visual_mode": "stock_mix",
+      "visual_style": "clean_minimalist_tech",
+      "tone": "exciting_fast",
+      "pacing": "fast",
+      "hashtag_pattern": "#TechTips #DevLife #Localhost #CodingHacks #Shorts",
+      "target_length_sec": 32,
+      "fact_context": "Hacker News reports that localhost now supports automatic subdomains, a major shift for local web development workflows that allows developers to test complex multi-domain environments locally without manual host file edits.",
+      "trend_source": "HackerNews",
+      "trend_signal_title": "localhost has automatic subdomains",
+      "trend_url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+      "trend_evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
+      "trend_fetched_at": "2027-01-01T18:00:29+00:00",
+      "trend_match_score": 3.984,
+      "trend_anchor": {
+        "source": "HackerNews",
+        "signal_title": "localhost has automatic subdomains",
+        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
+        "fetched_at": "2027-01-01T18:00:29+00:00"
+      },
+      "trend_research_slot_id": "2027-01-01_v2",
+      "trend_research_at": "2027-01-01T18:00:29+00:00",
+      "trend_provider": "gemini:gemini-3.1-flash-lite",
+      "qa_reasons": [],
+      "rendered": true,
+      "rendered_at": "2027-01-01T23:32:45+05:30",
+      "title": "Localhost Subdomains Ka Secret Hack #Shorts",
+      "character_name": "narrator",
+      "hook": "Ab localhost par subdomains automatic milenge!",
+      "critic_score": 9.0,
+      "duration_sec": 34.1,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "ai-art": 2,
+        "pixabay-video": 6
+      },
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101180059928361576NuP89VLQ) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "voice_sources": [
+        "edge-tts:hi-IN-MadhurNeural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "AUTOMATIC SUBDOMAINS",
+          "visual": "Close‑up of a mechanical keyboard lighting up as fingers type"
+        },
+        {
+          "caption": "MANUAL HOST EDITS =",
+          "visual": "Developer sighing, scrolling through a long hosts file with red l"
+        },
+        {
+          "caption": "LIVE NEWS CLAIM",
+          "visual": "Hacker News headline on screen: ‘Localhost adds automatic subdoma"
+        },
+        {
+          "caption": "TEST MULTI‑DOMAIN",
+          "visual": "Split‑screen: left shows multiple domain URLs, right shows a clea"
+        },
+        {
+          "caption": "INSTANT RESPONSE",
+          "visual": "Browser address bar typing the subdomain, then a green ‘200 OK’ b"
+        },
+        {
+          "caption": "ZERO SETUP HASSLE",
+          "visual": "Developer clicking ‘Run’ button, code instantly loads"
+        },
+        {
+          "caption": "MICRO‑SERVICES FRIENDLY",
+          "visual": "Diagram of micro‑services icons connecting to localhost subdomain"
+        },
+        {
+          "caption": "YOUR TURN!",
+          "visual": "Developer giving a thumbs‑up, comment bubble pops up"
+        }
+      ],
+      "video_file": "data/work/2027-01-01_v2/2027-01-01_v2_final.mp4",
+      "thumb_file": "data/work/2027-01-01_v2/2027-01-01_v2_thumb.jpg",
+      "youtube_published": true,
+      "youtube_id": "vR3T83N4b9I",
+      "youtube_url": "https://youtube.com/shorts/vR3T83N4b9I",
+      "publish_errors": []
     },
     {
       "video_id": "2027-01-01_v3",
@@ -151,5 +250,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

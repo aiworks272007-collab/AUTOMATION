@@ -1,12 +1,12 @@
 {
   "date": "2027-01-01",
-  "updated_at": "2027-01-01T15:05:50+05:30",
+  "updated_at": "2027-01-01T23:33:50+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 1,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 15:01 IST.",
+  "videos_rendered": 2,
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "Daily office summary (2027-01-01): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 8. Growth note: [gemini:gemini-3.1-flash-lite] Current performance shows a clear preference for 'AI Life Hacks & Tools' over niche sports or tech trivia, with 'Honda ABS' and 'Ladakh Rescue' outperforming abstract tech topics. Low view counts suggest a need for higher-stakes, curiosity-gap hooks that address immediate viewer pain points.",
   "videos": [
     {
       "video_id": "2027-01-01_v1",
@@ -52,27 +52,43 @@
     {
       "video_id": "2027-01-01_v2",
       "slot_time": "06:29",
-      "genre": "",
-      "character_name": "",
-      "topic": "",
-      "title": "",
-      "critic_score": 0,
-      "trend_source": "",
-      "trend_signal_title": "",
-      "trend_url": "",
-      "trend_evidence": "",
-      "trend_fetched_at": "",
-      "trend_research_slot_id": "",
-      "visual_sources": [],
-      "agnes_clips": [],
-      "rendered": false,
-      "qa_passed": false,
+      "genre": "AI Life Hacks & Tools",
+      "character_name": "narrator",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "title": "Localhost Subdomains Ka Secret Hack #Shorts",
+      "critic_score": 9.0,
+      "trend_source": "HackerNews",
+      "trend_signal_title": "localhost has automatic subdomains",
+      "trend_url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+      "trend_evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
+      "trend_fetched_at": "2027-01-01T18:00:29+00:00",
+      "trend_research_slot_id": "2027-01-01_v2",
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101180059928361576NuP89VLQ) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "rendered": true,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/vR3T83N4b9I",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2027-01-01_v2/2027-01-01_v2_final.mp4",
+      "thumb_file": "data/work/2027-01-01_v2/2027-01-01_v2_thumb.jpg"
     },
     {
       "video_id": "2027-01-01_v3",

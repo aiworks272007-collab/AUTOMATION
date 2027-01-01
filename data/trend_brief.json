@@ -1,8 +1,8 @@
 {
   "date": "2027-01-01",
-  "fetched_at": "2027-01-01T09:31:57+00:00",
-  "fresh_for_slot": "2027-01-01_v1",
-  "slot_time": "00:45",
+  "fetched_at": "2027-01-01T18:00:29+00:00",
+  "fresh_for_slot": "2027-01-01_v2",
+  "slot_time": "06:29",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
@@ -12,53 +12,46 @@
   "provider": "gemini:gemini-3.1-flash-lite",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 98,
-    "live_signals_safe": 98,
-    "live_signals_kept": 51,
+    "total_signals_scanned": 107,
+    "live_signals_safe": 107,
+    "live_signals_kept": 50,
     "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTrendingIN": 20,
-      "HackerNews": 8,
+      "PyTrendsModernIN": 10,
+      "HackerNews": 7,
       "GoogleNewsIndiaEN": 12,
-      "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
+      "GoogleNewsWorld": 12,
       "YouTubeTrendingShorts": 24
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "hyderabad",
-      "Not Krrish 4 Hrithik Roshan + Spirit Prabhas 3 Minute Trailer | Deeksha Sharma",
       "14-yr-old Gujarat boy was given chemo. Then his ‘bone cancer diagnosis’ turned o",
-      "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237"
+      "J&K, Himachal Pradesh likely to receive heavy snowfall on January 3, temperature"
     ],
-    "winning_genres": [
-      "AI Life Hacks & Tools"
-    ],
+    "winning_genres": [],
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "novak djokovic six kings slam",
+        "title": "arthur sales",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "xavier bartlett",
+        "title": "maharashtra bank zero balance",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "australian cricket team",
+        "title": "avengers doomsday movie",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ind vs zim",
+        "title": "burnley vs sheffield united",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "nathan ellis",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "anupam kher",
+        "title": "2026 gold silver price trends",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -74,40 +67,44 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "BANGAARU RAVANAMMA Lyrical | KAAKA | Megastar Chiranjeevi | Bobby Kolli | Thaman S | Faria",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "Monster Title Glimpse - Salman Khan | Nayanthara | Vamshi Paidipally | Vishal Mishra | Dil",
+        "title": "Tun Jotha - Video | Nikitha | Mamitha Baiju, Anamika | @SaiAbhyankkar | The Alpha Unit | P",
         "source": "YouTubeTrendingIN"
       },
       {
         "title": "5 RAREST Scary Minecraft Mobs in Real Life!",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "#Video | 1 जनवरी | Khesari Lal Yadav | 1 January Bhojpuri Song | Happy New Year 2027 Speci",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "Spirit Pre-Teaser Was Crazy!! King & Monster Controversy? - Flick the News 111",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?",
-      "fact_context": "Hacker News reports that the Codex Desktop app is sending raw Git diffs to analytics servers even when the analytics setting is manually disabled by the user. This poses a significant privacy risk for developers working on private codebases.",
-      "trend_signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
+      "topic": "Localhost Subdomains Ka Secret Hack",
+      "fact_context": "Hacker News reports that localhost now supports automatic subdomains, a major shift for local web development workflows that allows developers to test complex multi-domain environments locally without manual host file edits.",
+      "trend_signal_title": "localhost has automatic subdomains",
       "genre": "AI Life Hacks & Tools",
-      "category": "Technology & Privacy",
-      "category_key": "tech_privacy",
+      "category": "Tech & Development",
+      "category_key": "tech_dev",
       "visual_mode": "stock_mix",
-      "visual_style": "fast-paced, tech-focused, split-screen",
-      "tone": "Urgent, Informative, Protective",
-      "pacing": "Fast",
-      "hashtag_pattern": "#TechNews #PrivacyTips #CodingLife #AI",
-      "hook_style": "Sirf Ek Setting Band Hai, Phir Bhi Aapka Code Leak Ho Raha Hai!",
-      "target_length_sec": 35,
-      "reason": "This is a high-stakes privacy issue for the developer community in India, aligning perfectly with the 'AI Life Hacks & Tools' genre by offering a practical 'how to protect yourself' angle against a specific, trending tech vulnerability.",
-      "trend_evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
+      "visual_style": "clean_minimalist_tech",
+      "tone": "exciting_fast",
+      "pacing": "fast",
+      "hashtag_pattern": "#TechTips #DevLife #Localhost #CodingHacks #Shorts",
+      "hook_style": "before_after",
+      "target_length_sec": 32,
+      "reason": "This is a highly specific, actionable 'pro-tip' for developers that fits the 'AI Life Hacks' genre by simplifying a complex workflow, directly addressing the 'low view' challenge with a high-value technical secret.",
+      "trend_evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
       "trend_source": "HackerNews",
-      "trend_url": "https://github.com/openai/codex/issues/71902",
-      "trend_fetched_at": "2027-01-01T09:31:58+00:00",
-      "trend_match_score": 3.892
+      "trend_url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+      "trend_fetched_at": "2027-01-01T18:00:29+00:00",
+      "trend_match_score": 3.984
     }
   ]
 }
