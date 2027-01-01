@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T17:17:04+05:30",
+  "updated_at": "2027-01-02T02:19:57+05:30",
   "central_strategy_brain": {
     "mission": "Independently pick trending topics, write 100% original Gen Z English friend-style Reels, learn daily from live Instagram Insights, and scale winning monetizable niches.",
     "only_original_content": true,
@@ -8,10 +8,10 @@
     "voice_language": "English (Gen Z best-friend)",
     "voice_name": "en-US-AndrewNeural",
     "min_target_plays": 1000,
-    "active_editing_skill": "kinetic_broll_pulse",
+    "active_editing_skill": "cinema_zoom_story",
     "active_duration_target_sec": 32,
-    "active_hypothesis": "Switch to kinetic_broll_pulse editing with rapid cuts and on‑beat music, paired with a bold, question‑first hook that leverages the latest viral meme format.",
-    "last_skill_rotation_date": "2027-01-01",
+    "active_hypothesis": "Switch to a kinetic, fast‑paced B‑roll style that syncs cuts to a punchy audio beat while using a question‑based hook that promises a surprising answer in the first 3 seconds.",
+    "last_skill_rotation_date": "2027-01-02",
     "topic_mode": "trend_first_all_topics",
     "quality_gates": {
       "min_duration_sec": 28,
@@ -25,7 +25,8 @@
       "agnes_clips_per_reel": 1,
       "resolution": "1080x1920",
       "fps": 30
-    }
+    },
+    "proxy_signal": "IG insights blocked; proxy from YouTube brain: winning genres=[], proven hooks=['Itne chhote JBL speaker me itna heavy bass kaise?', 'Sirf Ek Code Dial Karo, Phone Ki Saari Jaankari Hackers Se Bachao! #Shorts', 'Sirf Ek Setting Badlo, Phone Ki Battery Aur Data Dono Bachao! #Shorts']. Mirror that utility-first angle in Gen Z English. YT weekly plan={'week_of': '2027-01-01', 'focus_genres': ['discovering'], 'avoid': ['AI Life Hacks & Tools', 'Hidden Tech & Science Truths'], 'experiments': ['hook style', 'duration', 'caption st sequel={} Lead with the strongest audience feeling in first 1.5s."
   },
   "trend_brain": {
     "sources": [
@@ -37,15 +38,15 @@
       "HackerNews"
     ],
     "hook_rules": [
-      "Start with a bold, curiosity‑driving question or statement in the first 2‑3 seconds, then cut to a fast‑paced visual hook that matches the beat.",
-      "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend.",
       "Exactly 8 micro-beats, 78-112 spoken words, 28-38s runtime, zero dead air.",
       "Open with a bold, curiosity‑driving question in large overlay text (e.g., “What would happen if…?”) and pause the answer until the 3‑second mark, then",
       "Every claim must stay faithful to the live trend evidence; never invent stats/quotes/guarantees.",
       "Use 5-8 topic-specific hashtags derived from the live trend, not fixed niche tags.",
       "Start with a bold, curiosity‑driven question followed by a surprise emoji (e.g., \"Why is the US eyeing Cuba? 🤯\")",
       "Open with a punchy question + emoji (e.g., \"🚀 Why is everyone freaking out about X?\"), then drop the hook within the first 3 seconds.",
-      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor."
+      "Talk like a sharp best friend sharing something wild and useful, never like a news anchor.",
+      "Start with a bold question + emoji (e.g., \"What if the US is planning a secret move on Cuba? 🤯\") and promise the answer in the next 5‑7 seconds.",
+      "Open in <1.5s with a 3-8 word curiosity/contradiction hook tied to the live trend."
     ],
     "avoid_patterns": [],
     "schema_version": 2,
@@ -61,7 +62,7 @@
     ],
     "skill_stats": {
       "kinetic_broll_pulse": {
-        "posts": 1,
+        "posts": 2,
         "total_plays": 0,
         "avg_plays": 0,
         "status": "probation"
@@ -103,12 +104,17 @@
     "top_hashtags": [],
     "hashtag_stats": {
       "#TrendingNow": {
-        "posts": 4,
+        "posts": 5,
         "total_plays": 0,
         "avg_plays": 0
       },
       "#Reels": {
-        "posts": 4,
+        "posts": 5,
+        "total_plays": 0,
+        "avg_plays": 0
+      },
+      "#TechAI": {
+        "posts": 3,
         "total_plays": 0,
         "avg_plays": 0
       },
@@ -118,11 +124,6 @@
         "avg_plays": 0
       },
       "#WorldNews": {
-        "posts": 2,
-        "total_plays": 0,
-        "avg_plays": 0
-      },
-      "#TechAI": {
         "posts": 2,
         "total_plays": 0,
         "avg_plays": 0
@@ -255,6 +256,12 @@
     }
   },
   "thinking_log": [
+    {
+      "timestamp": "2027-01-02T02:15:00+05:30",
+      "trigger": "daily_pre_run",
+      "diagnosis": "All recent reels yielded zero plays; current edit skills are still on probation and no hook is driving immediate curiosity. The trend‑first approach is fine, but we need a higher‑energy visual style and a hook that forces the viewer to paus",
+      "action_taken": "Mode=trend_first_all_topics, skill=cinema_zoom_story, target_dur=32s, categories_seen=['general', 'tech', 'business', 'world', 'health']"
+    },
     {
       "timestamp": "2027-01-01T17:11:33+05:30",
       "trigger": "daily_pre_run",
@@ -398,7 +405,7 @@
         "avg_plays": 0
       },
       "tech": {
-        "posts": 3,
+        "posts": 4,
         "total_plays": 0,
         "total_saves": 0,
         "total_shares": 0,
