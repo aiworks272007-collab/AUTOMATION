@@ -1,6 +1,40 @@
 {
   "logs": [
     {
+      "clip_id": "ig_tech_20270101_171135_c1",
+      "category": "tech",
+      "genre": "Tech & AI",
+      "niche": "tech",
+      "topic": "samsung galaxy s27 ultra price",
+      "source_id": "orig_samsung_galaxy_s27_ultra_price_6ffd06776c",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "samsung galaxy s27 ultra price",
+      "trend_url": "https://www.gsmarena.com/galaxy_s27_ultra_and_galaxy_s27_pro_dummy_units_show_off_samsungs_new_design-news-76135.php",
+      "trend_fetched_at": "2027-01-01T11:41:34+00:00",
+      "critic_score": 8.5,
+      "duration_sec": 32.07,
+      "resolution": "1080x1920",
+      "has_audio": true,
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101114254339395451NB8t5eSx) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        }
+      ],
+      "production_score": 97,
+      "approved": true,
+      "reasons": [],
+      "dry_run": false,
+      "checked_at": "2027-01-01T17:14:57+05:30"
+    },
+    {
       "clip_id": "ig_tech_20270101_015800_c1",
       "category": "tech",
       "genre": "Tech & AI",
