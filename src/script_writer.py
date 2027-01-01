@@ -12,6 +12,7 @@ import re
 import time
 from typing import Any
 
+from .brain_high import feeling_scores, predict_views
 from .crew_orchestrator import CrewAgent, CrewRunner, CrewTask
 from .state import (
     get_agent_brain,
@@ -285,6 +286,9 @@ def write_video_script(
         f"Top Performing Reference Scripts: {json.dumps(best_scripts, ensure_ascii=False)[:520]}\n"
         f"Avoid Weak Patterns: {avoid_patterns}\n"
         f"Brain experiment directive: {central.get('next_experiment', '')}\n"
+        f"Audience feeling target: {feeling_scores(topic_title + ' ' + str(topic_info.get('fact_context',''))[:200])}\n"
+        f"Brain weekly plan: {str((central.get('high_level') or {}).get('weekly_plan', ''))[:220]}\n"
+        f"Permanent avoid patterns: {str((central.get('high_level') or {}).get('permanent_avoid', []))[:220]}\n"
         f"Recent Views: {[{'title': v.get('title', '')[:40], 'views': v.get('yt_views', 0)} for v in perf_videos[-5:]]}\n"
         f"Guardrails: {guardrails[:5]}\nPlaybook: {playbook[:330]}\nBoard: {board_context}{fix_note}"
     )
@@ -336,7 +340,8 @@ def write_video_script(
     critic_sys = (
         "You are a ruthless YouTube Shorts Retention & Accuracy Critic. Review the draft script in PREVIOUS_CREW_OUTPUT. "
         f"Score 0-10 on: hook_strength, trend_accuracy (every claim must match the live fact_context), natural_hinglish, "
-        "visual_clarity, twist_payoff, pacing_28_38s. overall_score is the score of the final script you return. "
+        "visual_clarity, twist_payoff, pacing_28_38s, feeling_strength (first-1.5s hook emotion, "
+        "mid-video boredom risk, end comment urge). overall_score is the score of the final script you return. "
         f"If overall_score < {critic_min} OR any line sounds robotic/generic/preachy/unsupported, rewrite and return a full upgraded "
         "8-scene script inside 'revised_script' (same schema, 78-112 spoken words, concrete visuals, fresh title not equal to hook), "
         "and set overall_score to your honest score for the revised script. Never invent facts, numbers, quotes or guarantees. "
@@ -478,6 +483,13 @@ def write_video_script(
     script_data["topic"] = topic_title
     script_data["fact_context"] = str(topic_info.get("fact_context", ""))[:900]
     script_data["hook_style"] = hook_style
+    _feeling = feeling_scores(str(script_data.get("hook", "")) + " " + str(script_data.get("title", "")))
+    script_data["feeling"] = _feeling
+    script_data["prediction"] = predict_views(
+        float(central.get("channel_baseline_views", 15) or 15), _feeling,
+        winning_genre=genre in (central.get("winning_genres") or []))
+    print(f"[BRAIN-HIGH] feeling={_feeling['dominant']} {_feeling['strength']}/10 "
+          f"energy={_feeling['voice_energy']} predicted_views={script_data['prediction']['predicted_views']}")
     script_data["target_length_sec"] = max(28, min(36, int(topic_info.get("target_length_sec", 32) or 32)))
     script_data["character_name"] = str(script_data.get("character_name") or "narrator")
     script_data["visual_mode"] = str(script_data.get("visual_mode") or topic_info.get("visual_mode") or meta["visual_mode"])
