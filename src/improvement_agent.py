@@ -13,7 +13,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
-from .brain_high import update_high_brain
+from .brain_high import feeling_scores, record_prediction, update_high_brain
 from .state import (
     add_dashboard_alert,
     append_brain_thought,
@@ -222,6 +222,8 @@ def record_published_video_perf(slot: dict[str, Any]) -> None:
         "yt_views": int(slot.get("yt_views", 0)),
         "yt_likes": int(slot.get("yt_likes", 0)),
         "yt_comments": int(slot.get("yt_comments", 0)),
+        "predicted_views": int((sd.get("prediction") or {}).get("predicted_views", 0) or 0),
+        "feeling": (sd.get("feeling") or {}).get("dominant", ""),
     }
     replaced = False
     for idx, existing in enumerate(videos):
@@ -236,6 +238,14 @@ def record_published_video_perf(slot: dict[str, Any]) -> None:
         videos.append(row)
     perf["videos"] = videos[-120:]
     save_performance(perf)
+    try:
+        brain = load_brain()
+        base = float((brain.get("central_brain") or {}).get("channel_baseline_views", 15) or 15)
+        record_prediction(brain, row["title"], row["date"], base,
+                          sd.get("feeling") or feeling_scores(row["title"]))
+        save_brain(brain)
+    except Exception as exc:
+        print(f"[BRAIN-HIGH] prediction save skipped: {type(exc).__name__}: {str(exc)[:100]}")
 
 
 def compute_smart_schedule_slots(cfg: dict[str, Any], perf_videos: list[dict[str, Any]]) -> list[str]:
