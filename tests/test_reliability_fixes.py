@@ -794,7 +794,7 @@ class AgnesProviderTests(unittest.TestCase):
             self.assertTrue(out.exists())
             self.assertEqual(out.stat().st_size, 25000)
 
-    def test_invalid_token_fails_fast_without_probing_every_mirror(self) -> None:
+    def test_invalid_token_probes_all_bases_once_then_caches_rejection(self) -> None:
         agnes_provider.reset_rejected_keys()
         calls: list[str] = []
 
@@ -813,8 +813,10 @@ class AgnesProviderTests(unittest.TestCase):
                         attempts=2,
                         sleep_fn=lambda _: None,
                     )
-                self.assertEqual(len(calls), 1)
-                self.assertIn("AGNES_API_KEY rejected", str(ctx.exception))
+                # Try every domain once (key may be valid on .com but not .cn),
+                # then stop immediately instead of repeating the auth-failed attempts.
+                self.assertEqual(len(calls), 3)
+                self.assertIn("AGNES_API_KEY rejected on all bases", str(ctx.exception))
                 with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {"AGNES_API_KEY": "unit-test-key"}):
                     res = agnes_provider.generate_agnes_clip(
                         prompt="A long enough synthetic prompt for Agnes rejected key caching test.",
@@ -824,7 +826,7 @@ class AgnesProviderTests(unittest.TestCase):
                     )
                 self.assertFalse(res["ok"])
                 self.assertIn("previously rejected", res["error"])
-                self.assertEqual(len(calls), 1)
+                self.assertEqual(len(calls), 3)
         finally:
             agnes_provider.reset_rejected_keys()
         self.assertNotIn("unit-test-key", str(ctx.exception))

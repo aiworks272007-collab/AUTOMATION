@@ -215,12 +215,16 @@ def _submit_video(
 ) -> tuple[str, str]:
     last_err = ""
     for attempt in range(1, attempts + 1):
+        auth_rejected = 0
+        other_failure = False
+        auth_err = ""
         for base in bases:
             url = f"{base.rstrip('/')}/v1/videos"
             try:
                 status, data, text = _http_json("POST", url, api_key=api_key, payload=payload, timeout=timeout)
             except AgnesError as exc:
                 last_err = str(exc)
+                other_failure = True
                 continue
             if status in {200, 201, 202}:
                 vid = data.get("video_id") or data.get("task_id") or data.get("id")
@@ -229,25 +233,35 @@ def _submit_video(
                 if vid:
                     return str(vid), base
                 last_err = "submit response missing video id"
+                other_failure = True
                 continue
             last_err = f"HTTP {status}: {_error_message(data, text[:180])}"
             if status in {401, 403}:
-                last_err += " (AGNES_API_KEY rejected on this base; trying other bases)"
                 # A key can be valid on one Agnes domain and rejected on another
                 # (e.g. .com vs .cn), so probe every base before giving up.
-            # Wrong-domain auth failures can work on another base; busy/5xx retry.
-            if status in {401, 403, 404, 429, 500, 502, 503, 504}:
+                auth_err = last_err
+                auth_rejected += 1
+                continue
+            other_failure = True
+            # Busy/5xx responses can succeed on retry.
+            if status in {404, 429, 500, 502, 503, 504}:
                 continue
             if status == 400 and data.get("code") in {"task_not_exist", "task_not_found"}:
                 continue
             raise AgnesError(f"submit rejected ({last_err})")
+        if bases and auth_rejected == len(bases) and not other_failure:
+            # Every base rejected the key. Cache it so later clips in this run
+            # fall back immediately, and skip pointless extra attempts.
+            _REJECTED_KEY_DIGESTS.add(_key_digest(api_key))
+            raise AgnesError(
+                f"submit rejected ({auth_err}) "
+                "(AGNES_API_KEY rejected on all bases; update the GitHub Actions secret)"
+            )
         if attempt < attempts:
             sleep_fn(min(4.0, 1.5 * attempt))
     if "HTTP 401" in last_err or "HTTP 403" in last_err:
-        # Every base rejected the key: cache it so later clips in this run
-        # fall back immediately instead of re-probing.
         _REJECTED_KEY_DIGESTS.add(_key_digest(api_key))
-        last_err += " (AGNES_API_KEY rejected on all bases; update the GitHub Actions secret)"
+        last_err += " (AGNES_API_KEY rejected; update the GitHub Actions secret)"
     raise AgnesError(f"submit failed after {attempts} attempt(s): {last_err}")
 
 

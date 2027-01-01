@@ -91,7 +91,7 @@ Go to **Settings → Secrets and variables → Actions → Secrets tab → New r
 ### 5. Set Up Instagram Business + Meta App
 1. Switch your Instagram account to **Professional → Business** (or Creator) and link it to a Facebook Page you own.
 2. Go to [developers.facebook.com](https://developers.facebook.com/) → **My Apps → Create App → Business**.
-3. Add **Instagram Graph API**, generate a User Access Token with `instagram_basic` and `instagram_content_publish`, exchange it for a 60-day long-lived token, and save `IG_ACCESS_TOKEN` and `IG_USER_ID` in GitHub Secrets.
+3. Add **Instagram Graph API**, generate a User Access Token with `instagram_basic`, `instagram_content_publish`, and `instagram_manage_insights` (required for the Check Views Sync workflow), exchange it for a 60-day long-lived token, and save `IG_ACCESS_TOKEN` and `IG_USER_ID` in GitHub Secrets.
 
 ### 6. Set Up Cloudflare R2 (Optional, for Instagram Video URLs)
 1. Log in to [dash.cloudflare.com](https://dash.cloudflare.com/) → **R2 Object Storage → Create bucket**.
