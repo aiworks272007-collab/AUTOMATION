@@ -147,7 +147,8 @@ def fetch_pytrends_modern_india(limit: int = 12) -> list[dict[str, Any]]:
                                         url=str(it.get("link") or "https://trends.google.com/trends/?geo=IN"),
                                         published_at=str(it.get("pub_date") or ""), fetched_at=_now_iso()))
         return out
-    except Exception:
+    except Exception as exc:
+        print(f"[PyTrendsModernIN] unavailable: {type(exc).__name__}: {str(exc)[:140]}", flush=True)
         return []
 
 def fetch_google_news_india(limit_per_feed: int = 12) -> list[dict[str, Any]]:
