@@ -9,3 +9,4 @@ google-auth>=2.35.0
 google-auth-oauthlib>=1.2.1
 boto3>=1.35.0
 python-dotenv>=1.0.1
+pytrends-modern>=0.3.1
