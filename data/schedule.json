@@ -1,161 +1,53 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "dry_run": false,
   "mode": "trend_first_all_topics",
   "slots": [
     {
-      "video_id": "2026-12-31_v1",
+      "video_id": "2027-01-01_v1",
       "slot_index": 1,
       "slot_time": "00:45",
       "genre": "AI Life Hacks & Tools",
-      "topic": "New Year Party Safety: AI-Powered 'Safe Route' Planner",
-      "hook_style": "Sirf Ek AI Tool, New Year Party Me Challan Se Bachao! #Shorts",
+      "topic": "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?",
+      "hook_style": "Sirf Ek Setting Band Hai, Phir Bhi Aapka Code Leak Ho Raha Hai!",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
       "production_attempted": true,
-      "category": "Tech Tricks",
-      "category_key": "tech_tricks",
+      "category": "Technology & Privacy",
+      "category_key": "tech_privacy",
       "visual_mode": "stock_mix",
-      "visual_style": "fast-paced, neon night-city aesthetic",
-      "tone": "Urgent, helpful, and protective",
-      "pacing": "High-energy, quick cuts",
-      "hashtag_pattern": "#NewYear2027 #TechHacks #HyderabadTraffic #SmartTravel #AI",
-      "target_length_sec": 32,
-      "fact_context": "With Hyderabad and Cyberabad police announcing strict traffic curbs and drunk-driving checks for New Year 2027, this AI hack helps users find real-time traffic-free routes and public transport updates to avoid fines and congestion.",
-      "trend_source": "GoogleNewsIndiaTop",
-      "trend_signal_title": "New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services",
-      "trend_url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp",
-      "trend_evidence": "GoogleNewsIndiaTop: New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services (https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp)",
-      "trend_fetched_at": "2026-12-31T09:08:27+00:00",
-      "trend_match_score": 3.861,
+      "visual_style": "fast-paced, tech-focused, split-screen",
+      "tone": "Urgent, Informative, Protective",
+      "pacing": "Fast",
+      "hashtag_pattern": "#TechNews #PrivacyTips #CodingLife #AI",
+      "target_length_sec": 35,
+      "fact_context": "Hacker News reports that the Codex Desktop app is sending raw Git diffs to analytics servers even when the analytics setting is manually disabled by the user. This poses a significant privacy risk for developers working on private codebases.",
+      "trend_source": "HackerNews",
+      "trend_signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
+      "trend_url": "https://github.com/openai/codex/issues/71902",
+      "trend_evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
+      "trend_fetched_at": "2027-01-01T09:31:58+00:00",
+      "trend_match_score": 3.892,
       "trend_anchor": {
-        "source": "GoogleNewsIndiaTop",
-        "signal_title": "New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services",
-        "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp",
-        "evidence": "GoogleNewsIndiaTop: New Year 2027: Hyderabad, Cyberabad announce traffic curbs, drunk-driving checks; Metro extends services (https://news.google.com/rss/articles/CBMi-gFBVV95cUxOdG5PNWZOYjNUT2FtWDVOWXNkRWJjSy1OY2VydkFybFNWRWphWjhKVVN5TE1wbWdSLXRJYklVMkNhQnY2bFp2ajFjQVBHNHAxdnpsOVMzNEpXOE94SzZJMlk4aFdLa0pRWjgtNFFKTVlzYzcybXJzcmRVVG1CV3pIUTdpcTUzMlZJN2JqRmRxOURyaVJ4SzV5SzZYam9pTG1rMWhRSXJWYjdad0tXY0l4SXFwT0Fsa0szU0o4dkNoblotT0xySzJXUlVZZlNNUE9aaGNWM0UtQ0ZRdkIwUloxM2FFWVNKcFBRZnV4dXRCZk9aemlQVXdiYVh30gH_AUFVX3lxTE55Vk1XVW9OTkI1b0NYeEpPSk5HU3RsbW1DQjRwUENtSjlhUHhHbFhVQlVtUVN4ZHBOaTNjNlpDdFlwLU4wSGhMaC1zSVFVMFJ4X3B0VDZYeUp)",
-        "fetched_at": "2026-12-31T09:08:27+00:00"
+        "source": "HackerNews",
+        "signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
+        "url": "https://github.com/openai/codex/issues/71902",
+        "evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
+        "fetched_at": "2027-01-01T09:31:58+00:00"
       },
-      "trend_research_slot_id": "2026-12-31_v1",
-      "trend_research_at": "2026-12-31T09:08:26+00:00",
+      "trend_research_slot_id": "2027-01-01_v1",
+      "trend_research_at": "2027-01-01T09:31:57+00:00",
       "trend_provider": "gemini:gemini-3.1-flash-lite",
-      "rendered": true,
-      "rendered_at": "2026-12-31T14:42:19+05:30",
-      "title": "AI Se Safe Route: New Year 2027 Hyderabad Hack #Shorts",
-      "character_name": "narrator",
-      "hook": "New Year party ke liye ready? Police ki",
-      "critic_score": 8.0,
-      "duration_sec": 37.7,
-      "visual_sources": [
-        "pixabay-video"
-      ],
-      "visual_source_counts": {
-        "pixabay-video": 8
-      },
-      "agnes_clips": [
-        {
-          "scene_index": 0,
-          "ok": false,
-          "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231090839960196399Jn5W9QG2) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
-        },
-        {
-          "scene_index": 6,
-          "ok": false,
-          "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231091014362224840tGP1udod) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
-        }
-      ],
-      "voice_sources": [
-        "edge-tts:hi-IN-MadhurNeural"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "PARTY MODE",
-          "visual": "Young adult holding phone, neon Hyderabad skyline behind, police "
-        },
-        {
-          "caption": "STRICT NEW YEAR RULES",
-          "visual": "Police announcement board on a street pole, red ‘Checkpoints’ sig"
-        },
-        {
-          "caption": "AI SHOWS SAFE LANES",
-          "visual": "Smartphone screen showing AI map with green safe lanes, red block"
-        },
-        {
-          "caption": "LIVE UPDATES",
-          "visual": "Map zooms to a police checkpoint icon turning red, alternate rout"
-        },
-        {
-          "caption": "TRANSPORT SYNC",
-          "visual": "Metro schedule pop‑up on phone, bus icon with ‘extended hours’ ba"
-        },
-        {
-          "caption": "ZERO FINES!",
-          "visual": "User smiles, thumbs up, timer icon counting down fast."
-        },
-        {
-          "caption": "START THE PARTY",
-          "visual": "Phone tap ‘Start Navigation’, road animation speeding to party ve"
-        },
-        {
-          "caption": "STRESS‑FREE CELEBRATION",
-          "visual": "Group of friends arriving at venue, fireworks, AI map fading out."
-        }
-      ],
-      "video_file": "data/work/2026-12-31_v1/2026-12-31_v1_final.mp4",
-      "thumb_file": "data/work/2026-12-31_v1/2026-12-31_v1_thumb.jpg",
-      "qa_reasons": [],
-      "youtube_published": true,
-      "youtube_id": "CtcmVn3dhlY",
-      "youtube_url": "https://youtube.com/shorts/CtcmVn3dhlY",
-      "publish_errors": []
-    },
-    {
-      "video_id": "2026-12-31_v2",
-      "slot_index": 2,
-      "slot_time": "06:29",
-      "genre": "Tech & AI",
-      "topic": "balan the boy",
-      "hook_style": "Question hook: open with a sharp topic-specific question",
-      "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "production_attempted": true,
-      "category": "tech",
-      "category_key": "tech",
-      "visual_mode": "ai_art",
-      "visual_style": "Cinematic editorial illustration inspired by the live trend 'balan the boy', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
-      "tone": "Curious, practical, fast",
-      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
-      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
-      "target_length_sec": 30,
-      "fact_context": "Google Trends India approx 1000+ searches | Top news: Mixed bag for Malayalam cinema in 2026: Only 10 films of 151 releases make it to ‘super hit’, ‘hit' lists (The Hindu)",
-      "trend_source": "GoogleTrendsIndia",
-      "trend_signal_title": "balan the boy",
-      "trend_url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
-      "trend_evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
-      "trend_fetched_at": "2026-12-31T17:28:18+00:00",
-      "trend_anchor": {
-        "source": "GoogleTrendsIndia",
-        "signal_title": "balan the boy",
-        "url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
-        "evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
-        "fetched_at": "2026-12-31T17:28:18+00:00"
-      },
-      "trend_research_slot_id": "2026-12-31_v2",
-      "trend_research_at": "2026-12-31T17:28:17+00:00",
-      "trend_provider": "live-trend-synthesizer",
       "qa_reasons": [],
       "rendered": true,
-      "rendered_at": "2026-12-31T23:08:21+05:30",
-      "title": "Balan the Boy: Malayalam Cinema Ka Real Score! #Shorts",
+      "rendered_at": "2027-01-01T15:04:47+05:30",
+      "title": "Codex Desktop Data Leak: Apna Private Code Kaise Bachayein? #Shorts",
       "character_name": "narrator",
-      "hook": "Balan the Boy trend aaj viral hai—par iska",
+      "hook": "Sirf Ek Setting Off Hai, Phir Bhi Code",
       "critic_score": 9.0,
-      "duration_sec": 36.7,
+      "duration_sec": 33.0,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
@@ -169,7 +61,7 @@
           "scene_index": 0,
           "ok": false,
           "cached": false,
-          "error": "submit rejected (HTTP 401: 无效的令牌 (request id: 20261231172850801721681QSfkHeVH) (AGNES_API_KEY rejected; update the GitHub Actions secret))"
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101093216772466480IUCm0VuZ) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
         },
         {
           "scene_index": 6,
@@ -183,47 +75,59 @@
       ],
       "scenes_preview": [
         {
-          "caption": "TREND KA MYSTERY",
-          "visual": "Neon‑styled poster of a boy with ‘Balan the Boy’ text, trending b"
+          "caption": "DATA LEAK!",
+          "visual": "Close‑up of a laptop screen showing a red ‘Data Leak’ banner over"
         },
         {
-          "caption": "SEARCH SPIKE",
-          "visual": "Phone screen showing Google Trends graph rising sharply"
+          "caption": "HACKER NEWS REPORT",
+          "visual": "Hacker News website thumbnail with headline ‘Codex Desktop sends "
         },
         {
-          "caption": "151 RELEASES",
-          "visual": "Film reel unspooling with numbers 151 flashing"
+          "caption": "PRIVATE CODE AT RISK",
+          "visual": "Animated graphic of a lock opening and code snippets spilling out"
         },
         {
-          "caption": "HIT RATIO",
-          "visual": "Bar chart: 10 green bars vs 141 red bars, percentage highlighted"
+          "caption": "STOP THE LEAK",
+          "visual": "Hand clicking ‘Uninstall’ on a desktop, then a firewall rule scre"
         },
         {
-          "caption": "MIXED BAG",
-          "visual": "Cinema hall with half‑filled seats, mixed reaction emojis"
+          "caption": "PROXY BLOCK COMMAND",
+          "visual": "Terminal window showing a proxy rule command: ‘iptables -A OUTPUT"
         },
         {
-          "caption": "QUALITY OVER QUANTITY",
-          "visual": "Side‑by‑side: crowded shelf of DVDs vs single glowing trophy"
+          "caption": "SECURE YOUR CODE",
+          "visual": "Developer putting a shield icon over a code folder."
         },
         {
-          "caption": "ASK AUDIENCE",
-          "visual": "Close‑up of a director’s thoughtful face, question marks popping"
+          "caption": "YOUR TURN!",
+          "visual": "Comment box popping up with user avatars typing."
         },
         {
-          "caption": "JOIN THE CHAT",
-          "visual": "Comment bubble exploding with film titles, call‑to‑action button"
+          "caption": "SUBSCRIBE FOR HACKS",
+          "visual": "End screen with subscribe button and tech icons swirling."
         }
       ],
-      "video_file": "data/work/2026-12-31_v2/2026-12-31_v2_final.mp4",
-      "thumb_file": "data/work/2026-12-31_v2/2026-12-31_v2_thumb.jpg",
+      "video_file": "data/work/2027-01-01_v1/2027-01-01_v1_final.mp4",
+      "thumb_file": "data/work/2027-01-01_v1/2027-01-01_v1_thumb.jpg",
       "youtube_published": true,
-      "youtube_id": "MIRJi-5TLPA",
-      "youtube_url": "https://youtube.com/shorts/MIRJi-5TLPA",
+      "youtube_id": "RKZihN0WnK8",
+      "youtube_url": "https://youtube.com/shorts/RKZihN0WnK8",
       "publish_errors": []
     },
     {
-      "video_id": "2026-12-31_v3",
+      "video_id": "2027-01-01_v2",
+      "slot_index": 2,
+      "slot_time": "06:29",
+      "genre": "",
+      "topic": "",
+      "hook_style": "",
+      "allow_instagram": false,
+      "qa_passed": false,
+      "published": false,
+      "stage": "awaiting_live_trend_research"
+    },
+    {
+      "video_id": "2027-01-01_v3",
       "slot_index": 3,
       "slot_time": "12:13",
       "genre": "",
@@ -235,7 +139,7 @@
       "stage": "awaiting_live_trend_research"
     },
     {
-      "video_id": "2026-12-31_v4",
+      "video_id": "2027-01-01_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "",
@@ -247,5 +151,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }

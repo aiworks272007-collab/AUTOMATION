@@ -1,20 +1,20 @@
 {
-  "date": "2026-12-31",
-  "fetched_at": "2026-12-31T17:28:17+00:00",
-  "fresh_for_slot": "2026-12-31_v2",
-  "slot_time": "06:29",
+  "date": "2027-01-01",
+  "fetched_at": "2027-01-01T09:31:57+00:00",
+  "fresh_for_slot": "2027-01-01_v1",
+  "slot_time": "00:45",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
-    "Tech & AI"
+    "AI Life Hacks & Tools"
   ],
-  "provider": "live-trend-synthesizer",
+  "provider": "gemini:gemini-3.1-flash-lite",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 110,
-    "live_signals_safe": 110,
-    "live_signals_kept": 58,
+    "total_signals_scanned": 98,
+    "live_signals_safe": 98,
+    "live_signals_kept": 51,
     "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
@@ -23,17 +23,13 @@
       "GoogleNewsIndiaEN": 12,
       "GoogleNewsIndiaHI": 12,
       "GoogleNewsIndiaTop": 12,
-      "GoogleNewsWorld": 12,
       "YouTubeTrendingShorts": 24
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "new year message",
-      "new movies",
+      "hyderabad",
       "Not Krrish 4 Hrithik Roshan + Spirit Prabhas 3 Minute Trailer | Deeksha Sharma",
-      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation",
-      "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237",
-      "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation",
+      "14-yr-old Gujarat boy was given chemo. Then his ‘bone cancer diagnosis’ turned o",
       "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237"
     ],
     "winning_genres": [
@@ -42,28 +38,40 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "balan the boy",
+        "title": "novak djokovic six kings slam",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "पाकिस्तान के रक्षा मंत्री",
+        "title": "xavier bartlett",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "horror movies",
+        "title": "australian cricket team",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "project hail mary",
+        "title": "ind vs zim",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "ajay devgn",
+        "title": "nathan ellis",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "al-ittihad vs al-taawoun",
+        "title": "anupam kher",
         "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "SPIRIT Pre-Teaser (Telugu): Rendu Hrudayalu | Prabhas, Triptii | Sandeep R Vanga |Bhushan ",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "Spirit Trailer | Prabhas | Vivek Oberoi | Prakash Raj | Sandeep Reddy Vanga | Prabhas Spir",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "STEALING A SUPERCAR FROM A TRUCK | GTA 6 GAMEPLAY #14",
+        "source": "YouTubeTrendingIN"
       },
       {
         "title": "BANGAARU RAVANAMMA Lyrical | KAAKA | Megastar Chiranjeevi | Bobby Kolli | Thaman S | Faria",
@@ -74,43 +82,32 @@
         "source": "YouTubeTrendingIN"
       },
       {
-        "title": "CAN I ESCAPE FROM THIS HAUNTED LIFT | THE LAST ELEVATOR",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "Tumhe Apna Banane Ki Kasam ❤️ | Old Is Gold | 90s Evergreen Hindi Love Song",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "GTA 5 LIVE TRAINS GAMEPLAY #gta5 #shortsfeed #gaming",
+        "title": "5 RAREST Scary Minecraft Mobs in Real Life!",
         "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "genre": "Tech & AI",
-      "category_key": "tech",
-      "category": "tech",
-      "visual_mode": "ai_art",
-      "visual_style": "Cinematic editorial illustration inspired by the live trend 'balan the boy', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
-      "tone": "Curious, practical, fast",
-      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
-      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
-      "topic": "balan the boy",
-      "hook_style": "Question hook: open with a sharp topic-specific question",
-      "target_length_sec": 30,
-      "reason": "Anchored to a live GoogleTrendsIndia trend signal fetched at 2026-12-31T17:28:18+00:00.",
-      "fact_context": "Google Trends India approx 1000+ searches | Top news: Mixed bag for Malayalam cinema in 2026: Only 10 films of 151 releases make it to ‘super hit’, ‘hit' lists (The Hindu)",
-      "trend_source": "GoogleTrendsIndia",
-      "trend_signal_title": "balan the boy",
-      "trend_url": "https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece",
-      "trend_evidence": "GoogleTrendsIndia: balan the boy (https://www.thehindu.com/news/national/kerala/a-mixed-bag-for-malayalam-cinema/article71872903.ece)",
-      "trend_fetched_at": "2026-12-31T17:28:18+00:00"
+      "topic": "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?",
+      "fact_context": "Hacker News reports that the Codex Desktop app is sending raw Git diffs to analytics servers even when the analytics setting is manually disabled by the user. This poses a significant privacy risk for developers working on private codebases.",
+      "trend_signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
+      "genre": "AI Life Hacks & Tools",
+      "category": "Technology & Privacy",
+      "category_key": "tech_privacy",
+      "visual_mode": "stock_mix",
+      "visual_style": "fast-paced, tech-focused, split-screen",
+      "tone": "Urgent, Informative, Protective",
+      "pacing": "Fast",
+      "hashtag_pattern": "#TechNews #PrivacyTips #CodingLife #AI",
+      "hook_style": "Sirf Ek Setting Band Hai, Phir Bhi Aapka Code Leak Ho Raha Hai!",
+      "target_length_sec": 35,
+      "reason": "This is a high-stakes privacy issue for the developer community in India, aligning perfectly with the 'AI Life Hacks & Tools' genre by offering a practical 'how to protect yourself' angle against a specific, trending tech vulnerability.",
+      "trend_evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
+      "trend_source": "HackerNews",
+      "trend_url": "https://github.com/openai/codex/issues/71902",
+      "trend_fetched_at": "2027-01-01T09:31:58+00:00",
+      "trend_match_score": 3.892
     }
   ]
 }
