@@ -284,6 +284,7 @@ def write_video_script(
         f"Winning Hooks on Channel: {winning_hooks}\n"
         f"Top Performing Reference Scripts: {json.dumps(best_scripts, ensure_ascii=False)[:520]}\n"
         f"Avoid Weak Patterns: {avoid_patterns}\n"
+        f"Brain experiment directive: {central.get('next_experiment', '')}\n"
         f"Recent Views: {[{'title': v.get('title', '')[:40], 'views': v.get('yt_views', 0)} for v in perf_videos[-5:]]}\n"
         f"Guardrails: {guardrails[:5]}\nPlaybook: {playbook[:330]}\nBoard: {board_context}{fix_note}"
     )
