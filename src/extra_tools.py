@@ -126,7 +126,7 @@ def karaoke_ass(word_timings: list[dict[str, Any]], title: str = "captions") -> 
         parts = []
         for w in grp:
             dur_cs = max(1, int(round((float(w.get("end") or 0) - float(w.get("start") or 0)) * 100)))
-            parts.append("{\kf" + str(dur_cs) + "}" + str(w["word"]).strip())
+            parts.append("{\\kf" + str(dur_cs) + "}" + str(w["word"]).strip())
         lines.append(f"Dialogue: 0,{ts(start)},{ts(end)},Karaoke,{' '.join(parts)}")
     return "\n".join(lines) + "\n"
 
