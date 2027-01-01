@@ -142,8 +142,10 @@ def _sync_youtube_stats(video_records: list[dict[str, Any]]) -> int:
         if yt is None:
             print("[BRAIN] YouTube read access not configured, views not refreshed.")
             return 0
-        resp = yt.videos().list(part="statistics", id=",".join(ids[-25:])).execute()
-        by_id = {item["id"]: item.get("statistics", {}) for item in resp.get("items", [])}
+        by_id: dict[str, Any] = {}
+        for i in range(0, len(ids), 50):
+            resp = yt.videos().list(part="statistics", id=",".join(ids[i:i + 50])).execute()
+            by_id.update({item["id"]: item.get("statistics", {}) for item in resp.get("items", [])})
         updated = 0
         for v in video_records:
             st = by_id.get(v.get("youtube_id", ""))
@@ -290,8 +292,12 @@ def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
         v for v in videos
         if v.get("youtube_id") and not str(v["youtube_id"]).startswith("dryrun_")
     ]
-    measured = [int(v.get("yt_views", 0)) for v in live_videos[-15:]]
+    today = today_ist()
+    mature = [v for v in live_videos if str(v.get("date", "")) < today] or live_videos
+    measured = [int(v.get("yt_views", 0)) for v in mature[-20:]]
     avg_views = (sum(measured) / len(measured)) if measured else 0.0
+    sorted_views = sorted(measured)
+    median_views = sorted_views[len(sorted_views) // 2] if sorted_views else 0
 
     print(
         f"[BRAIN] Tracked {len(live_videos)} live videos (imported {bootstrapped}, views refreshed for {synced_count}); "
@@ -300,6 +306,8 @@ def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
     brain = load_brain()
     cs = brain.setdefault("central_brain", {})
     cs["channel_baseline_views"] = round(avg_views, 1)
+    cs["channel_median_views"] = median_views
+    cs["measured_mature_videos"] = len(measured)
 
     by_genre: dict[str, list[int]] = defaultdict(list)
     for v in live_videos[-25:]:
@@ -345,9 +353,25 @@ def run_pre_run_brain_sync(cfg: dict[str, Any]) -> dict[str, Any]:
     if avoid_patterns:
         cs["avoid_patterns"] = avoid_patterns
 
-    save_brain(brain)
-
     low_views = len(measured) >= 3 and (sum(measured[-3:]) / 3.0) < max(50.0, avg_views * 0.85)
+    if low_views:
+        hook_styles = [
+            "question hook naming a concrete phone/AI problem in the first 3 words",
+            "number hook (1 setting / 1 code / 30 seconds) with a visible payoff",
+            "contradiction hook: common belief vs surprising real fact",
+            "before/after hook showing the result in scene 1",
+        ]
+        day_idx = sum(ord(ch) for ch in today) % len(hook_styles)
+        focus = winners[0] if winners else "AI Life Hacks & Tools"
+        cs["next_experiment"] = (
+            f"Low views (avg {avg_views:.1f}, median {median_views}). Test ONE variable today: "
+            f"{hook_styles[day_idx]}. Stay inside winning genre '{focus}', avoid probation "
+            f"genres {probation or []}, and do not repeat avoid_patterns. Judge success "
+            f"against baseline {avg_views:.1f} views after 48h, not same-day numbers."
+        )
+    else:
+        cs["next_experiment"] = "Views healthy vs baseline; keep winning genre/hook patterns and vary only the topic."
+    save_brain(brain)
     if bootstrapped or synced_count:
         diag = (
             f"Synced {synced_count} live YT videos (imported {bootstrapped} channel uploads). "
