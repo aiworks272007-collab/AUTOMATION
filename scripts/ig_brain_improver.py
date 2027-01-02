@@ -590,6 +590,17 @@ def run_pre_run_strategy() -> dict[str, Any]:
             f"skill='{cs['active_editing_skill']}', insights synced={synced}."
         )
 
+    if proxy_signal:
+        # Producer reads active_hypothesis only; LLM/pivot branches above may
+        # have overwritten it, so re-apply proxy cross-learning last.
+        cs["proxy_signal"] = proxy_signal
+        cs["active_hypothesis"] = (
+            f"Proxy mode (no IG insights): {proxy_signal} "
+            f"Skill={cs.get('active_editing_skill')}, target={cs.get('active_duration_target_sec')}s."
+        )
+        print(f"[IG-BRAIN][PROXY] insights_synced={synced} cross-learning from YT brain active")
+        print(f"[IG-BRAIN][PROXY] {proxy_signal[:300]}")
+
     thoughts = brain.setdefault("thinking_log", [])
     thoughts.insert(
         0,
