@@ -1,57 +1,71 @@
 {
-  "date": "2027-01-01",
-  "fetched_at": "2027-01-01T18:00:29+00:00",
-  "fresh_for_slot": "2027-01-01_v2",
-  "slot_time": "06:29",
+  "date": "2027-01-02",
+  "fetched_at": "2027-01-02T08:56:49+00:00",
+  "fresh_for_slot": "2027-01-02_v1",
+  "slot_time": "00:45",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
-    "AI Life Hacks & Tools"
+    "Sports"
   ],
-  "provider": "gemini:gemini-3.1-flash-lite",
+  "provider": "live-trend-synthesizer",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 107,
-    "live_signals_safe": 107,
-    "live_signals_kept": 50,
+    "total_signals_scanned": 115,
+    "live_signals_safe": 115,
+    "live_signals_kept": 56,
     "unsafe_signals_rejected": 0,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
       "YouTubeTrendingIN": 20,
+      "GitHubPublicTrending": 8,
       "PyTrendsModernIN": 10,
-      "HackerNews": 7,
       "GoogleNewsIndiaEN": 12,
       "GoogleNewsIndiaTop": 12,
       "GoogleNewsWorld": 12,
-      "YouTubeTrendingShorts": 24
+      "YouTubeTrendingShorts": 24,
+      "HackerNews": 7
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "14-yr-old Gujarat boy was given chemo. Then his ‘bone cancer diagnosis’ turned o",
-      "J&K, Himachal Pradesh likely to receive heavy snowfall on January 3, temperature"
+      "J&K, Himachal Pradesh likely to receive heavy snowfall on January 3, temperature",
+      "New AI tool: konyok",
+      "New AI tool: Superintelligence 1"
     ],
     "winning_genres": [],
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "arthur sales",
+        "title": "cricket virat kohli",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "maharashtra bank zero balance",
+        "title": "sydney fc vs brisbane roar",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "avengers doomsday movie",
+        "title": "mahli beardman",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "burnley vs sheffield united",
+        "title": "david warner",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "2026 gold silver price trends",
+        "title": "21वें रोजगार मेले में 16.6 लाख युवाओं को 3,900 करोड़ रुपये की प्रोत्साहन राशि भी मिली",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "nba warriors",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "thu vs sco",
+        "source": "GoogleTrendsIndia"
+      },
+      {
+        "title": "अशोक डिंडा",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -69,42 +83,29 @@
       {
         "title": "Tun Jotha - Video | Nikitha | Mamitha Baiju, Anamika | @SaiAbhyankkar | The Alpha Unit | P",
         "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "5 RAREST Scary Minecraft Mobs in Real Life!",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "#Video | 1 जनवरी | Khesari Lal Yadav | 1 January Bhojpuri Song | Happy New Year 2027 Speci",
-        "source": "YouTubeTrendingIN"
-      },
-      {
-        "title": "Spirit Pre-Teaser Was Crazy!! King & Monster Controversy? - Flick the News 111",
-        "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "topic": "Localhost Subdomains Ka Secret Hack",
-      "fact_context": "Hacker News reports that localhost now supports automatic subdomains, a major shift for local web development workflows that allows developers to test complex multi-domain environments locally without manual host file edits.",
-      "trend_signal_title": "localhost has automatic subdomains",
-      "genre": "AI Life Hacks & Tools",
-      "category": "Tech & Development",
-      "category_key": "tech_dev",
+      "genre": "Sports",
+      "category_key": "sports",
+      "category": "sports",
       "visual_mode": "stock_mix",
-      "visual_style": "clean_minimalist_tech",
-      "tone": "exciting_fast",
-      "pacing": "fast",
-      "hashtag_pattern": "#TechTips #DevLife #Localhost #CodingHacks #Shorts",
-      "hook_style": "before_after",
-      "target_length_sec": 32,
-      "reason": "This is a highly specific, actionable 'pro-tip' for developers that fits the 'AI Life Hacks' genre by simplifying a complex workflow, directly addressing the 'low view' challenge with a high-value technical secret.",
-      "trend_evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
-      "trend_source": "HackerNews",
-      "trend_url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
-      "trend_fetched_at": "2027-01-01T18:00:29+00:00",
-      "trend_match_score": 3.984
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'cricket virat kohli', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Energetic, fast, fact-led",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Sports #Trending #LiveUpdate #HindiShorts",
+      "topic": "cricket virat kohli",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
+      "target_length_sec": 30,
+      "reason": "Anchored to a live GoogleTrendsIndia trend signal fetched at 2027-01-02T08:56:50+00:00.",
+      "fact_context": "Google Trends India approx 200+ searches | Top news: Kohli-Rohit 'Don't Look Gambhir In The Eye' Anymore As India Dressing Room Rift Laid Bare (News18)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "cricket virat kohli",
+      "trend_url": "https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html",
+      "trend_evidence": "GoogleTrendsIndia: cricket virat kohli (https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html)",
+      "trend_fetched_at": "2027-01-02T08:56:50+00:00"
     }
   ]
 }

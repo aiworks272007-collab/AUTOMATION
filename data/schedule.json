@@ -1,53 +1,51 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "dry_run": false,
   "mode": "trend_first_all_topics",
   "slots": [
     {
-      "video_id": "2027-01-01_v1",
+      "video_id": "2027-01-02_v1",
       "slot_index": 1,
       "slot_time": "00:45",
-      "genre": "AI Life Hacks & Tools",
-      "topic": "Codex Desktop ka Data Leak Hack: Privacy Kaise Bachayein?",
-      "hook_style": "Sirf Ek Setting Band Hai, Phir Bhi Aapka Code Leak Ho Raha Hai!",
+      "genre": "Sports",
+      "topic": "cricket virat kohli",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
       "allow_instagram": false,
       "qa_passed": true,
       "published": true,
       "stage": "published",
       "production_attempted": true,
-      "category": "Technology & Privacy",
-      "category_key": "tech_privacy",
+      "category": "sports",
+      "category_key": "sports",
       "visual_mode": "stock_mix",
-      "visual_style": "fast-paced, tech-focused, split-screen",
-      "tone": "Urgent, Informative, Protective",
-      "pacing": "Fast",
-      "hashtag_pattern": "#TechNews #PrivacyTips #CodingLife #AI",
-      "target_length_sec": 35,
-      "fact_context": "Hacker News reports that the Codex Desktop app is sending raw Git diffs to analytics servers even when the analytics setting is manually disabled by the user. This poses a significant privacy risk for developers working on private codebases.",
-      "trend_source": "HackerNews",
-      "trend_signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
-      "trend_url": "https://github.com/openai/codex/issues/71902",
-      "trend_evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
-      "trend_fetched_at": "2027-01-01T09:31:58+00:00",
-      "trend_match_score": 3.892,
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'cricket virat kohli', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Energetic, fast, fact-led",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Sports #Trending #LiveUpdate #HindiShorts",
+      "target_length_sec": 30,
+      "fact_context": "Google Trends India approx 200+ searches | Top news: Kohli-Rohit 'Don't Look Gambhir In The Eye' Anymore As India Dressing Room Rift Laid Bare (News18)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "cricket virat kohli",
+      "trend_url": "https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html",
+      "trend_evidence": "GoogleTrendsIndia: cricket virat kohli (https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html)",
+      "trend_fetched_at": "2027-01-02T08:56:50+00:00",
       "trend_anchor": {
-        "source": "HackerNews",
-        "signal_title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
-        "url": "https://github.com/openai/codex/issues/71902",
-        "evidence": "HackerNews: Codex Desktop sends raw Git diffs to analytics with analytics disabled (https://github.com/openai/codex/issues/71902)",
-        "fetched_at": "2027-01-01T09:31:58+00:00"
+        "source": "GoogleTrendsIndia",
+        "signal_title": "cricket virat kohli",
+        "url": "https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html",
+        "evidence": "GoogleTrendsIndia: cricket virat kohli (https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html)",
+        "fetched_at": "2027-01-02T08:56:50+00:00"
       },
-      "trend_research_slot_id": "2027-01-01_v1",
-      "trend_research_at": "2027-01-01T09:31:57+00:00",
-      "trend_provider": "gemini:gemini-3.1-flash-lite",
-      "qa_reasons": [],
+      "trend_research_slot_id": "2027-01-02_v1",
+      "trend_research_at": "2027-01-02T08:56:49+00:00",
+      "trend_provider": "live-trend-synthesizer",
       "rendered": true,
-      "rendered_at": "2027-01-01T15:04:47+05:30",
-      "title": "Codex Desktop Data Leak: Apna Private Code Kaise Bachayein? #Shorts",
-      "character_name": "narrator",
-      "hook": "Sirf Ek Setting Off Hai, Phir Bhi Code",
+      "rendered_at": "2027-01-02T14:37:34+05:30",
+      "title": "Virat-Rohit aur Gambhir: Dressing Room Ka Sach #Shorts",
+      "character_name": "Narrator",
+      "hook": "Kya Virat aur Rohit ke beech sab khatam?",
       "critic_score": 9.0,
-      "duration_sec": 33.0,
+      "duration_sec": 32.9,
       "visual_sources": [
         "ai-art",
         "pixabay-video"
@@ -61,7 +59,7 @@
           "scene_index": 0,
           "ok": false,
           "cached": false,
-          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101093216772466480IUCm0VuZ) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270102085714581040889Exc19One) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
         },
         {
           "scene_index": 6,
@@ -71,162 +69,65 @@
         }
       ],
       "voice_sources": [
-        "edge-tts:hi-IN-MadhurNeural"
+        "edge-tts:hi-IN-MadhurNeural",
+        "edge-tts:hi-IN-SwaraNeural"
       ],
       "scenes_preview": [
         {
-          "caption": "DATA LEAK!",
-          "visual": "Close‑up of a laptop screen showing a red ‘Data Leak’ banner over"
+          "caption": "VIRAT-ROHIT RIFT?",
+          "visual": "Close up of a cricket bat leaning against a wall, dramatic shadow"
         },
         {
-          "caption": "HACKER NEWS REPORT",
-          "visual": "Hacker News website thumbnail with headline ‘Codex Desktop sends "
+          "caption": "BREAKING NEWS REPORT",
+          "visual": "Blurred newspaper headlines with cricket imagery"
         },
         {
-          "caption": "PRIVATE CODE AT RISK",
-          "visual": "Animated graphic of a lock opening and code snippets spilling out"
+          "caption": "NEW COACH INFLUENCE",
+          "visual": "Coach sitting alone in a stadium dugout, stadium lights in backgr"
         },
         {
-          "caption": "STOP THE LEAK",
-          "visual": "Hand clicking ‘Uninstall’ on a desktop, then a firewall rule scre"
+          "caption": "COMMUNICATION GAP?",
+          "visual": "Two players standing apart, looking away from each other, profess"
         },
         {
-          "caption": "PROXY BLOCK COMMAND",
-          "visual": "Terminal window showing a proxy rule command: ‘iptables -A OUTPUT"
+          "caption": "DRESSING ROOM RIFT",
+          "visual": "Empty stadium seats under moody evening sky"
         },
         {
-          "caption": "SECURE YOUR CODE",
-          "visual": "Developer putting a shield icon over a code folder."
+          "caption": "RUMOR OR TRUTH?",
+          "visual": "Cinematic shot of a cricket ball sitting on the pitch grass"
         },
         {
-          "caption": "YOUR TURN!",
-          "visual": "Comment box popping up with user avatars typing."
+          "caption": "FANS ARE WORRIED",
+          "visual": "Aggregated crowd cheering in background, blurred focus"
         },
         {
-          "caption": "SUBSCRIBE FOR HACKS",
-          "visual": "End screen with subscribe button and tech icons swirling."
+          "caption": "COMMENT YOUR THOUGHTS!",
+          "visual": "Wide shot of a cricket field at golden hour"
         }
       ],
-      "video_file": "data/work/2027-01-01_v1/2027-01-01_v1_final.mp4",
-      "thumb_file": "data/work/2027-01-01_v1/2027-01-01_v1_thumb.jpg",
+      "video_file": "data/work/2027-01-02_v1/2027-01-02_v1_final.mp4",
+      "thumb_file": "data/work/2027-01-02_v1/2027-01-02_v1_thumb.jpg",
+      "qa_reasons": [],
       "youtube_published": true,
-      "youtube_id": "RKZihN0WnK8",
-      "youtube_url": "https://youtube.com/shorts/RKZihN0WnK8",
+      "youtube_id": "4WfbIbol_XQ",
+      "youtube_url": "https://youtube.com/shorts/4WfbIbol_XQ",
       "publish_errors": []
     },
     {
-      "video_id": "2027-01-01_v2",
+      "video_id": "2027-01-02_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "AI Life Hacks & Tools",
-      "topic": "Localhost Subdomains Ka Secret Hack",
-      "hook_style": "before_after",
+      "genre": "",
+      "topic": "",
+      "hook_style": "",
       "allow_instagram": false,
-      "qa_passed": true,
-      "published": true,
-      "stage": "published",
-      "production_attempted": true,
-      "category": "Tech & Development",
-      "category_key": "tech_dev",
-      "visual_mode": "stock_mix",
-      "visual_style": "clean_minimalist_tech",
-      "tone": "exciting_fast",
-      "pacing": "fast",
-      "hashtag_pattern": "#TechTips #DevLife #Localhost #CodingHacks #Shorts",
-      "target_length_sec": 32,
-      "fact_context": "Hacker News reports that localhost now supports automatic subdomains, a major shift for local web development workflows that allows developers to test complex multi-domain environments locally without manual host file edits.",
-      "trend_source": "HackerNews",
-      "trend_signal_title": "localhost has automatic subdomains",
-      "trend_url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
-      "trend_evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
-      "trend_fetched_at": "2027-01-01T18:00:29+00:00",
-      "trend_match_score": 3.984,
-      "trend_anchor": {
-        "source": "HackerNews",
-        "signal_title": "localhost has automatic subdomains",
-        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
-        "evidence": "HackerNews: localhost has automatic subdomains (https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/)",
-        "fetched_at": "2027-01-01T18:00:29+00:00"
-      },
-      "trend_research_slot_id": "2027-01-01_v2",
-      "trend_research_at": "2027-01-01T18:00:29+00:00",
-      "trend_provider": "gemini:gemini-3.1-flash-lite",
-      "qa_reasons": [],
-      "rendered": true,
-      "rendered_at": "2027-01-01T23:32:45+05:30",
-      "title": "Localhost Subdomains Ka Secret Hack #Shorts",
-      "character_name": "narrator",
-      "hook": "Ab localhost par subdomains automatic milenge!",
-      "critic_score": 9.0,
-      "duration_sec": 34.1,
-      "visual_sources": [
-        "ai-art",
-        "pixabay-video"
-      ],
-      "visual_source_counts": {
-        "ai-art": 2,
-        "pixabay-video": 6
-      },
-      "agnes_clips": [
-        {
-          "scene_index": 0,
-          "ok": false,
-          "cached": false,
-          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 20270101180059928361576NuP89VLQ) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
-        },
-        {
-          "scene_index": 6,
-          "ok": false,
-          "cached": false,
-          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
-        }
-      ],
-      "voice_sources": [
-        "edge-tts:hi-IN-MadhurNeural"
-      ],
-      "scenes_preview": [
-        {
-          "caption": "AUTOMATIC SUBDOMAINS",
-          "visual": "Close‑up of a mechanical keyboard lighting up as fingers type"
-        },
-        {
-          "caption": "MANUAL HOST EDITS =",
-          "visual": "Developer sighing, scrolling through a long hosts file with red l"
-        },
-        {
-          "caption": "LIVE NEWS CLAIM",
-          "visual": "Hacker News headline on screen: ‘Localhost adds automatic subdoma"
-        },
-        {
-          "caption": "TEST MULTI‑DOMAIN",
-          "visual": "Split‑screen: left shows multiple domain URLs, right shows a clea"
-        },
-        {
-          "caption": "INSTANT RESPONSE",
-          "visual": "Browser address bar typing the subdomain, then a green ‘200 OK’ b"
-        },
-        {
-          "caption": "ZERO SETUP HASSLE",
-          "visual": "Developer clicking ‘Run’ button, code instantly loads"
-        },
-        {
-          "caption": "MICRO‑SERVICES FRIENDLY",
-          "visual": "Diagram of micro‑services icons connecting to localhost subdomain"
-        },
-        {
-          "caption": "YOUR TURN!",
-          "visual": "Developer giving a thumbs‑up, comment bubble pops up"
-        }
-      ],
-      "video_file": "data/work/2027-01-01_v2/2027-01-01_v2_final.mp4",
-      "thumb_file": "data/work/2027-01-01_v2/2027-01-01_v2_thumb.jpg",
-      "youtube_published": true,
-      "youtube_id": "vR3T83N4b9I",
-      "youtube_url": "https://youtube.com/shorts/vR3T83N4b9I",
-      "publish_errors": []
+      "qa_passed": false,
+      "published": false,
+      "stage": "awaiting_live_trend_research"
     },
     {
-      "video_id": "2027-01-01_v3",
+      "video_id": "2027-01-02_v3",
       "slot_index": 3,
       "slot_time": "12:13",
       "genre": "",
@@ -238,7 +139,7 @@
       "stage": "awaiting_live_trend_research"
     },
     {
-      "video_id": "2027-01-01_v4",
+      "video_id": "2027-01-02_v4",
       "slot_index": 4,
       "slot_time": "17:57",
       "genre": "",
@@ -250,5 +151,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": true
+  "evening_done": false
 }
