@@ -153,26 +153,52 @@ def _publish_to_ig_graph(video_path: Path, clip_id: str, caption: str) -> tuple[
             raise RuntimeError(f"IG /{ig_uid}/media error {cc}: {craw.decode('utf-8', 'ignore')[:300]}")
         creation_id = str(json.loads(craw.decode("utf-8"))["id"])
 
+        # Poll the SAME container (creation_id) with backoff for up to ~10
+        # minutes: slow IG processing must not lose an approved reel, and
+        # reusing the container id means no duplicate publish.
         finished = False
-        for _ in range(24):
-            time.sleep(5)
-            sc, sraw = http_request(
-                "GET",
-                f"{IG_GRAPH_BASE}/{creation_id}",
-                params={"fields": "status_code,status", "access_token": token},
-                timeout=20,
-            )
+        delay = 5
+        waited = 0
+        transient_errors = 0
+        while waited < 600:
+            time.sleep(delay)
+            waited += delay
+            try:
+                sc, sraw = http_request(
+                    "GET",
+                    f"{IG_GRAPH_BASE}/{creation_id}",
+                    params={"fields": "status_code,status", "access_token": token},
+                    timeout=20,
+                )
+            except Exception as exc:  # transient network error: keep polling
+                transient_errors += 1
+                print(f"[IG-PUBLISH] status check error ({transient_errors}): {exc}; retrying container {creation_id}")
+                if transient_errors > 6:
+                    raise
+                delay = min(delay * 2, 30)
+                continue
             if sc >= 400:
-                raise RuntimeError(f"IG status check failed ({sc}): {sraw.decode('utf-8', 'ignore')[:200]}")
+                transient_errors += 1
+                print(f"[IG-PUBLISH] status check HTTP {sc} ({transient_errors}); retrying container {creation_id}")
+                if transient_errors > 6:
+                    raise RuntimeError(f"IG status check failed ({sc}): {sraw.decode('utf-8', 'ignore')[:200]}")
+                delay = min(delay * 2, 30)
+                continue
+            transient_errors = 0
             payload = json.loads(sraw.decode("utf-8"))
             code = payload.get("status_code")
+            print(f"[IG-PUBLISH] container {creation_id} status={code} waited={waited}s")
             if code == "FINISHED":
                 finished = True
                 break
-            if code == "ERROR":
+            if code in ("ERROR", "EXPIRED"):
                 raise RuntimeError(f"IG container processing failed: {payload}")
+            delay = min(delay + 5, 30)
         if not finished:
-            raise RuntimeError("IG container timed out before reaching FINISHED status.")
+            raise RuntimeError(
+                f"IG container {creation_id} timed out after {waited}s before FINISHED; "
+                "container not re-created, so no duplicate was published."
+            )
 
         pc, praw = http_request(
             "POST",
