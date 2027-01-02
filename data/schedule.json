@@ -118,13 +118,111 @@
       "video_id": "2027-01-02_v2",
       "slot_index": 2,
       "slot_time": "06:29",
-      "genre": "",
-      "topic": "",
-      "hook_style": "",
+      "genre": "Tech & AI",
+      "topic": "uae pro league",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
       "allow_instagram": false,
-      "qa_passed": false,
-      "published": false,
-      "stage": "awaiting_live_trend_research"
+      "qa_passed": true,
+      "published": true,
+      "stage": "published",
+      "production_attempted": true,
+      "category": "tech",
+      "category_key": "tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'uae pro league', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Curious, practical, fast",
+      "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
+      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
+      "target_length_sec": 30,
+      "fact_context": "Google Trends India approx 200+ searches | Top news: How to get United FC vs Al-Ain tickets: ADNOC Pro League prices, fixture information, last-minute sales & more (Goal.com)",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "uae pro league",
+      "trend_url": "https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf",
+      "trend_evidence": "GoogleTrendsIndia: uae pro league (https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf)",
+      "trend_fetched_at": "2027-01-02T16:07:27+00:00",
+      "trend_anchor": {
+        "source": "GoogleTrendsIndia",
+        "signal_title": "uae pro league",
+        "url": "https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf",
+        "evidence": "GoogleTrendsIndia: uae pro league (https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf)",
+        "fetched_at": "2027-01-02T16:07:27+00:00"
+      },
+      "trend_research_slot_id": "2027-01-02_v2",
+      "trend_research_at": "2027-01-02T16:07:26+00:00",
+      "trend_provider": "live-trend-synthesizer",
+      "rendered": true,
+      "rendered_at": "2027-01-02T21:47:32+05:30",
+      "title": "Last‑Minute UAE Pro League Ticket Hack #Shorts",
+      "character_name": "narrator",
+      "hook": "UAE Pro League tickets kaise book karein?",
+      "critic_score": 9.0,
+      "duration_sec": 32.9,
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "ai-art": 1,
+        "pixabay-video": 7
+      },
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 202701021607487059848571s0dnanv) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "voice_sources": [
+        "edge-tts:hi-IN-MadhurNeural"
+      ],
+      "scenes_preview": [
+        {
+          "caption": "HOOK",
+          "visual": "Close‑up of a phone buzzing with a notification ‘Ticket Sale!’"
+        },
+        {
+          "caption": "OPEN SITE",
+          "visual": "Screen split: Goal.com homepage on left, ADNOC logo on right"
+        },
+        {
+          "caption": "SET ALERT",
+          "visual": "Finger tapping ‘Notify Me’ button, animated bell icon rings"
+        },
+        {
+          "caption": "FLASH SALE",
+          "visual": "Countdown timer 15:00 → 00:00, price tag drops 30%"
+        },
+        {
+          "caption": "ACT FAST",
+          "visual": "Hand clicking ‘Buy Now’, red ‘Sold Out’ warning flashes behind"
+        },
+        {
+          "caption": "SAVE QR",
+          "visual": "QR code pops up, phone camera scanning it"
+        },
+        {
+          "caption": "ENTER OR STREAM",
+          "visual": "Fans entering stadium, then split to living room with TV streamin"
+        },
+        {
+          "caption": "CALL TO ACTION",
+          "visual": "Comment bubble pops, fan cheering with ticket in hand"
+        }
+      ],
+      "video_file": "data/work/2027-01-02_v2/2027-01-02_v2_final.mp4",
+      "thumb_file": "data/work/2027-01-02_v2/2027-01-02_v2_thumb.jpg",
+      "qa_reasons": [],
+      "youtube_published": true,
+      "youtube_id": "lOk8DkMoKJA",
+      "youtube_url": "https://youtube.com/shorts/lOk8DkMoKJA",
+      "publish_errors": []
     },
     {
       "video_id": "2027-01-02_v3",
@@ -151,5 +249,5 @@
       "stage": "awaiting_live_trend_research"
     }
   ],
-  "evening_done": false
+  "evening_done": true
 }

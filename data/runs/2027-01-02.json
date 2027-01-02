@@ -1,12 +1,12 @@
 {
   "date": "2027-01-02",
-  "updated_at": "2027-01-02T14:38:38+05:30",
+  "updated_at": "2027-01-02T21:48:38+05:30",
   "dry_run": false,
   "videos_planned": 4,
-  "videos_rendered": 1,
-  "qa_passed": 1,
-  "published": 1,
-  "summary": "In progress at 14:26 IST.",
+  "videos_rendered": 2,
+  "qa_passed": 2,
+  "published": 2,
+  "summary": "Daily office summary (2027-01-02): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.1-flash-lite] Current performance is low (avg 14 views) with high variance. Content focused on 'AI Life Hacks & Tools' performs significantly better than general sports or tech news, specifically when the hook addresses a high-stakes survival or 'secret' scenario (e.g., Ladakh rescue).",
   "videos": [
     {
       "video_id": "2027-01-02_v1",
@@ -52,27 +52,43 @@
     {
       "video_id": "2027-01-02_v2",
       "slot_time": "06:29",
-      "genre": "",
-      "character_name": "",
-      "topic": "",
-      "title": "",
-      "critic_score": 0,
-      "trend_source": "",
-      "trend_signal_title": "",
-      "trend_url": "",
-      "trend_evidence": "",
-      "trend_fetched_at": "",
-      "trend_research_slot_id": "",
-      "visual_sources": [],
-      "agnes_clips": [],
-      "rendered": false,
-      "qa_passed": false,
+      "genre": "Tech & AI",
+      "character_name": "narrator",
+      "topic": "uae pro league",
+      "title": "Last‑Minute UAE Pro League Ticket Hack #Shorts",
+      "critic_score": 9.0,
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "uae pro league",
+      "trend_url": "https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf",
+      "trend_evidence": "GoogleTrendsIndia: uae pro league (https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf)",
+      "trend_fetched_at": "2027-01-02T16:07:27+00:00",
+      "trend_research_slot_id": "2027-01-02_v2",
+      "visual_sources": [
+        "ai-art",
+        "pixabay-video"
+      ],
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 202701021607487059848571s0dnanv) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        },
+        {
+          "scene_index": 6,
+          "ok": false,
+          "cached": false,
+          "error": "AGNES_API_KEY previously rejected in this run (update GitHub Actions secret)"
+        }
+      ],
+      "rendered": true,
+      "qa_passed": true,
       "qa_reasons": [],
-      "published": false,
-      "youtube_url": "",
+      "published": true,
+      "youtube_url": "https://youtube.com/shorts/lOk8DkMoKJA",
       "instagram_url": "",
-      "video_file": "",
-      "thumb_file": ""
+      "video_file": "data/work/2027-01-02_v2/2027-01-02_v2_final.mp4",
+      "thumb_file": "data/work/2027-01-02_v2/2027-01-02_v2_thumb.jpg"
     },
     {
       "video_id": "2027-01-02_v3",

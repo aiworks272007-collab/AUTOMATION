@@ -3,11 +3,11 @@
     {
       "date": "2027-01-02",
       "planned": 4,
-      "videos_rendered": 1,
-      "qa_passed": 1,
-      "published": 1,
+      "videos_rendered": 2,
+      "qa_passed": 2,
+      "published": 2,
       "dry_run": false,
-      "summary": "In progress at 14:26 IST."
+      "summary": "Daily office summary (2027-01-02): 2/4 videos rendered, 2 QA passed, 2 published (dry_run=False). Board notes: 11. Growth note: [gemini:gemini-3.1-flash-lite] Current performance is low (avg 14 views) with high variance. Content focused on 'AI Life Hacks & Tools' performs significantly better than general sports or tech news, specifically when the hook addresses a high-stakes survival or 'secret' scenario (e.g., Ladakh rescue)."
     },
     {
       "date": "2027-01-01",

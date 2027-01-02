@@ -607,17 +607,38 @@
       "scheduled_time": "00:45",
       "youtube_id": "4WfbIbol_XQ",
       "instagram_id": "",
-      "yt_views": 0,
+      "yt_views": 8,
       "yt_likes": 0,
       "yt_comments": 0,
       "predicted_views": 17,
       "feeling": "curiosity"
+    },
+    {
+      "video_id": "2027-01-02_v2",
+      "date": "2027-01-02",
+      "genre": "Tech & AI",
+      "character_name": "narrator",
+      "topic": "uae pro league",
+      "title": "Last‑Minute UAE Pro League Ticket Hack #Shorts",
+      "hook": "UAE Pro League tickets kaise book karein?",
+      "hook_style": "Question hook: open with a sharp topic-specific question",
+      "thumbnail_hook": "UAE PRO LEAGUE",
+      "scenes_summary": "UAE Pro League tickets kaise book karein? -> Sabse pehle Goal.com ya official ADNOC site khol lo. -> Wahan ‘United FC vs Al‑Ain’ match select karo, aur ‘Not -> Ticket price high lag rahi? Wait for flash sale – usual",
+      "length_sec": 32.9,
+      "scheduled_time": "06:29",
+      "youtube_id": "lOk8DkMoKJA",
+      "instagram_id": "",
+      "yt_views": 0,
+      "yt_likes": 0,
+      "yt_comments": 0,
+      "predicted_views": 22,
+      "feeling": "curiosity"
     }
   ],
   "weekly_summary": {
-    "updated_date": "2027-01-01",
-    "total_tracked": 34,
+    "updated_date": "2027-01-02",
+    "total_tracked": 36,
     "three_day_drop_alert": false,
-    "insight": "[gemini:gemini-3.1-flash-lite] Current performance shows a clear preference for 'AI Life Hacks & Tools' over niche sports or tech trivia, with 'Honda ABS' and 'Ladakh Rescue' outperforming abstract tech topics. Low view counts suggest a need for higher-stakes, curiosity-gap hooks that address immediate viewer pain points."
+    "insight": "[gemini:gemini-3.1-flash-lite] Current performance is low (avg 14 views) with high variance. Content focused on 'AI Life Hacks & Tools' performs significantly better than general sports or tech news, specifically when the hook addresses a high-stakes survival or 'secret' scenario (e.g., Ladakh rescue)."
   }
 }

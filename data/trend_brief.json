@@ -1,35 +1,35 @@
 {
   "date": "2027-01-02",
-  "fetched_at": "2027-01-02T08:56:49+00:00",
-  "fresh_for_slot": "2027-01-02_v1",
-  "slot_time": "00:45",
+  "fetched_at": "2027-01-02T16:07:26+00:00",
+  "fresh_for_slot": "2027-01-02_v2",
+  "slot_time": "06:29",
   "platform": "youtube",
   "mode": "trend_first_all_topics",
   "content_mix": "trend_first",
   "genres_found": [
-    "Sports"
+    "Tech & AI"
   ],
   "provider": "live-trend-synthesizer",
   "acted_on_feedback": true,
   "research_telemetry": {
-    "total_signals_scanned": 115,
-    "live_signals_safe": 115,
-    "live_signals_kept": 56,
-    "unsafe_signals_rejected": 0,
+    "total_signals_scanned": 128,
+    "live_signals_safe": 127,
+    "live_signals_kept": 63,
+    "unsafe_signals_rejected": 1,
     "sources_breakdown": {
       "GoogleTrendsIndia": 10,
+      "PyTrendsModernIN": 10,
       "YouTubeTrendingIN": 20,
       "GitHubPublicTrending": 8,
-      "PyTrendsModernIN": 10,
-      "GoogleNewsIndiaEN": 12,
-      "GoogleNewsIndiaTop": 12,
-      "GoogleNewsWorld": 12,
       "YouTubeTrendingShorts": 24,
-      "HackerNews": 7
+      "HackerNews": 8,
+      "GoogleNewsIndiaEN": 12,
+      "GoogleNewsIndiaHI": 12,
+      "GoogleNewsIndiaTop": 12,
+      "GoogleNewsWorld": 12
     },
     "source_errors": {},
     "rejected_duplicates": [
-      "J&K, Himachal Pradesh likely to receive heavy snowfall on January 3, temperature",
       "New AI tool: konyok",
       "New AI tool: Superintelligence 1"
     ],
@@ -37,35 +37,27 @@
     "probation_genres": [],
     "sample_signals": [
       {
-        "title": "cricket virat kohli",
+        "title": "uae pro league",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "sydney fc vs brisbane roar",
+        "title": "mateo pellegrino",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "mahli beardman",
+        "title": "al wasl vs al nasr",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "david warner",
+        "title": "gracie abrams",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "21वें रोजगार मेले में 16.6 लाख युवाओं को 3,900 करोड़ रुपये की प्रोत्साहन राशि भी मिली",
+        "title": "marco rubio",
         "source": "GoogleTrendsIndia"
       },
       {
-        "title": "nba warriors",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "thu vs sco",
-        "source": "GoogleTrendsIndia"
-      },
-      {
-        "title": "अशोक डिंडा",
+        "title": "rafa benitez",
         "source": "GoogleTrendsIndia"
       },
       {
@@ -83,29 +75,37 @@
       {
         "title": "Tun Jotha - Video | Nikitha | Mamitha Baiju, Anamika | @SaiAbhyankkar | The Alpha Unit | P",
         "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "Spirit Pre-Teaser Was Crazy!! King & Monster Controversy? - Flick the News 111",
+        "source": "YouTubeTrendingIN"
+      },
+      {
+        "title": "SHERU BHAI GAVE RIYA A SHOCKING NEW YEAR SURPRISE! 😱🎁❤️ | INDIAN THEFT AUTO SIMULATOR",
+        "source": "YouTubeTrendingIN"
       }
     ]
   },
   "topics": [
     {
-      "genre": "Sports",
-      "category_key": "sports",
-      "category": "sports",
-      "visual_mode": "stock_mix",
-      "visual_style": "Cinematic editorial illustration inspired by the live trend 'cricket virat kohli', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
-      "tone": "Energetic, fast, fact-led",
+      "genre": "Tech & AI",
+      "category_key": "tech",
+      "category": "tech",
+      "visual_mode": "ai_art",
+      "visual_style": "Cinematic editorial illustration inspired by the live trend 'uae pro league', stylized symbolic scene, realistic lighting, clean vertical composition, 9:16",
+      "tone": "Curious, practical, fast",
       "pacing": "8 tight micro-beats, 28-36s total, fresh cut every 3-4s",
-      "hashtag_pattern": "#Shorts #Sports #Trending #LiveUpdate #HindiShorts",
-      "topic": "cricket virat kohli",
+      "hashtag_pattern": "#Shorts #Tech #Trending #LiveUpdate #HindiShorts",
+      "topic": "uae pro league",
       "hook_style": "Question hook: open with a sharp topic-specific question",
       "target_length_sec": 30,
-      "reason": "Anchored to a live GoogleTrendsIndia trend signal fetched at 2027-01-02T08:56:50+00:00.",
-      "fact_context": "Google Trends India approx 200+ searches | Top news: Kohli-Rohit 'Don't Look Gambhir In The Eye' Anymore As India Dressing Room Rift Laid Bare (News18)",
+      "reason": "Anchored to a live GoogleTrendsIndia trend signal fetched at 2027-01-02T16:07:27+00:00.",
+      "fact_context": "Google Trends India approx 200+ searches | Top news: How to get United FC vs Al-Ain tickets: ADNOC Pro League prices, fixture information, last-minute sales & more (Goal.com)",
       "trend_source": "GoogleTrendsIndia",
-      "trend_signal_title": "cricket virat kohli",
-      "trend_url": "https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html",
-      "trend_evidence": "GoogleTrendsIndia: cricket virat kohli (https://www.news18.com/cricket/kohli-rohit-dont-look-gambhir-in-the-eye-anymore-as-india-dressing-room-rift-laid-bare-ws-l-10491924.html)",
-      "trend_fetched_at": "2027-01-02T08:56:50+00:00"
+      "trend_signal_title": "uae pro league",
+      "trend_url": "https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf",
+      "trend_evidence": "GoogleTrendsIndia: uae pro league (https://www.goal.com/en-ng/tickets-travel/match/united-fc-al-ain-tickets/A~bltb6647096182812cf)",
+      "trend_fetched_at": "2027-01-02T16:07:27+00:00"
     }
   ]
 }
