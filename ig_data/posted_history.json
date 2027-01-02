@@ -455,6 +455,67 @@
       "instagram_id": "18124219847109004",
       "instagram_url": "https://www.instagram.com/reel/18124219847109004/",
       "dry_run": false
+    },
+    {
+      "date": "2027-01-02",
+      "published_at": "2027-01-02T16:19:51+05:30",
+      "mode": "trend_first_all_topics",
+      "source_type": "original_ai",
+      "category": "tech",
+      "genre": "Tech & AI",
+      "niche": "tech",
+      "topic": "मुख्य न्यायाधीश",
+      "edit_skill": "cinema_zoom_story",
+      "hook_caption": "Why are new chief justices dropping? 🤯",
+      "post_caption": "Hey bestie, the legal scene just got a massive remix—seven high courts got fresh chiefs! Save & share so you’re always in the know. 👀",
+      "hashtags": [
+        "#ChiefJustice",
+        "#HighCourt",
+        "#IndiaNews",
+        "#AajTak",
+        "#LegalUpdate",
+        "#TechAI",
+        "#TrendingNow",
+        "#Reels"
+      ],
+      "clip_id": "ig_tech_20270102_161534_c1",
+      "source_id": "orig__224e5cd59d",
+      "trend_source": "GoogleTrendsIndia",
+      "trend_signal_title": "मुख्य न्यायाधीश",
+      "trend_url": "https://www.aajtak.in/india/news/story/seven-high-courts-new-chief-justice-appointments-2026-ntc-pvzs-rpti-2735894-2026-12-31",
+      "trend_evidence": "GoogleTrendsIndia: मुख्य न्यायाधीश (https://www.aajtak.in/india/news/story/seven-high-courts-new-chief-justice-appointments-2026-ntc-pvzs-rpti-2735894-2026-12-31)",
+      "trend_fetched_at": "2027-01-02T10:45:33+00:00",
+      "trend_anchor": {
+        "source": "GoogleTrendsIndia",
+        "signal_title": "मुख्य न्यायाधीश",
+        "url": "https://www.aajtak.in/india/news/story/seven-high-courts-new-chief-justice-appointments-2026-ntc-pvzs-rpti-2735894-2026-12-31",
+        "evidence": "GoogleTrendsIndia: मुख्य न्यायाधीश (https://www.aajtak.in/india/news/story/seven-high-courts-new-chief-justice-appointments-2026-ntc-pvzs-rpti-2735894-2026-12-31)",
+        "fetched_at": "2027-01-02T10:45:33+00:00"
+      },
+      "critic_score": 8.5,
+      "critic_critique": "The draft has a decent hook but it’s generic (“Why are new chief justices dropping?”) and doesn’t instantly grab Gen‑Z attention. Some lines feel like a newsread‑out rather than a snappy Reel, and the visual cues are vague. The pacing is bo",
+      "agnes_enabled": true,
+      "agnes_clips": [
+        {
+          "scene_index": 0,
+          "ok": false,
+          "cached": false,
+          "source": "agnes-video",
+          "model": "agnes-video-2.5-flash",
+          "error": "submit failed after 2 attempt(s): HTTP 401: 无效的令牌 (request id: 2027010210463933376041LC3hGsN1) (AGNES_API_KEY rejected; update the GitHub Actions secret)"
+        }
+      ],
+      "visual_sources": [
+        "pixabay-video"
+      ],
+      "visual_source_counts": {
+        "pixabay-video": 8
+      },
+      "production_score": 97,
+      "duration_sec": 32.07,
+      "instagram_id": "18000939804021699",
+      "instagram_url": "https://www.instagram.com/reel/18000939804021699/",
+      "dry_run": false
     }
   ]
 }
